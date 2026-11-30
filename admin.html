@@ -29,7 +29,7 @@
     body { background: #030306; color: #e2e8f0; }
     .cyber-grid {
       background-size: 44px 44px;
-      background-image: 
+      background-image:
         linear-gradient(to right, rgba(249, 115, 22, 0.04) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(249, 115, 22, 0.04) 1px, transparent 1px);
     }
@@ -76,8 +76,8 @@
     <div class="glass-strong rounded-3xl p-8 max-w-sm w-full text-center border border-orange-500/40">
       <img src="logo.png" onerror="this.src='https://placehold.co/100x100/ea580c/ffffff?text=BM'" alt="" class="w-16 h-16 rounded-full mx-auto mb-4 ring-2 ring-orange-500" />
       <h1 class="text-2xl font-black text-white">Staff <span class="gradient-text">Admin</span></h1>
-      <p class="text-xs text-slate-400 mt-1 mb-6">Enter your BeamMods staff PIN to manage mods & updates.</p>
-      
+      <p class="text-xs text-slate-400 mt-1 mb-6">Enter your BeamMods staff PIN to manage mods &amp; updates.</p>
+
       <form onsubmit="unlockAdmin(event)" class="space-y-4">
         <input id="pin-input" type="password" placeholder="Enter PIN (default: beam2026)" class="input-field text-center tracking-widest font-bold" autofocus />
         <p id="pin-error" class="hidden text-xs text-rose-400 font-semibold">Incorrect PIN. Try again.</p>
@@ -139,16 +139,17 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <div class="flex gap-2 mb-6 border-b border-white/10 pb-4">
+    <div class="flex flex-wrap gap-2 mb-6 border-b border-white/10 pb-4">
       <button id="tab-mods-btn" onclick="switchTab('mods')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold bg-orange-500 text-white">🏎️ Manage Mods</button>
       <button id="tab-updates-btn" onclick="switchTab('updates')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">🛠️ Manage Website Updates</button>
+      <button id="tab-backup-btn" onclick="switchTab('backup')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">💾 JSON Backup &amp; Restore</button>
     </div>
 
     <!-- =====================================================================
          TAB 1: MANAGE MODS
          ===================================================================== -->
     <div id="panel-mods" class="grid lg:grid-cols-12 gap-8">
-      
+
       <!-- Mod Editor Form -->
       <div class="lg:col-span-5">
         <div class="glass-strong rounded-3xl p-6 sticky top-24">
@@ -181,14 +182,25 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">BeamNG Build Badge</label>
+                <select id="f-gamever" class="input-field">
+                  <option value="0.40">0.40 Ready</option>
+                  <option value="0.39" selected>0.39 Ready</option>
+                  <option value="0.38+">0.38+</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Mod Version</label>
+                <input id="f-version" type="text" value="v1.0" placeholder="v1.0" class="input-field" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-bold text-slate-300 mb-1">File Size</label>
                 <input id="f-size" type="text" value="250 MB" placeholder="250 MB" class="input-field" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1">Version</label>
-                <input id="f-version" type="text" value="v1.0" placeholder="v1.0" class="input-field" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-300 mb-1">Rating (1-5)</label>
@@ -208,16 +220,15 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Cover Image URL (Optional)</label>
-              <input id="f-image" type="url" placeholder="https://i.imgur.com/example.jpg" class="input-field" />
+              <label class="block text-xs font-bold text-slate-300 mb-1">Cover Image URL or Local Path (Optional)</label>
+              <input id="f-image" type="text" placeholder="e.g. images/car.webp or https://..." class="input-field" />
             </div>
 
             <div>
               <label class="block text-xs font-bold text-slate-300 mb-1">Description *</label>
-              <textarea id="f-desc" rows="3" required placeholder="Features, beamNG 0.39 compatibility, custom sounds..." class="input-field"></textarea>
+              <textarea id="f-desc" rows="3" required placeholder="Features, compatibility notes, custom sounds..." class="input-field"></textarea>
             </div>
 
-            <!-- Flags -->
             <div class="flex flex-wrap gap-4 pt-1">
               <label class="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
                 <input id="f-new" type="checkbox" checked class="accent-orange-500 w-4 h-4" />
@@ -240,7 +251,7 @@
 
       <!-- Existing Mods List -->
       <div class="lg:col-span-7 space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-3">
           <h2 class="text-xl font-black text-white">📦 Existing Catalogue</h2>
           <input id="admin-mod-filter" oninput="renderAdminLists()" type="search" placeholder="Filter list..." class="input-field max-w-xs py-1.5 text-xs" />
         </div>
@@ -256,8 +267,7 @@
          TAB 2: MANAGE WEBSITE UPDATES
          ===================================================================== -->
     <div id="panel-updates" class="hidden grid lg:grid-cols-12 gap-8">
-      
-      <!-- Update Form -->
+
       <div class="lg:col-span-5">
         <div class="glass-strong rounded-3xl p-6 sticky top-24">
           <div class="flex items-center justify-between mb-4">
@@ -291,7 +301,7 @@
 
             <div>
               <label class="block text-xs font-bold text-slate-300 mb-1">Changelog Bullet Points (One per line) *</label>
-              <textarea id="u-items" rows="5" required placeholder="Added Virtual Dyno telemetry graph.&#10;Added 4 new BeamNG 0.39 vehicles.&#10;Fixed mobile search bar alignment." class="input-field"></textarea>
+              <textarea id="u-items" rows="5" required placeholder="Added Virtual Dyno telemetry graph.&#10;Added game version filter pills.&#10;Fixed mobile search bar alignment." class="input-field"></textarea>
             </div>
 
             <button type="submit" id="upd-submit-btn" class="w-full py-3.5 btn-primary text-white font-extrabold rounded-xl text-sm">Post Changelog Entry</button>
@@ -299,7 +309,6 @@
         </div>
       </div>
 
-      <!-- Existing Updates List -->
       <div class="lg:col-span-7 space-y-4">
         <h2 class="text-xl font-black text-white">📜 Published Changelogs</h2>
         <div id="admin-updates-list" class="space-y-3">
@@ -307,6 +316,26 @@
         </div>
       </div>
 
+    </div>
+
+    <!-- =====================================================================
+         TAB 3: JSON BACKUP & RESTORE
+         ===================================================================== -->
+    <div id="panel-backup" class="hidden">
+      <div class="glass-strong rounded-3xl p-6 sm:p-8 max-w-4xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-black text-white">💾 Raw JSON Backup &amp; Restore</h2>
+            <p class="text-xs text-slate-400 mt-1">Copy your current catalogue &amp; updates JSON as a backup, or paste saved JSON here to restore it.</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="loadJsonIntoBox()" class="px-4 py-2 glass rounded-xl text-xs font-bold text-slate-200 hover:text-white">Load Current JSON</button>
+            <button type="button" onclick="copyJsonBox()" class="px-4 py-2 glass rounded-xl text-xs font-bold text-orange-300 hover:text-white">Copy JSON</button>
+            <button type="button" onclick="restoreJsonFromBox()" class="px-4 py-2 btn-primary rounded-xl text-xs font-extrabold text-white">Restore JSON</button>
+          </div>
+        </div>
+        <textarea id="json-backup-box" rows="14" class="input-field font-mono text-xs leading-relaxed" placeholder="Click 'Load Current JSON' or paste a backup JSON object here..."></textarea>
+      </div>
     </div>
 
   </main>
@@ -317,7 +346,6 @@
   </div>
 
   <script>
-    // Change your Admin PIN here:
     const ADMIN_PIN = "beam2026";
 
     function showToast(msg) {
@@ -327,7 +355,6 @@
       setTimeout(() => t.classList.add('opacity-0'), 2600);
     }
 
-    // Auth Logic
     function checkAuth() {
       if (sessionStorage.getItem('beammods_admin_auth') === '1') {
         document.getElementById('auth-screen').classList.add('hidden');
@@ -351,28 +378,35 @@
       location.reload();
     }
 
-    // Tab Switcher
     function switchTab(tab) {
-      const modsPanel = document.getElementById('panel-mods');
-      const updPanel = document.getElementById('panel-updates');
-      const modsBtn = document.getElementById('tab-mods-btn');
-      const updBtn = document.getElementById('tab-updates-btn');
+      const panels = {
+        mods: document.getElementById('panel-mods'),
+        updates: document.getElementById('panel-updates'),
+        backup: document.getElementById('panel-backup')
+      };
+      const buttons = {
+        mods: document.getElementById('tab-mods-btn'),
+        updates: document.getElementById('tab-updates-btn'),
+        backup: document.getElementById('tab-backup-btn')
+      };
 
-      if (tab === 'mods') {
-        modsPanel.classList.remove('hidden');
-        updPanel.classList.add('hidden');
-        modsBtn.className = "px-5 py-2.5 rounded-xl text-sm font-extrabold bg-orange-500 text-white";
-        updBtn.className = "px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white";
-      } else {
-        modsPanel.classList.add('hidden');
-        updPanel.classList.remove('hidden');
-        updBtn.className = "px-5 py-2.5 rounded-xl text-sm font-extrabold bg-orange-500 text-white";
-        modsBtn.className = "px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white";
+      Object.keys(panels).forEach(key => {
+        if (key === tab) {
+          panels[key].classList.remove('hidden');
+          buttons[key].className = "px-5 py-2.5 rounded-xl text-sm font-extrabold bg-orange-500 text-white";
+        } else {
+          panels[key].classList.add('hidden');
+          buttons[key].className = "px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white";
+        }
+      });
+
+      if (tab === 'backup') {
+        loadJsonIntoBox();
       }
     }
 
     // =========================================================================
-    // MODS CRUD OPERATIONS
+    // MODS CRUD + CLONE + BUMP VERSION
     // =========================================================================
     function saveModForm(e) {
       e.preventDefault();
@@ -380,7 +414,6 @@
       const editId = document.getElementById('edit-mod-id').value;
       const isSpotlight = document.getElementById('f-spotlight').checked;
 
-      // Only one Spotlight mod at a time
       if (isSpotlight) {
         data.mods.forEach(m => m.isSpotlight = false);
       }
@@ -390,6 +423,7 @@
         title: document.getElementById('f-title').value.trim(),
         author: document.getElementById('f-author').value.trim(),
         category: document.getElementById('f-category').value,
+        gameVersion: document.getElementById('f-gamever').value,
         size: document.getElementById('f-size').value.trim() || '100 MB',
         version: document.getElementById('f-version').value.trim() || 'v1.0',
         rating: document.getElementById('f-rating').value.trim() || '5.0',
@@ -425,6 +459,7 @@
       document.getElementById('f-title').value = m.title;
       document.getElementById('f-author').value = m.author;
       document.getElementById('f-category').value = m.category;
+      document.getElementById('f-gamever').value = m.gameVersion || '0.39';
       document.getElementById('f-size').value = m.size;
       document.getElementById('f-version').value = m.version;
       document.getElementById('f-rating').value = m.rating;
@@ -442,6 +477,46 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function cloneMod(id) {
+      const data = getBeamModsData();
+      const source = data.mods.find(item => item.id === id);
+      if (!source) return;
+
+      const copy = {
+        ...source,
+        id: 'mod-' + Date.now(),
+        title: source.title + ' (Copy)',
+        isSpotlight: false,
+        isNew: true
+      };
+      data.mods.unshift(copy);
+      saveBeamModsData(data);
+      renderAdminLists();
+      showToast("📄 Mod cloned to top of catalogue!");
+    }
+
+    function bumpModVersion(id) {
+      const data = getBeamModsData();
+      const idx = data.mods.findIndex(item => item.id === id);
+      if (idx === -1) return;
+
+      const current = { ...data.mods[idx] };
+      const match = (current.version || 'v1.0').match(/^(.*?)(\d+)(?!.*\d)(.*)$/);
+      if (match) {
+        const nextNum = parseInt(match[2], 10) + 1;
+        current.version = `${match[1]}${nextNum}${match[3]}`;
+      } else {
+        current.version = (current.version || 'v1.0') + '+';
+      }
+      current.isNew = true;
+
+      data.mods.splice(idx, 1);
+      data.mods.unshift(current);
+      saveBeamModsData(data);
+      renderAdminLists();
+      showToast(`⬆️ Bumped to ${current.version} & marked NEW!`);
+    }
+
     function deleteMod(id) {
       if (!confirm("Delete this mod from the catalogue?")) return;
       const data = getBeamModsData();
@@ -454,6 +529,7 @@
     function resetModForm() {
       document.getElementById('mod-form').reset();
       document.getElementById('edit-mod-id').value = '';
+      document.getElementById('f-gamever').value = '0.39';
       document.getElementById('f-url').value = 'https://discord.gg/whUdZ2gTTe';
       document.getElementById('f-new').checked = true;
       document.getElementById('mod-form-title').textContent = "➕ Post New Mod";
@@ -538,22 +614,53 @@
     }
 
     // =========================================================================
+    // JSON BACKUP & RESTORE
+    // =========================================================================
+    function loadJsonIntoBox() {
+      const current = getBeamModsData();
+      document.getElementById('json-backup-box').value = JSON.stringify(current, null, 2);
+    }
+
+    function copyJsonBox() {
+      const box = document.getElementById('json-backup-box');
+      if (!box.value.trim()) loadJsonIntoBox();
+      navigator.clipboard?.writeText(box.value).then(() => {
+        showToast("📋 JSON copied to clipboard!");
+      });
+    }
+
+    function restoreJsonFromBox() {
+      const raw = document.getElementById('json-backup-box').value.trim();
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.mods) || !Array.isArray(parsed.updates)) {
+          alert("JSON must include both 'mods' and 'updates' arrays.");
+          return;
+        }
+        saveBeamModsData(parsed);
+        renderAdminLists();
+        showToast("✅ JSON backup restored!");
+      } catch (err) {
+        alert("Invalid JSON: " + err.message);
+      }
+    }
+
+    // =========================================================================
     // RENDER ADMIN LISTS & STATS
     // =========================================================================
     function renderAdminLists() {
       const data = getBeamModsData();
       const filterQ = (document.getElementById('admin-mod-filter')?.value || '').toLowerCase();
 
-      // Stats
       document.getElementById('stat-total-mods').textContent = data.mods.length;
       const spot = data.mods.find(m => m.isSpotlight);
       document.getElementById('stat-spotlight').textContent = spot ? spot.title : 'None selected';
       document.getElementById('stat-trending').textContent = data.mods.filter(m => m.isTrending).length;
       document.getElementById('stat-updates').textContent = data.updates.length;
 
-      // Mods List
       const modsContainer = document.getElementById('admin-mods-list');
-      const visibleMods = data.mods.filter(m => `${m.title} ${m.author} ${m.category}`.toLowerCase().includes(filterQ));
+      const visibleMods = data.mods.filter(m => `${m.title} ${m.author} ${m.category} ${m.gameVersion || ''}`.toLowerCase().includes(filterQ));
 
       modsContainer.innerHTML = visibleMods.map(m => `
         <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -561,19 +668,22 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-extrabold text-white text-base">${m.title}</span>
               <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-white/10 text-slate-300">${m.category}</span>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">${m.gameVersion || '0.39'}</span>
+              ${m.isNew ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">NEW</span>' : ''}
               ${m.isSpotlight ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-orange-500 text-white">⭐ Spotlight</span>' : ''}
               ${m.isTrending ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">🔥 Trending</span>' : ''}
             </div>
             <p class="text-xs text-slate-400 mt-1">by ${m.author} · ${m.version} · ${m.size} · ★ ${m.rating}</p>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+            <button onclick="bumpModVersion('${m.id}')" title="Increment version & mark NEW" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-white text-xs font-bold transition-colors">+Ver</button>
+            <button onclick="cloneMod('${m.id}')" title="Duplicate mod" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-sky-500 text-white text-xs font-bold transition-colors">Clone</button>
             <button onclick="editMod('${m.id}')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-orange-500 text-white text-xs font-bold transition-colors">Edit</button>
             <button onclick="deleteMod('${m.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold transition-colors">Delete</button>
           </div>
         </div>
       `).join('');
 
-      // Updates List
       const updContainer = document.getElementById('admin-updates-list');
       updContainer.innerHTML = data.updates.map(u => `
         <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -592,7 +702,6 @@
       `).join('');
     }
 
-    // Export beammods-data.js for GitHub Pages upload
     function exportDataFile() {
       const currentData = getBeamModsData();
       const fileContent = `// ============================================================================
@@ -637,7 +746,6 @@ function saveBeamModsData(data) {
       showToast("🔄 Synced with beammods-data.js!");
     }
 
-    // Init
     checkAuth();
     setTodayDate();
     renderAdminLists();
