@@ -76,10 +76,10 @@
     <div class="glass-strong rounded-3xl p-8 max-w-sm w-full text-center border border-orange-500/40">
       <img src="logo.png" onerror="this.src='https://placehold.co/100x100/ea580c/ffffff?text=BM'" alt="" class="w-16 h-16 rounded-full mx-auto mb-4 ring-2 ring-orange-500" />
       <h1 class="text-2xl font-black text-white">Staff <span class="gradient-text">Admin</span></h1>
-      <p class="text-xs text-slate-400 mt-1 mb-6">Enter your BeamMods staff PIN to manage mods &amp; updates.</p>
+      <p class="text-xs text-slate-400 mt-1 mb-6">Enter your BeamMods staff PIN (SHA-256 verified).</p>
 
       <form onsubmit="unlockAdmin(event)" class="space-y-4">
-        <input id="pin-input" type="password" placeholder="Enter PIN (default: beam2026)" class="input-field text-center tracking-widest font-bold" autofocus />
+        <input id="pin-input" type="password" placeholder="Enter PIN" class="input-field text-center tracking-widest font-bold" autofocus />
         <p id="pin-error" class="hidden text-xs text-rose-400 font-semibold">Incorrect PIN. Try again.</p>
         <button type="submit" class="w-full py-3 btn-primary text-white font-extrabold rounded-xl text-sm">Unlock Dashboard</button>
       </form>
@@ -142,6 +142,7 @@
     <div class="flex flex-wrap gap-2 mb-6 border-b border-white/10 pb-4">
       <button id="tab-mods-btn" onclick="switchTab('mods')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold bg-orange-500 text-white">🏎️ Manage Mods</button>
       <button id="tab-updates-btn" onclick="switchTab('updates')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">🛠️ Manage Website Updates</button>
+      <button id="tab-security-btn" onclick="switchTab('security')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">🔐 Security &amp; PIN</button>
       <button id="tab-backup-btn" onclick="switchTab('backup')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">💾 JSON Backup &amp; Restore</button>
     </div>
 
@@ -251,9 +252,12 @@
 
       <!-- Existing Mods List -->
       <div class="lg:col-span-7 space-y-4">
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
           <h2 class="text-xl font-black text-white">📦 Existing Catalogue</h2>
-          <input id="admin-mod-filter" oninput="renderAdminLists()" type="search" placeholder="Filter list..." class="input-field max-w-xs py-1.5 text-xs" />
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="clearAllNewBadges()" class="px-3 py-1.5 rounded-xl glass text-[11px] font-bold text-slate-300 hover:text-white">Clear NEW Badges</button>
+            <input id="admin-mod-filter" oninput="renderAdminLists()" type="search" placeholder="Filter list..." class="input-field w-44 py-1.5 text-xs" />
+          </div>
         </div>
 
         <div id="admin-mods-list" class="space-y-3">
@@ -319,7 +323,40 @@
     </div>
 
     <!-- =====================================================================
-         TAB 3: JSON BACKUP & RESTORE
+         TAB 3: SECURITY & CUSTOM PIN HASHING
+         ===================================================================== -->
+    <div id="panel-security" class="hidden">
+      <div class="glass-strong rounded-3xl p-6 sm:p-8 max-w-xl space-y-5">
+        <div>
+          <h2 class="text-xl font-black text-white">🔐 Custom PIN &amp; SHA-256 Hash</h2>
+          <p class="text-xs text-slate-400 mt-1">
+            Your PIN is hashed with SHA-256 and stored in this browser (<code class="text-orange-300">beammods_pin_hash_v1</code>). You can also copy the hash if you want to embed a custom hash in your code.
+          </p>
+        </div>
+
+        <form onsubmit="updateCustomPin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">New Custom PIN (min 4 characters)</label>
+            <input id="new-pin-input" type="password" minlength="4" required placeholder="Enter a new PIN..." class="input-field" />
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="submit" class="px-5 py-2.5 btn-primary text-white rounded-xl text-xs font-extrabold">Save Custom PIN</button>
+            <button type="button" onclick="resetPinToDefault()" class="px-4 py-2.5 glass text-slate-300 hover:text-white rounded-xl text-xs font-bold">Reset to Default PIN</button>
+          </div>
+        </form>
+
+        <div class="p-4 rounded-2xl glass border border-white/10 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Active SHA-256 Digest</span>
+            <button type="button" onclick="copyActiveHash()" class="text-xs font-bold text-orange-400 hover:text-orange-300">Copy Hash</button>
+          </div>
+          <code id="active-pin-hash" class="block text-xs text-emerald-300 break-all font-mono">Loading...</code>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         TAB 4: JSON BACKUP & RESTORE
          ===================================================================== -->
     <div id="panel-backup" class="hidden">
       <div class="glass-strong rounded-3xl p-6 sm:p-8 max-w-4xl space-y-4">
@@ -346,7 +383,9 @@
   </div>
 
   <script>
-    const ADMIN_PIN = "beam2026";
+    const PIN_HASH_STORAGE_KEY = 'beammods_pin_hash_v1';
+    const DEFAULT_PIN_PLAIN = 'beam2026';
+    let cachedDefaultHash = null;
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -355,16 +394,73 @@
       setTimeout(() => t.classList.add('opacity-0'), 2600);
     }
 
+    async function sha256Hex(text) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(String(text));
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function getActivePinHash() {
+      if (!cachedDefaultHash) {
+        cachedDefaultHash = await sha256Hex(DEFAULT_PIN_PLAIN);
+      }
+      try {
+        const customHash = localStorage.getItem(PIN_HASH_STORAGE_KEY);
+        if (customHash && /^[a-f0-9]{64}$/i.test(customHash)) {
+          return customHash.toLowerCase();
+        }
+      } catch (e) {}
+      return cachedDefaultHash;
+    }
+
+    async function refreshSecurityPanel() {
+      const hash = await getActivePinHash();
+      const el = document.getElementById('active-pin-hash');
+      if (el) el.textContent = hash;
+    }
+
+    async function updateCustomPin(e) {
+      e.preventDefault();
+      const pinVal = document.getElementById('new-pin-input').value.trim();
+      if (pinVal.length < 4) {
+        alert('PIN must be at least 4 characters.');
+        return;
+      }
+      const newHash = await sha256Hex(pinVal);
+      localStorage.setItem(PIN_HASH_STORAGE_KEY, newHash);
+      document.getElementById('new-pin-input').value = '';
+      await refreshSecurityPanel();
+      showToast('🔐 Custom PIN hashed & saved!');
+    }
+
+    async function resetPinToDefault() {
+      localStorage.removeItem(PIN_HASH_STORAGE_KEY);
+      await refreshSecurityPanel();
+      showToast('🔓 Reset to default PIN.');
+    }
+
+    async function copyActiveHash() {
+      const hash = await getActivePinHash();
+      navigator.clipboard?.writeText(hash).then(() => {
+        showToast('📋 SHA-256 PIN hash copied!');
+      });
+    }
+
     function checkAuth() {
       if (sessionStorage.getItem('beammods_admin_auth') === '1') {
         document.getElementById('auth-screen').classList.add('hidden');
       }
     }
 
-    function unlockAdmin(e) {
+    async function unlockAdmin(e) {
       e.preventDefault();
       const val = document.getElementById('pin-input').value;
-      if (val === ADMIN_PIN) {
+      const enteredHash = await sha256Hex(val);
+      const expectedHash = await getActivePinHash();
+
+      if (enteredHash === expectedHash) {
         sessionStorage.setItem('beammods_admin_auth', '1');
         document.getElementById('auth-screen').classList.add('hidden');
         document.getElementById('pin-error').classList.add('hidden');
@@ -382,11 +478,13 @@
       const panels = {
         mods: document.getElementById('panel-mods'),
         updates: document.getElementById('panel-updates'),
+        security: document.getElementById('panel-security'),
         backup: document.getElementById('panel-backup')
       };
       const buttons = {
         mods: document.getElementById('tab-mods-btn'),
         updates: document.getElementById('tab-updates-btn'),
+        security: document.getElementById('tab-security-btn'),
         backup: document.getElementById('tab-backup-btn')
       };
 
@@ -402,7 +500,43 @@
 
       if (tab === 'backup') {
         loadJsonIntoBox();
+      } else if (tab === 'security') {
+        refreshSecurityPanel();
       }
+    }
+
+    // =========================================================================
+    // QUICK TOGGLES & BULK ACTIONS
+    // =========================================================================
+    function quickToggleFlag(id, flag) {
+      const data = getBeamModsData();
+      const target = data.mods.find(m => m.id === id);
+      if (!target) return;
+
+      if (flag === 'isSpotlight') {
+        const nextVal = !target.isSpotlight;
+        data.mods.forEach(m => { m.isSpotlight = false; });
+        target.isSpotlight = nextVal;
+        showToast(nextVal ? `⭐ "${target.title}" set as Spotlight!` : `⭐ Spotlight cleared.`);
+      } else if (flag === 'isTrending') {
+        target.isTrending = !target.isTrending;
+        showToast(target.isTrending ? `🔥 "${target.title}" added to Trending.` : `🔥 Removed from Trending.`);
+      } else if (flag === 'isNew') {
+        target.isNew = !target.isNew;
+        showToast(target.isNew ? `✨ Marked "${target.title}" as NEW.` : `✨ Removed NEW badge.`);
+      }
+
+      saveBeamModsData(data);
+      renderAdminLists();
+    }
+
+    function clearAllNewBadges() {
+      if (!confirm("Remove the NEW badge from all mods in the catalogue?")) return;
+      const data = getBeamModsData();
+      data.mods.forEach(m => { m.isNew = false; });
+      saveBeamModsData(data);
+      renderAdminLists();
+      showToast("✨ Cleared all NEW badges.");
     }
 
     // =========================================================================
@@ -663,23 +797,36 @@
       const visibleMods = data.mods.filter(m => `${m.title} ${m.author} ${m.category} ${m.gameVersion || ''}`.toLowerCase().includes(filterQ));
 
       modsContainer.innerHTML = visibleMods.map(m => `
-        <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-extrabold text-white text-base">${m.title}</span>
-              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-white/10 text-slate-300">${m.category}</span>
-              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">${m.gameVersion || '0.39'}</span>
-              ${m.isNew ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">NEW</span>' : ''}
-              ${m.isSpotlight ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-orange-500 text-white">⭐ Spotlight</span>' : ''}
-              ${m.isTrending ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">🔥 Trending</span>' : ''}
+        <div class="glass rounded-2xl p-4 flex flex-col gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-white text-base">${m.title}</span>
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-white/10 text-slate-300">${m.category}</span>
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">${m.gameVersion || '0.39'}</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">by ${m.author} · ${m.version} · ${m.size} · ★ ${m.rating}</p>
             </div>
-            <p class="text-xs text-slate-400 mt-1">by ${m.author} · ${m.version} · ${m.size} · ★ ${m.rating}</p>
+            <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+              <button onclick="bumpModVersion('${m.id}')" title="Increment version & mark NEW" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-white text-xs font-bold transition-colors">+Ver</button>
+              <button onclick="cloneMod('${m.id}')" title="Duplicate mod" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-sky-500 text-white text-xs font-bold transition-colors">Clone</button>
+              <button onclick="editMod('${m.id}')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-orange-500 text-white text-xs font-bold transition-colors">Edit</button>
+              <button onclick="deleteMod('${m.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold transition-colors">Delete</button>
+            </div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-            <button onclick="bumpModVersion('${m.id}')" title="Increment version & mark NEW" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-white text-xs font-bold transition-colors">+Ver</button>
-            <button onclick="cloneMod('${m.id}')" title="Duplicate mod" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-sky-500 text-white text-xs font-bold transition-colors">Clone</button>
-            <button onclick="editMod('${m.id}')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-orange-500 text-white text-xs font-bold transition-colors">Edit</button>
-            <button onclick="deleteMod('${m.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold transition-colors">Delete</button>
+
+          <!-- Quick Toggles Bar -->
+          <div class="flex items-center gap-2 flex-wrap pt-2 border-t border-white/5 text-[11px] font-bold">
+            <span class="text-slate-500 uppercase tracking-wider mr-1">Quick Toggles:</span>
+            <button type="button" onclick="quickToggleFlag('${m.id}', 'isNew')" class="px-2.5 py-1 rounded-lg border transition-colors ${m.isNew ? 'bg-emerald-500/25 text-emerald-300 border-emerald-500/40' : 'bg-white/5 text-slate-400 border-white/10 hover:text-white'}">
+              ${m.isNew ? '✓ NEW' : '+ NEW'}
+            </button>
+            <button type="button" onclick="quickToggleFlag('${m.id}', 'isTrending')" class="px-2.5 py-1 rounded-lg border transition-colors ${m.isTrending ? 'bg-sky-500/25 text-sky-300 border-sky-500/40' : 'bg-white/5 text-slate-400 border-white/10 hover:text-white'}">
+              ${m.isTrending ? '✓ Trending 🔥' : '+ Trending'}
+            </button>
+            <button type="button" onclick="quickToggleFlag('${m.id}', 'isSpotlight')" class="px-2.5 py-1 rounded-lg border transition-colors ${m.isSpotlight ? 'bg-orange-500 text-white border-orange-400' : 'bg-white/5 text-slate-400 border-white/10 hover:text-white'}">
+              ${m.isSpotlight ? '★ Spotlight Active' : '☆ Make Spotlight'}
+            </button>
           </div>
         </div>
       `).join('');
@@ -749,6 +896,7 @@ function saveBeamModsData(data) {
     checkAuth();
     setTodayDate();
     renderAdminLists();
+    refreshSecurityPanel();
   </script>
 </body>
 </html>
