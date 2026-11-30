@@ -65,7 +65,6 @@
       transition: background-color 0.4s ease;
     }
 
-    /* Subtle Cyber Grid Overlay */
     .cyber-grid {
       background-size: 44px 44px;
       background-image:
@@ -73,7 +72,6 @@
         linear-gradient(to bottom, var(--accent-glow-soft) 1px, transparent 1px);
     }
 
-    /* Custom Cyber Cursor */
     #custom-cursor {
       width: 20px;
       height: 20px;
@@ -89,7 +87,6 @@
       #custom-cursor { display: none; }
     }
 
-    /* Glassmorphism Effects */
     .glass {
       background: rgba(13, 13, 26, 0.65);
       backdrop-filter: blur(20px);
@@ -142,12 +139,17 @@
       border-color: transparent;
     }
 
+    .ver-pill-active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
     .logo-ring {
       box-shadow: 0 0 0 2px var(--accent), 0 0 32px var(--accent-glow);
       transition: box-shadow 0.35s ease;
     }
 
-    /* 3D Dynamic Card Tilt */
     .tilt-card {
       transform-style: preserve-3d;
       transition: transform 0.15s cubic-bezier(0.2, 0, 0.2, 1), border-color 0.3s ease, box-shadow 0.3s ease;
@@ -203,6 +205,7 @@
           <a href="#spotlight" onclick="playAudio('click')" class="px-3.5 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors">Spotlight</a>
           <a href="#trending" onclick="playAudio('click')" class="px-3.5 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors">Trending</a>
           <a href="#garage" onclick="playAudio('click')" class="px-3.5 py-2 theme-accent-text hover:brightness-125 rounded-xl hover:bg-white/5 transition-colors">Dyno Lab ⚡</a>
+          <button type="button" onclick="openInstallModal()" class="px-3.5 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors">Install Guide</button>
           <a href="updates.html" onclick="playAudio('click')" class="px-3.5 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors">Updates</a>
         </div>
 
@@ -234,7 +237,7 @@
       <div>
         <p class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass theme-accent-text text-xs font-bold uppercase tracking-wider mb-6">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          100% free · v0.39 verified mods
+          100% free · v0.40 &amp; v0.39 mods
         </p>
       </div>
 
@@ -243,12 +246,12 @@
       </h1>
 
       <p class="mt-6 text-lg sm:text-xl text-slate-400 max-w-xl mx-auto leading-relaxed">
-        High-detail vehicles, custom engines, maps, and parts. Search the catalogue or tune builds in the Dyno Lab.
+        High-detail vehicles, custom engines, maps, and parts. Filter by game build, search the catalogue, or tune builds in the Dyno Lab.
       </p>
 
       <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
         <a href="#mods" onclick="playAudio('click')" class="w-full sm:w-auto px-8 py-4 btn-primary text-white font-extrabold rounded-2xl text-base">Browse Catalogue</a>
-        <a href="#garage" onclick="playAudio('click')" class="w-full sm:w-auto px-8 py-4 glass theme-accent-text font-bold rounded-2xl hover:bg-white/5 transition-all text-base">⚡ Open Dyno Lab</a>
+        <button type="button" onclick="openInstallModal()" class="w-full sm:w-auto px-8 py-4 glass theme-accent-text font-bold rounded-2xl hover:bg-white/5 transition-all text-base">📥 How to Install</button>
       </div>
 
       <!-- Live Stats Cards -->
@@ -282,7 +285,7 @@
         <button data-filter="other" onclick="filterCategory('other')" class="cat-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all">⚙️ Parts / FX</button>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 flex-wrap justify-center">
         <span id="active-theme-label" class="text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-xl glass theme-accent-text">Theme: Orange</span>
         <select id="sort-select" onchange="renderCatalogue()" class="glass text-xs font-bold text-white px-3.5 py-2 rounded-xl outline-none cursor-pointer">
           <option value="default" class="bg-dark-900">Featured Order</option>
@@ -292,14 +295,23 @@
       </div>
     </div>
 
-    <p id="search-empty" class="hidden mt-12 text-center text-slate-400 text-lg glass rounded-2xl p-8 max-w-md mx-auto">😕 No mods match your current search or filter.</p>
+    <!-- BeamNG Game Version Filter Pills -->
+    <div class="pt-4 flex items-center justify-center md:justify-start gap-2 flex-wrap">
+      <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Game Build:</span>
+      <button data-ver="all" onclick="filterVersion('all')" class="ver-pill ver-pill-active px-3.5 py-1.5 rounded-xl text-xs font-bold border border-white/10 text-slate-200 transition-all">All Builds</button>
+      <button data-ver="0.40" onclick="filterVersion('0.40')" class="ver-pill glass px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition-all">0.40 Ready</button>
+      <button data-ver="0.39" onclick="filterVersion('0.39')" class="ver-pill glass px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition-all">0.39 Ready</button>
+      <button data-ver="0.38+" onclick="filterVersion('0.38+')" class="ver-pill glass px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition-all">0.38+</button>
+    </div>
+
+    <p id="search-empty" class="hidden mt-12 text-center text-slate-400 text-lg glass rounded-2xl p-8 max-w-md mx-auto">😕 No mods match your current search, category, or build filter.</p>
 
     <!-- Latest Mods Section (Dynamically Rendered) -->
     <section id="mods" class="pt-12">
       <div class="flex items-end justify-between mb-8">
         <div>
           <h2 class="text-3xl font-black text-white">🏎️ Latest mods</h2>
-          <p class="text-slate-400 text-sm mt-1">Click any mod card to inspect specs and download.</p>
+          <p class="text-slate-400 text-sm mt-1">Click any mod card to inspect specs, copy a share link, or download.</p>
         </div>
       </div>
 
@@ -332,13 +344,13 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <span class="text-xs font-bold uppercase tracking-widest theme-accent-text bg-white/5 px-3 py-1 rounded-full border border-white/10">Interactive Telemetry</span>
           <div class="flex gap-2">
-            <button onclick="applyDynoPreset(320, 8, 'Street Spec')" class="px-3 py-1 rounded-lg glass text-[11px] font-bold text-slate-300 hover:text-white">Street</button>
-            <button onclick="applyDynoPreset(680, 22, 'Track Drift')" class="px-3 py-1 rounded-lg glass text-[11px] font-bold text-slate-300 hover:text-white">Track</button>
-            <button onclick="applyDynoPreset(1150, 42, 'Drag Monster')" class="px-3 py-1 rounded-lg glass text-[11px] font-bold text-rose-400 hover:bg-rose-500/10">Drag Strip 🔥</button>
+            <button onclick="applyDynoPreset(320, 8)" class="px-3 py-1 rounded-lg glass text-[11px] font-bold text-slate-300 hover:text-white">Street</button>
+            <button onclick="applyDynoPreset(680, 22)" class="px-3 py-1 rounded-lg glass text-[11px] font-bold text-slate-300 hover:text-white">Track</button>
+            <button onclick="applyDynoPreset(1150, 42)" class="px-3 py-1 rounded-lg glass text-[11px] font-bold text-rose-400 hover:bg-rose-500/10">Drag Strip 🔥</button>
           </div>
         </div>
         <h2 class="text-3xl font-black text-white">⚡ BeamNG Virtual Dyno Lab</h2>
-        <p class="text-slate-400 text-sm mt-1">Adjust engine output and boost pressure to simulate live telemetry & torque curve.</p>
+        <p class="text-slate-400 text-sm mt-1">Adjust engine output and boost pressure to simulate live telemetry &amp; torque curve.</p>
 
         <div class="grid lg:grid-cols-3 gap-8 mt-8 items-center">
           <div class="space-y-5">
@@ -378,7 +390,6 @@
             </div>
           </div>
 
-          <!-- Live SVG Dyno Curve -->
           <div class="glass rounded-2xl p-4">
             <div class="flex justify-between text-[10px] font-bold uppercase text-slate-400 mb-2">
               <span>RPM Power Curve (1k - 9k RPM)</span>
@@ -418,7 +429,10 @@
   <div id="mod-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300">
     <div class="glass-strong rounded-3xl max-w-md w-full p-6 sm:p-8 relative transform scale-95 transition-transform duration-300" id="modal-box">
       <button onclick="closeModModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl font-bold">✕</button>
-      <span id="modal-cat-badge" class="text-[10px] font-bold uppercase tracking-widest theme-accent-text bg-white/5 px-3 py-1 rounded-full border border-white/10">Mod Details</span>
+      <div class="flex items-center gap-2 flex-wrap pr-6">
+        <span id="modal-cat-badge" class="text-[10px] font-bold uppercase tracking-widest theme-accent-text bg-white/5 px-3 py-1 rounded-full border border-white/10">Mod Details</span>
+        <span id="modal-game-ver" class="text-[10px] font-bold uppercase tracking-widest text-emerald-300 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/25">0.40 Ready</span>
+      </div>
 
       <h3 id="modal-title" class="text-2xl font-black text-white mt-3">Mod Title</h3>
       <p id="modal-author" class="text-xs text-slate-400 mt-1">by Author</p>
@@ -441,11 +455,44 @@
         </div>
       </div>
 
-      <div class="mt-6 flex items-center gap-3">
-        <button id="modal-dl-btn" onclick="startSimulatedDownload()" class="flex-1 py-3.5 btn-primary text-white text-xs font-bold uppercase tracking-wider rounded-xl">Download Mod</button>
-        <button onclick="closeModModal()" class="px-5 py-3.5 glass text-slate-300 text-xs font-bold rounded-xl hover:bg-white/5">Close</button>
+      <div class="mt-6 flex flex-wrap items-center gap-2.5">
+        <button id="modal-dl-btn" onclick="startSimulatedDownload()" class="flex-1 min-w-[140px] py-3.5 btn-primary text-white text-xs font-bold uppercase tracking-wider rounded-xl">Download Mod</button>
+        <button type="button" onclick="copyActiveModLink()" class="px-4 py-3.5 glass text-white text-xs font-bold rounded-xl hover:bg-white/10 transition-colors">🔗 Copy Link</button>
+        <button onclick="closeModModal()" class="px-4 py-3.5 glass text-slate-300 text-xs font-bold rounded-xl hover:bg-white/5">Close</button>
       </div>
     </div>
+  </div>
+
+  <!-- Interactive "How to Install" Modal -->
+  <div id="install-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300">
+    <div class="glass-strong rounded-3xl max-w-lg w-full p-6 sm:p-8 relative transform scale-95 transition-transform duration-300" id="install-box">
+      <button onclick="closeInstallModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl font-bold">✕</button>
+      <span class="text-[10px] font-bold uppercase tracking-widest theme-accent-text bg-white/5 px-3 py-1 rounded-full border border-white/10">Setup &amp; Troubleshooting</span>
+      <h3 class="text-2xl font-black text-white mt-3">📥 How to Install BeamNG.drive Mods</h3>
+      <p class="text-xs text-slate-400 mt-1">Follow these steps to install mods cleanly and fix broken textures or conflicts.</p>
+
+      <ol class="mt-5 space-y-3 text-sm text-slate-300 list-decimal pl-5 leading-relaxed">
+        <li>
+          <strong class="text-white">Keep the <code class="text-orange-300">.zip</code> zipped:</strong> Download the mod archive and place the <code class="text-orange-300">.zip</code> file directly into your <code class="text-orange-300">Documents\BeamNG.drive\mods</code> folder (or your active user <code class="text-orange-300">mods</code> folder) without extracting it unless the creator explicitly says otherwise.
+        </li>
+        <li>
+          <strong class="text-white">Enable in Repository:</strong> Open BeamNG.drive, go to <strong class="text-white">Repository -&gt; Mod Manager</strong>, and verify the mod is enabled and matches your game version badge.
+        </li>
+        <li>
+          <strong class="text-white">Clear Cache if a mod breaks or shows No Texture:</strong> Close BeamNG.drive, open the <strong class="text-white">BeamNG Launcher</strong>, select <strong class="text-white">Support Tools -&gt; Clear Cache</strong>, and launch the game (first load after clearing cache can take a little longer).
+        </li>
+      </ol>
+
+      <div class="mt-6 flex items-center justify-between gap-3 pt-4 border-t border-white/10">
+        <a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="px-5 py-2.5 btn-primary text-white text-xs font-bold rounded-xl">Need Help? Ask on Discord</a>
+        <button onclick="closeInstallModal()" class="px-5 py-2.5 glass text-slate-300 text-xs font-bold rounded-xl hover:bg-white/5">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="site-toast" class="fixed bottom-6 right-6 z-[60] glass-strong text-white px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300">
+    Copied!
   </div>
 
   <!-- Footer -->
@@ -477,7 +524,7 @@
       <div>
         <h2 class="font-bold text-white mb-3">Help</h2>
         <ul class="space-y-2 text-slate-400">
-          <li><a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="hover:text-white">How to install</a></li>
+          <li><button type="button" onclick="openInstallModal()" class="hover:text-white text-left">How to install</button></li>
           <li><a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="hover:text-white">Contact</a></li>
         </ul>
       </div>
@@ -488,7 +535,9 @@
   <!-- Scripts -->
   <script>
     let currentCategory = 'all';
+    let currentVersion = 'all';
     let currentSearchQuery = '';
+    let activeMod = null;
     let activeDownloadUrl = "https://discord.gg/whUdZ2gTTe";
 
     const CATEGORY_THEMES = {
@@ -556,6 +605,14 @@
 
     let particleRgb = CATEGORY_THEMES.all.particleRgb;
 
+    function showToast(msg) {
+      const el = document.getElementById('site-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      setTimeout(() => el.classList.add('opacity-0'), 2400);
+    }
+
     function applyCategoryTheme(cat) {
       const theme = CATEGORY_THEMES[cat] || CATEGORY_THEMES.all;
       const root = document.documentElement;
@@ -573,14 +630,12 @@
       if (label) label.textContent = `Theme: ${theme.name}`;
     }
 
-    // Custom Laser Cursor Movement
     const cursor = document.getElementById('custom-cursor');
     document.addEventListener('mousemove', (e) => {
       cursor.style.left = e.clientX - 10 + 'px';
       cursor.style.top = e.clientY - 10 + 'px';
     });
 
-    // Synthesized Sound FX
     let audioEnabled = true;
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
@@ -615,7 +670,6 @@
       document.getElementById('sound-btn').textContent = audioEnabled ? "🔊 FX On" : "🔇 FX Off";
     }
 
-    // Animated Cyber Particle Canvas
     const canvas = document.getElementById('cyber-canvas');
     const ctx = canvas.getContext('2d');
     let particles = [];
@@ -657,7 +711,6 @@
     }
     animateParticles();
 
-    // Category Badge Helper
     function getCategoryMeta(cat) {
       switch (cat) {
         case 'trucks': return { label: '🛻 Trucks', color: 'bg-sky-500', grad: 'from-sky-950 via-dark-850 to-black' };
@@ -667,7 +720,11 @@
       }
     }
 
-    // Dynamic Catalogue Renderer
+    function formatGameVersionBadge(gameVersion) {
+      const v = (gameVersion || '0.39').trim();
+      return v.endsWith('+') ? v : `${v} Ready`;
+    }
+
     function renderCatalogue() {
       const data = getBeamModsData();
       let mods = [...data.mods];
@@ -681,9 +738,11 @@
 
       const filteredMods = mods.filter(m => {
         const matchCat = currentCategory === 'all' || m.category === currentCategory;
-        const hay = `${m.title} ${m.author} ${m.category} ${m.desc}`.toLowerCase();
+        const modVer = (m.gameVersion || '0.39').trim();
+        const matchVer = currentVersion === 'all' || modVer === currentVersion;
+        const hay = `${m.title} ${m.author} ${m.category} ${modVer} ${m.desc}`.toLowerCase();
         const matchSearch = !currentSearchQuery || hay.includes(currentSearchQuery);
-        return matchCat && matchSearch;
+        return matchCat && matchVer && matchSearch;
       });
 
       document.getElementById('mod-count').textContent = String(mods.length);
@@ -698,12 +757,14 @@
 
       latestGrid.innerHTML = displayMain.map(mod => {
         const meta = getCategoryMeta(mod.category);
+        const verLabel = formatGameVersionBadge(mod.gameVersion);
         const bgStyle = mod.image ? `background-image: url('${mod.image}'); background-size: cover; background-position: center;` : '';
         return `
           <article class="mod-card tilt-card glass rounded-2xl overflow-hidden cursor-pointer flex flex-col justify-between" onclick="openModById('${mod.id}')">
             <div class="aspect-[16/10] bg-gradient-to-br ${meta.grad} relative p-4 flex flex-col justify-between" style="${bgStyle}">
-              <div class="flex gap-2 z-10">
+              <div class="flex gap-1.5 z-10 flex-wrap">
                 <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-md ${meta.color} text-white shadow">${meta.label}</span>
+                <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-md bg-black/75 text-amber-300 border border-amber-400/30">${verLabel}</span>
                 ${mod.isNew ? '<span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-md bg-emerald-500 text-white shadow">NEW</span>' : ''}
               </div>
               <div class="z-10">
@@ -724,6 +785,7 @@
       const spotlightContainer = document.getElementById('spotlight-container');
       if (spotlightMod) {
         const meta = getCategoryMeta(spotlightMod.category);
+        const verLabel = formatGameVersionBadge(spotlightMod.gameVersion);
         const spotBg = spotlightMod.image ? `background-image: url('${spotlightMod.image}'); background-size: cover; background-position: center;` : '';
         spotlightContainer.innerHTML = `
           <article class="glass-strong rounded-3xl overflow-hidden transition-all">
@@ -734,12 +796,12 @@
                 <div class="absolute inset-0 bg-gradient-to-t from-dark-950/80 via-transparent to-transparent"></div>
               </div>
               <div class="p-8 md:p-10 flex flex-col justify-center">
-                <p class="text-xs font-bold uppercase tracking-wider theme-accent-text">⭐ Featured Spotlight · ${meta.label}</p>
+                <p class="text-xs font-bold uppercase tracking-wider theme-accent-text">⭐ Featured Spotlight · ${meta.label} · ${verLabel}</p>
                 <h3 class="text-3xl font-black text-white mt-2">${spotlightMod.title}</h3>
                 <p class="text-sm text-slate-400 mt-2">by <span class="text-white font-semibold">${spotlightMod.author}</span> · ${spotlightMod.version} · ${spotlightMod.size} · ${spotlightMod.downloads} downloads</p>
                 <p class="text-slate-300 text-sm leading-relaxed mt-4">${spotlightMod.desc}</p>
                 <div class="mt-6 flex flex-wrap gap-3">
-                  <button onclick="openModById('${spotlightMod.id}')" class="px-6 py-3 btn-primary text-white font-bold rounded-xl text-xs uppercase tracking-wider">Inspect & Download</button>
+                  <button onclick="openModById('${spotlightMod.id}')" class="px-6 py-3 btn-primary text-white font-bold rounded-xl text-xs uppercase tracking-wider">Inspect &amp; Download</button>
                 </div>
               </div>
             </div>
@@ -751,11 +813,12 @@
       const trendingGrid = document.getElementById('trending-mods-grid');
       trendingGrid.innerHTML = trendingMods.map(mod => {
         const meta = getCategoryMeta(mod.category);
+        const verLabel = formatGameVersionBadge(mod.gameVersion);
         return `
           <article class="mod-card tilt-card glass rounded-2xl p-6 cursor-pointer flex flex-col justify-between" onclick="openModById('${mod.id}')">
             <div>
-              <div class="flex items-center justify-between">
-                <p class="text-[10px] font-bold uppercase theme-accent-text">${meta.label} · Trending 🔥</p>
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[10px] font-bold uppercase theme-accent-text">${meta.label} · ${verLabel}</p>
                 <span class="text-xs font-bold text-amber-400">★ ${mod.rating}</span>
               </div>
               <h3 class="font-bold text-lg text-white mt-2">${mod.title}</h3>
@@ -826,7 +889,7 @@
       } else {
         statusEl.textContent = "STABLE TUNE";
         statusEl.className = "text-emerald-400 font-black text-base mt-2";
-        subEl.textContent = "Safe for stock v0.39 internals.";
+        subEl.textContent = "Safe for stock internals.";
       }
     }
 
@@ -843,6 +906,19 @@
         }
       });
 
+      renderCatalogue();
+    }
+
+    function filterVersion(ver) {
+      playAudio('click');
+      currentVersion = ver;
+      document.querySelectorAll('.ver-pill').forEach(btn => {
+        if (btn.getAttribute('data-ver') === ver) {
+          btn.className = "ver-pill ver-pill-active px-3.5 py-1.5 rounded-xl text-xs font-bold border text-white transition-all";
+        } else {
+          btn.className = "ver-pill glass px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition-all";
+        }
+      });
       renderCatalogue();
     }
 
@@ -876,8 +952,10 @@
       if (!mod) return;
 
       playAudio('click');
+      activeMod = mod;
       activeDownloadUrl = mod.downloadUrl || "https://discord.gg/whUdZ2gTTe";
       document.getElementById('modal-cat-badge').textContent = getCategoryMeta(mod.category).label;
+      document.getElementById('modal-game-ver').textContent = formatGameVersionBadge(mod.gameVersion);
       document.getElementById('modal-title').textContent = mod.title;
       document.getElementById('modal-author').textContent = 'by ' + mod.author;
       document.getElementById('modal-size').textContent = mod.size;
@@ -899,6 +977,39 @@
       playAudio('click');
       const modal = document.getElementById('mod-modal');
       const box = document.getElementById('modal-box');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      box.classList.remove('scale-100');
+      box.classList.add('scale-95');
+    }
+
+    function copyActiveModLink() {
+      if (!activeMod) return;
+      playAudio('click');
+      const shareUrl = `${window.location.origin}${window.location.pathname}?mod=${encodeURIComponent(activeMod.id)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          showToast("Copied! Share link copied to clipboard.");
+        }).catch(() => {
+          prompt("Copy this mod link:", shareUrl);
+        });
+      } else {
+        prompt("Copy this mod link:", shareUrl);
+      }
+    }
+
+    function openInstallModal() {
+      playAudio('click');
+      const modal = document.getElementById('install-modal');
+      const box = document.getElementById('install-box');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      box.classList.remove('scale-95');
+      box.classList.add('scale-100');
+    }
+
+    function closeInstallModal() {
+      playAudio('click');
+      const modal = document.getElementById('install-modal');
+      const box = document.getElementById('install-box');
       modal.classList.add('opacity-0', 'pointer-events-none');
       box.classList.remove('scale-100');
       box.classList.add('scale-95');
@@ -930,6 +1041,7 @@
         document.getElementById('mod-search').focus();
       } else if (e.key === 'Escape') {
         closeModModal();
+        closeInstallModal();
       }
     });
 
@@ -939,6 +1051,13 @@
     wireSearch("mod-search", "mod-search-mobile");
     wireSearch("mod-search-mobile", "mod-search");
     loadMembers();
+
+    // Auto-open mod modal if ?mod=ID is in the URL
+    const params = new URLSearchParams(window.location.search);
+    const sharedModId = params.get('mod');
+    if (sharedModId) {
+      setTimeout(() => openModById(sharedModId), 150);
+    }
   </script>
 </body>
 </html>
