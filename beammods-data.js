@@ -19,6 +19,8 @@ const DEFAULT_BEAMMODS_DATA = {
       isTrending: false,
       isSpotlight: false,
       image: "",
+      gallery: [],
+      beforeImage: "",
       downloadUrl: "https://discord.gg/whUdZ2gTTe",
       desc: "High detail BMW E46 coupe featuring dynamic crumple deformation, custom dual-exhaust acoustics, and interactive digital interior dials."
     },
@@ -36,6 +38,8 @@ const DEFAULT_BEAMMODS_DATA = {
       isTrending: false,
       isSpotlight: false,
       image: "",
+      gallery: [],
+      beforeImage: "",
       downloadUrl: "https://discord.gg/whUdZ2gTTe",
       desc: "Offroad crawler featuring realistic solid axle physics, custom bullbars, lift kits, and terrain tuning."
     },
@@ -53,6 +57,8 @@ const DEFAULT_BEAMMODS_DATA = {
       isTrending: false,
       isSpotlight: false,
       image: "",
+      gallery: [],
+      beforeImage: "",
       downloadUrl: "https://discord.gg/whUdZ2gTTe",
       desc: "High output 8.4L V10 engine module compatible across vanilla BeamNG chassis. Includes twin turbo sound modules."
     },
@@ -70,6 +76,8 @@ const DEFAULT_BEAMMODS_DATA = {
       isTrending: false,
       isSpotlight: false,
       image: "",
+      gallery: [],
+      beforeImage: "",
       downloadUrl: "https://discord.gg/whUdZ2gTTe",
       desc: "Modern luxury minivan mod complete with detailed infotainment screen textures and realistic suspension dynamics."
     },
@@ -87,6 +95,8 @@ const DEFAULT_BEAMMODS_DATA = {
       isTrending: false,
       isSpotlight: true,
       image: "",
+      gallery: [],
+      beforeImage: "",
       downloadUrl: "https://discord.gg/whUdZ2gTTe",
       desc: "Carplay updated to the newest touchscreen version. All lighting reworked for modern builds. Police config crash fixed. Carplay audio system reworked."
     },
@@ -104,6 +114,8 @@ const DEFAULT_BEAMMODS_DATA = {
       isTrending: true,
       isSpotlight: false,
       image: "",
+      gallery: [],
+      beforeImage: "",
       downloadUrl: "https://discord.gg/whUdZ2gTTe",
       desc: "Detailed beta model release for Audi RS5 with dynamic lighting and high-rev engine sounds."
     },
@@ -121,6 +133,8 @@ const DEFAULT_BEAMMODS_DATA = {
       isTrending: true,
       isSpotlight: false,
       image: "",
+      gallery: [],
+      beforeImage: "",
       downloadUrl: "https://discord.gg/whUdZ2gTTe",
       desc: "Comprehensive A90 Supra pack featuring custom tuning kits, realistic gear ratios, and aggressive exhaust notes."
     },
@@ -138,6 +152,8 @@ const DEFAULT_BEAMMODS_DATA = {
       isTrending: true,
       isSpotlight: false,
       image: "",
+      gallery: [],
+      beforeImage: "",
       downloadUrl: "https://discord.gg/whUdZ2gTTe",
       desc: "Immersive weather simulation system adding dynamic rain windshield effects and wet pavement physics."
     }
