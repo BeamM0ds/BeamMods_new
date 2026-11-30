@@ -197,6 +197,15 @@
       transform: translateY(0);
     }
 
+    .star-btn {
+      font-size: 1.35rem;
+      line-height: 1;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .star-btn:hover {
+      transform: scale(1.2);
+    }
+
     ::-webkit-scrollbar { width: 8px; }
     ::-webkit-scrollbar-track { background: #030306; }
     ::-webkit-scrollbar-thumb { background: var(--accent-dark); border-radius: 8px; }
@@ -353,7 +362,7 @@
       <div class="flex items-end justify-between mb-8">
         <div>
           <h2 class="text-3xl font-black text-white">🏎️ Latest mods</h2>
-          <p class="text-slate-400 text-sm mt-1">Click any mod card to inspect specs, copy a share link, or download.</p>
+          <p class="text-slate-400 text-sm mt-1">Click any mod card to inspect specs, rate it, copy a share link, or download.</p>
         </div>
       </div>
 
@@ -481,10 +490,26 @@
 
       <p id="modal-desc" class="text-sm text-slate-300 leading-relaxed mt-4">Description details.</p>
 
-      <div class="mt-6 p-4 rounded-xl glass border border-white/5 flex items-center justify-between text-xs">
+      <div class="mt-5 p-4 rounded-xl glass border border-white/5 flex items-center justify-between text-xs">
         <div><span class="text-slate-400">Size:</span> <span id="modal-size" class="text-white font-bold">0 MB</span></div>
         <div><span class="text-slate-400">Ver:</span> <span id="modal-version" class="text-white font-bold">v1.0</span></div>
         <div><span class="text-slate-400">Rating:</span> <span id="modal-rating" class="theme-accent-text font-bold">★ 5.0</span></div>
+      </div>
+
+      <!-- Community Star Rating Box -->
+      <div class="mt-4 p-4 rounded-xl glass border border-white/10">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Community Rating</span>
+          <span id="modal-rating-meta" class="text-[11px] text-slate-400">Base ★ 5.0</span>
+        </div>
+        <div id="star-rating-buttons" class="flex items-center gap-1.5" role="group" aria-label="Rate this mod from 1 to 5 stars">
+          <button type="button" data-star="1" onclick="rateActiveMod(1)" class="star-btn text-slate-500" title="1 Star">★</button>
+          <button type="button" data-star="2" onclick="rateActiveMod(2)" class="star-btn text-slate-500" title="2 Stars">★</button>
+          <button type="button" data-star="3" onclick="rateActiveMod(3)" class="star-btn text-slate-500" title="3 Stars">★</button>
+          <button type="button" data-star="4" onclick="rateActiveMod(4)" class="star-btn text-slate-500" title="4 Stars">★</button>
+          <button type="button" data-star="5" onclick="rateActiveMod(5)" class="star-btn text-slate-500" title="5 Stars">★</button>
+          <span id="user-rating-label" class="ml-2 text-xs text-slate-400">Click a star to vote</span>
+        </div>
       </div>
 
       <div id="dl-progress-box" class="hidden mt-4">
@@ -576,6 +601,7 @@
 
   <!-- Scripts -->
   <script>
+    const RATINGS_STORAGE_KEY = 'beammods_user_ratings_v1';
     let currentCategory = 'all';
     let currentVersion = 'all';
     let currentSearchQuery = '';
@@ -646,6 +672,89 @@
     };
 
     let particleRgb = CATEGORY_THEMES.all.particleRgb;
+
+    // Community Ratings Helpers
+    function getSavedRatings() {
+      try {
+        const raw = localStorage.getItem(RATINGS_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveRatingsStore(store) {
+      try {
+        localStorage.setItem(RATINGS_STORAGE_KEY, JSON.stringify(store));
+      } catch (e) {}
+    }
+
+    function getEffectiveRating(mod) {
+      const baseNum = parseFloat(mod.rating);
+      const base = Number.isFinite(baseNum) ? baseNum : 5.0;
+      const store = getSavedRatings();
+      const entry = store[mod.id];
+      if (!entry || !Array.isArray(entry.votes) || entry.votes.length === 0) {
+        return {
+          score: base.toFixed(1),
+          numeric: base,
+          userVote: entry?.userVote || 0,
+          voteCount: 0,
+          base: base.toFixed(1)
+        };
+      }
+      const userSum = entry.votes.reduce((acc, v) => acc + v, 0);
+      const avg = ((base + userSum) / (1 + entry.votes.length)).toFixed(1);
+      return {
+        score: avg,
+        numeric: parseFloat(avg),
+        userVote: entry.userVote || 0,
+        voteCount: entry.votes.length,
+        base: base.toFixed(1)
+      };
+    }
+
+    function updateModalRatingUI(mod) {
+      const info = getEffectiveRating(mod);
+      document.getElementById('modal-rating').textContent = '★ ' + info.score;
+      document.getElementById('modal-rating-meta').textContent = info.voteCount > 0
+        ? `Base ★ ${info.base} · ${info.voteCount} community vote${info.voteCount > 1 ? 's' : ''}`
+        : `Base ★ ${info.base} · No community votes yet`;
+
+      document.querySelectorAll('#star-rating-buttons .star-btn').forEach(btn => {
+        const starVal = parseInt(btn.getAttribute('data-star'), 10);
+        if (info.userVote > 0 && starVal <= info.userVote) {
+          btn.className = 'star-btn text-amber-400';
+        } else {
+          btn.className = 'star-btn text-slate-500 hover:text-amber-300';
+        }
+      });
+
+      const label = document.getElementById('user-rating-label');
+      label.textContent = info.userVote > 0
+        ? `You rated ${info.userVote} ★`
+        : 'Click a star to vote';
+    }
+
+    function rateActiveMod(stars) {
+      if (!activeMod) return;
+      playAudio('click');
+      const store = getSavedRatings();
+      const prev = store[activeMod.id] || { votes: [], userVote: 0 };
+
+      if (prev.userVote > 0) {
+        const idx = prev.votes.lastIndexOf(prev.userVote);
+        if (idx !== -1) prev.votes.splice(idx, 1);
+      }
+      prev.votes.push(stars);
+      prev.userVote = stars;
+      store[activeMod.id] = prev;
+      saveRatingsStore(store);
+
+      updateModalRatingUI(activeMod);
+      renderCatalogue();
+      showToast(`⭐ Rated "${activeMod.title}" ${stars}/5 stars!`);
+    }
 
     // Scroll Progress Bar
     window.addEventListener('scroll', () => {
@@ -794,7 +903,7 @@
       const sortBy = document.getElementById('sort-select').value;
 
       if (sortBy === 'rating') {
-        mods.sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating));
+        mods.sort((a, b) => getEffectiveRating(b).numeric - getEffectiveRating(a).numeric);
       } else if (sortBy === 'name') {
         mods.sort((a, b) => a.title.localeCompare(b.title));
       }
@@ -821,6 +930,7 @@
       latestGrid.innerHTML = displayMain.map(mod => {
         const meta = getCategoryMeta(mod.category);
         const verLabel = formatGameVersionBadge(mod.gameVersion);
+        const ratingInfo = getEffectiveRating(mod);
         const bgStyle = mod.image ? `background-image: url('${mod.image}'); background-size: cover; background-position: center;` : '';
         return `
           <article class="mod-card tilt-card glass rounded-2xl overflow-hidden cursor-pointer flex flex-col justify-between" onclick="openModById('${mod.id}')">
@@ -838,7 +948,7 @@
             </div>
             <div class="p-4 text-xs text-slate-400 flex items-center justify-between border-t border-white/5 bg-dark-900/40">
               <span>${mod.downloads} ↓ · ${mod.size}</span>
-              <span class="theme-accent-text font-bold">${mod.version} · ★ ${mod.rating}</span>
+              <span class="theme-accent-text font-bold">${mod.version} · ★ ${ratingInfo.score}</span>
             </div>
           </article>
         `;
@@ -877,12 +987,13 @@
       trendingGrid.innerHTML = trendingMods.map(mod => {
         const meta = getCategoryMeta(mod.category);
         const verLabel = formatGameVersionBadge(mod.gameVersion);
+        const ratingInfo = getEffectiveRating(mod);
         return `
           <article class="mod-card tilt-card glass rounded-2xl p-6 cursor-pointer flex flex-col justify-between" onclick="openModById('${mod.id}')">
             <div>
               <div class="flex items-center justify-between gap-2">
                 <p class="text-[10px] font-bold uppercase theme-accent-text">${meta.label} · ${verLabel}</p>
-                <span class="text-xs font-bold text-amber-400">★ ${mod.rating}</span>
+                <span class="text-xs font-bold text-amber-400">★ ${ratingInfo.score}</span>
               </div>
               <h3 class="font-bold text-lg text-white mt-2">${mod.title}</h3>
               <p class="text-sm text-slate-400 mt-1">by ${mod.author}</p>
@@ -1023,8 +1134,8 @@
       document.getElementById('modal-author').textContent = 'by ' + mod.author;
       document.getElementById('modal-size').textContent = mod.size;
       document.getElementById('modal-version').textContent = mod.version;
-      document.getElementById('modal-rating').textContent = '★ ' + mod.rating;
       document.getElementById('modal-desc').textContent = mod.desc;
+      updateModalRatingUI(mod);
 
       document.getElementById('dl-progress-box').classList.add('hidden');
       document.getElementById('dl-bar').style.width = '0%';
