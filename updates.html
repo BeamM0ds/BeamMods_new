@@ -74,6 +74,12 @@
       transform: scale(1.08) rotate(-4deg);
       box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.9), 0 0 30px rgba(249, 115, 22, 0.7);
     }
+    .filter-pill-active {
+      background: #f97316;
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 10px 20px -6px rgba(249, 115, 22, 0.55);
+    }
   </style>
 </head>
 <body class="font-sans antialiased cyber-grid min-h-screen flex flex-col">
@@ -102,15 +108,24 @@
 
   <!-- Main Content -->
   <main class="relative z-10 max-w-4xl mx-auto px-4 py-14 flex-1 w-full">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
       <div>
         <p class="text-orange-400 text-xs font-bold uppercase tracking-wider mb-2">🛠️ Platform Changelog</p>
         <h1 class="text-4xl sm:text-5xl font-black text-white">Website <span class="gradient-text">Updates</span></h1>
         <p class="text-slate-400 mt-2">Latest improvements, features, and fixes shipped to BeamMods.</p>
       </div>
       <div class="glass px-4 py-2.5 rounded-xl border border-orange-500/20 text-xs text-slate-300 font-semibold self-start sm:self-auto">
-        Total Logs: <span id="updates-count" class="text-orange-400 font-black">0</span>
+        Showing: <span id="updates-count" class="text-orange-400 font-black">0</span>
       </div>
+    </div>
+
+    <!-- Changelog Filter Pills -->
+    <div id="changelog-filters" class="flex items-center gap-2 flex-wrap mb-10">
+      <button type="button" data-tag="ALL" onclick="filterUpdates('ALL')" class="upd-pill filter-pill-active px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all">All</button>
+      <button type="button" data-tag="FEATURE" onclick="filterUpdates('FEATURE')" class="upd-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-orange-300 hover:text-white transition-all">FEATURE</button>
+      <button type="button" data-tag="DESIGN" onclick="filterUpdates('DESIGN')" class="upd-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-purple-300 hover:text-white transition-all">DESIGN</button>
+      <button type="button" data-tag="MODS" onclick="filterUpdates('MODS')" class="upd-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-sky-300 hover:text-white transition-all">MODS</button>
+      <button type="button" data-tag="FIX" onclick="filterUpdates('FIX')" class="upd-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-emerald-300 hover:text-white transition-all">FIX</button>
     </div>
 
     <!-- Timeline Container -->
@@ -126,6 +141,8 @@
   </footer>
 
   <script>
+    let activeTagFilter = 'ALL';
+
     function getTagBadge(tag) {
       switch((tag || '').toUpperCase()) {
         case 'DESIGN': return 'bg-purple-500/20 text-purple-300 border-purple-500/30';
@@ -135,24 +152,52 @@
       }
     }
 
+    function filterUpdates(tag) {
+      activeTagFilter = tag;
+      document.querySelectorAll('.upd-pill').forEach(btn => {
+        const isSelected = btn.getAttribute('data-tag') === tag;
+        if (isSelected) {
+          btn.className = 'upd-pill filter-pill-active px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all';
+        } else {
+          const t = btn.getAttribute('data-tag');
+          const colorClass = t === 'FEATURE'
+            ? 'text-orange-300'
+            : t === 'DESIGN'
+              ? 'text-purple-300'
+              : t === 'MODS'
+                ? 'text-sky-300'
+                : t === 'FIX'
+                  ? 'text-emerald-300'
+                  : 'text-slate-300';
+          btn.className = `upd-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider ${colorClass} hover:text-white transition-all`;
+        }
+      });
+      renderUpdates();
+    }
+
     function renderUpdates() {
       const data = getBeamModsData();
-      const updates = data.updates || [];
-      document.getElementById('updates-count').textContent = updates.length;
+      const allUpdates = data.updates || [];
+      const filtered = activeTagFilter === 'ALL'
+        ? allUpdates
+        : allUpdates.filter(u => (u.tag || 'FEATURE').toUpperCase() === activeTagFilter);
+
+      document.getElementById('updates-count').textContent =
+        activeTagFilter === 'ALL' ? `${filtered.length}` : `${filtered.length} / ${allUpdates.length}`;
 
       const container = document.getElementById('updates-timeline');
-      if (updates.length === 0) {
-        container.innerHTML = `<div class="glass rounded-2xl p-6 text-slate-400">No updates logged yet.</div>`;
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="glass rounded-2xl p-6 text-slate-400">No changelog entries match the <strong class="text-white">${activeTagFilter}</strong> tag yet.</div>`;
         return;
       }
 
-      container.innerHTML = updates.map(upd => `
+      container.innerHTML = filtered.map(upd => `
         <article class="glass rounded-2xl p-6 relative">
           <!-- Timeline Dot -->
           <span class="absolute -left-[33px] sm:-left-[41px] top-7 w-4 h-4 rounded-full bg-orange-500 border-4 border-dark-950 shadow-[0_0_12px_#f97316]"></span>
           
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2.5 flex-wrap">
               <h2 class="font-extrabold text-lg sm:text-xl text-white">${upd.title}</h2>
               <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase rounded-full border ${getTagBadge(upd.tag)}">${upd.tag || 'UPDATE'}</span>
             </div>
