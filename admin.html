@@ -52,9 +52,7 @@
       border: 1px solid var(--accent-border);
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    .glass:hover {
-      border-color: var(--accent);
-    }
+    .glass:hover { border-color: var(--accent); }
     .glass-strong {
       background: rgba(7, 7, 18, 0.94);
       backdrop-filter: blur(24px);
@@ -72,9 +70,7 @@
       background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .theme-accent-text {
-      color: var(--accent-light);
-    }
+    .theme-accent-text { color: var(--accent-light); }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent-light), var(--accent-dark));
       box-shadow: 0 0 22px -4px var(--accent-glow);
@@ -194,9 +190,10 @@
     <!-- Navigation Tabs -->
     <div class="flex flex-wrap gap-2 mb-6 pb-4">
       <button id="tab-mods-btn" onclick="switchTab('mods')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold pill-active">🏎️ Manage Mods</button>
-      <button id="tab-updates-btn" onclick="switchTab('updates')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">🛠️ Manage Website Updates</button>
+      <button id="tab-packs-btn" onclick="switchTab('packs')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">📦 Mod Pack Builder</button>
+      <button id="tab-updates-btn" onclick="switchTab('updates')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">🛠️ Website Updates</button>
       <button id="tab-security-btn" onclick="switchTab('security')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">🔐 Security &amp; PIN</button>
-      <button id="tab-backup-btn" onclick="switchTab('backup')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">💾 JSON Backup &amp; Restore</button>
+      <button id="tab-backup-btn" onclick="switchTab('backup')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">💾 JSON Backup</button>
     </div>
 
     <div class="section-divider mb-8"></div>
@@ -236,9 +233,9 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-3 gap-2.5">
               <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1">BeamNG Build Badge</label>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Game Build</label>
                 <select id="f-gamever" class="input-field">
                   <option value="0.40">0.40 Ready</option>
                   <option value="0.39" selected>0.39 Ready</option>
@@ -246,7 +243,16 @@
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1">Mod Version</label>
+                <label class="block text-xs font-bold text-slate-300 mb-1">FPS Load</label>
+                <select id="f-perf" class="input-field">
+                  <option value="">Auto (By Size)</option>
+                  <option value="light">⚡ FPS Friendly</option>
+                  <option value="medium">⚙️ Medium</option>
+                  <option value="heavy">🔥 Heavy / High-Poly</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Version</label>
                 <input id="f-version" type="text" value="v1.0" placeholder="v1.0" class="input-field" />
               </div>
             </div>
@@ -308,7 +314,7 @@
               </label>
               <label class="flex items-center gap-2 text-xs font-bold theme-accent-text cursor-pointer">
                 <input id="f-spotlight" type="checkbox" class="w-4 h-4" style="accent-color: var(--accent);" />
-                <span>Mod of the Day ⭐</span>
+                <span>Spotlight Carousel ⭐</span>
               </label>
             </div>
 
@@ -326,13 +332,26 @@
         </div>
       </div>
 
-      <!-- Existing Mods List with Filters & Reorder -->
+      <!-- Existing Mods List with Bulk Upgrader, Filters & Reorder -->
       <div class="lg:col-span-7 space-y-4">
         <div class="flex items-center justify-between gap-3 flex-wrap">
           <h2 class="text-xl font-black text-white">📦 Existing Catalogue</h2>
           <div class="flex items-center gap-2 flex-wrap">
             <button type="button" onclick="clearAllNewBadges()" class="px-3 py-1.5 rounded-xl glass text-[11px] font-bold text-slate-300 hover:text-white">Clear NEW Badges</button>
             <input id="admin-mod-filter" oninput="renderAdminLists()" type="search" placeholder="Filter list..." class="input-field w-44 py-1.5 text-xs" />
+          </div>
+        </div>
+
+        <!-- Bulk Selection & Build Upgrade Bar -->
+        <div id="bulk-action-bar" class="glass rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <label class="flex items-center gap-2 font-bold text-slate-200 cursor-pointer">
+            <input id="bulk-select-all" type="checkbox" onchange="toggleSelectAllMods(this.checked)" class="w-4 h-4" style="accent-color: var(--accent);" />
+            <span>Select Visible (<span id="bulk-selected-count">0</span>)</span>
+          </label>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" onclick="bulkSetGameBuild('0.40')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500 hover:text-white font-bold">Set Build → 0.40</button>
+            <button type="button" onclick="bulkSetGameBuild('0.39')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500 hover:text-white font-bold">Set Build → 0.39</button>
+            <button type="button" onclick="bulkDeleteSelected()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500 hover:text-white font-bold">Delete Selected</button>
           </div>
         </div>
 
@@ -350,7 +369,41 @@
 
     </div>
 
-    <!-- TAB 2: MANAGE WEBSITE UPDATES -->
+    <!-- TAB 2: MOD PACK BUILDER -->
+    <div id="panel-packs" class="hidden grid lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-5">
+        <div class="glass-strong rounded-3xl p-6 space-y-4">
+          <h2 class="text-xl font-black text-white">📦 Create Curated Mod Pack</h2>
+          <p class="text-xs text-slate-400">Bundle existing mods into a one-click loadout that users can load into their Saved Garage.</p>
+          <form onsubmit="saveModPack(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Pack Title *</label>
+              <input id="p-title" type="text" required placeholder="e.g. 🔥 Drift & Touge Pack" class="input-field" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Badge Tag</label>
+              <input id="p-tag" type="text" value="CURATED" placeholder="CURATED / DRIFT / FPS" class="input-field" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Description *</label>
+              <textarea id="p-desc" rows="2" required placeholder="Short summary of what this pack includes..." class="input-field"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Select Included Mods *</label>
+              <div id="pack-mod-checklist" class="max-h-52 overflow-y-auto space-y-1.5 p-3 rounded-xl bg-dark-950/70 border border-white/10"></div>
+            </div>
+            <button type="submit" class="w-full py-3.5 btn-primary text-white font-extrabold rounded-xl text-sm">Publish Mod Pack</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 space-y-4">
+        <h2 class="text-xl font-black text-white">📚 Active Mod Packs</h2>
+        <div id="admin-packs-list" class="space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: MANAGE WEBSITE UPDATES -->
     <div id="panel-updates" class="hidden grid lg:grid-cols-12 gap-8">
       <div class="lg:col-span-5">
         <div class="glass-strong rounded-3xl p-6 sticky top-24">
@@ -364,7 +417,7 @@
 
             <div>
               <label class="block text-xs font-bold text-slate-300 mb-1">Update Headline *</label>
-              <input id="u-title" type="text" required placeholder="e.g. ⚡ Virtual Dyno Lab & New Cars" class="input-field" />
+              <input id="u-title" type="text" required placeholder="e.g. ⚡ Virtual Dyno Lab & Mod Packs" class="input-field" />
             </div>
 
             <div class="grid grid-cols-2 gap-3">
@@ -385,7 +438,7 @@
 
             <div>
               <label class="block text-xs font-bold text-slate-300 mb-1">Changelog Bullet Points (One per line) *</label>
-              <textarea id="u-items" rows="5" required placeholder="Added Virtual Dyno telemetry graph.&#10;Added game version filter pills." class="input-field"></textarea>
+              <textarea id="u-items" rows="5" required placeholder="Added Curated Mod Packs & PC FPS Estimator.&#10;Added AWD/RWD/FWD & Gearing in Dyno Lab." class="input-field"></textarea>
             </div>
 
             <button type="submit" id="upd-submit-btn" class="w-full py-3.5 btn-primary text-white font-extrabold rounded-xl text-sm">Post Changelog Entry</button>
@@ -399,7 +452,7 @@
       </div>
     </div>
 
-    <!-- TAB 3: SECURITY & CUSTOM PIN HASHING -->
+    <!-- TAB 4: SECURITY & CUSTOM PIN HASHING -->
     <div id="panel-security" class="hidden">
       <div class="glass-strong rounded-3xl p-6 sm:p-8 max-w-xl space-y-5">
         <div>
@@ -430,13 +483,13 @@
       </div>
     </div>
 
-    <!-- TAB 4: JSON BACKUP & RESTORE -->
+    <!-- TAB 5: JSON BACKUP & RESTORE -->
     <div id="panel-backup" class="hidden">
       <div class="glass-strong rounded-3xl p-6 sm:p-8 max-w-4xl space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-black text-white">💾 Raw JSON Backup &amp; Restore</h2>
-            <p class="text-xs text-slate-400 mt-1">Copy your current catalogue &amp; updates JSON as a backup, or paste saved JSON here to restore it.</p>
+            <p class="text-xs text-slate-400 mt-1">Copy your current catalogue, packs &amp; updates JSON as a backup, or paste saved JSON here to restore it.</p>
           </div>
           <div class="flex gap-2">
             <button type="button" onclick="loadJsonIntoBox()" class="px-4 py-2 glass rounded-xl text-xs font-bold text-slate-200 hover:text-white">Load Current JSON</button>
@@ -460,6 +513,7 @@
     const DEFAULT_PIN_PLAIN = 'beam2026';
     let cachedDefaultHash = null;
     let adminQuickFilter = 'all';
+    let selectedBulkIds = new Set();
 
     const ADMIN_THEMES = {
       orange: { accent: '#f97316', dark: '#ea580c', light: '#fb923c', soft: '#fed7aa', sec: '#f43f5e', glow: 'rgba(249, 115, 22, 0.45)', glowSoft: 'rgba(249, 115, 22, 0.16)', border: 'rgba(249, 115, 22, 0.25)' },
@@ -571,12 +625,14 @@
     function switchTab(tab) {
       const panels = {
         mods: document.getElementById('panel-mods'),
+        packs: document.getElementById('panel-packs'),
         updates: document.getElementById('panel-updates'),
         security: document.getElementById('panel-security'),
         backup: document.getElementById('panel-backup')
       };
       const buttons = {
         mods: document.getElementById('tab-mods-btn'),
+        packs: document.getElementById('tab-packs-btn'),
         updates: document.getElementById('tab-updates-btn'),
         security: document.getElementById('tab-security-btn'),
         backup: document.getElementById('tab-backup-btn')
@@ -594,6 +650,113 @@
 
       if (tab === 'backup') loadJsonIntoBox();
       else if (tab === 'security') refreshSecurityPanel();
+      else if (tab === 'packs') renderPackBuilder();
+    }
+
+    // Bulk Actions
+    function toggleBulkItem(id, checked) {
+      if (checked) selectedBulkIds.add(id);
+      else selectedBulkIds.delete(id);
+      document.getElementById('bulk-selected-count').textContent = selectedBulkIds.size;
+    }
+
+    function toggleSelectAllMods(checked) {
+      const data = getBeamModsData();
+      if (checked) data.mods.forEach(m => selectedBulkIds.add(m.id));
+      else selectedBulkIds.clear();
+      renderAdminLists();
+    }
+
+    function bulkSetGameBuild(ver) {
+      if (selectedBulkIds.size === 0) {
+        showToast('Select at least 1 mod using the checkboxes first.');
+        return;
+      }
+      const data = getBeamModsData();
+      data.mods.forEach(m => {
+        if (selectedBulkIds.has(m.id)) m.gameVersion = ver;
+      });
+      saveBeamModsData(data);
+      renderAdminLists();
+      showToast(`✅ Upgraded ${selectedBulkIds.size} mod(s) to ${ver} Ready!`);
+    }
+
+    function bulkDeleteSelected() {
+      if (selectedBulkIds.size === 0) return;
+      if (!confirm(`Delete ${selectedBulkIds.size} selected mod(s)?`)) return;
+      const data = getBeamModsData();
+      data.mods = data.mods.filter(m => !selectedBulkIds.has(m.id));
+      selectedBulkIds.clear();
+      saveBeamModsData(data);
+      renderAdminLists();
+      showToast('🗑️ Selected mods deleted.');
+    }
+
+    // Mod Pack Builder
+    function renderPackBuilder() {
+      const data = getBeamModsData();
+      const checklist = document.getElementById('pack-mod-checklist');
+      if (checklist) {
+        checklist.innerHTML = data.mods.map(m => `
+          <label class="flex items-center justify-between gap-2 text-xs text-slate-200 hover:bg-white/5 p-1.5 rounded-lg cursor-pointer">
+            <span class="flex items-center gap-2 truncate">
+              <input type="checkbox" name="pack-mod" value="${m.id}" class="w-3.5 h-3.5" style="accent-color: var(--accent);" />
+              <span class="truncate">${m.title}</span>
+            </span>
+            <span class="text-[10px] text-slate-500 shrink-0">${m.size}</span>
+          </label>
+        `).join('');
+      }
+
+      const packs = Array.isArray(data.packs) ? data.packs : [];
+      const listEl = document.getElementById('admin-packs-list');
+      if (!listEl) return;
+      if (packs.length === 0) {
+        listEl.innerHTML = `<div class="glass rounded-2xl p-6 text-xs text-slate-400">No custom packs saved yet (the site auto-generates 3 default packs until you create custom ones here).</div>`;
+        return;
+      }
+      listEl.innerHTML = packs.map(p => `
+        <div class="glass rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-white text-sm">${p.title}</span>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-white/10 theme-accent-text">${p.tag || 'PACK'}</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">${(p.modIds || []).length} mods · ${p.desc}</p>
+          </div>
+          <button type="button" onclick="deleteModPack('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function saveModPack(e) {
+      e.preventDefault();
+      const checked = Array.from(document.querySelectorAll('input[name="pack-mod"]:checked')).map(cb => cb.value);
+      if (checked.length === 0) {
+        alert('Select at least one mod for this pack.');
+        return;
+      }
+      const data = getBeamModsData();
+      if (!Array.isArray(data.packs)) data.packs = [];
+      data.packs.unshift({
+        id: 'pack-' + Date.now(),
+        title: document.getElementById('p-title').value.trim(),
+        tag: document.getElementById('p-tag').value.trim() || 'CURATED',
+        desc: document.getElementById('p-desc').value.trim(),
+        modIds: checked
+      });
+      saveBeamModsData(data);
+      e.target.reset();
+      renderPackBuilder();
+      showToast('📦 Mod Pack published!');
+    }
+
+    function deleteModPack(id) {
+      const data = getBeamModsData();
+      data.packs = (data.packs || []).filter(p => p.id !== id);
+      saveBeamModsData(data);
+      renderPackBuilder();
+      showToast('🗑️ Mod Pack deleted.');
     }
 
     function setAdminQuickFilter(filter) {
@@ -677,10 +840,8 @@
       if (!target) return;
 
       if (flag === 'isSpotlight') {
-        const nextVal = !target.isSpotlight;
-        data.mods.forEach(m => { m.isSpotlight = false; });
-        target.isSpotlight = nextVal;
-        showToast(nextVal ? `⭐ "${target.title}" set as Spotlight!` : `⭐ Spotlight cleared.`);
+        target.isSpotlight = !target.isSpotlight;
+        showToast(target.isSpotlight ? `⭐ "${target.title}" added to Spotlight Carousel!` : `⭐ Removed from Spotlight.`);
       } else if (flag === 'isTrending') {
         target.isTrending = !target.isTrending;
         showToast(target.isTrending ? `🔥 "${target.title}" added to Trending.` : `🔥 Removed from Trending.`);
@@ -708,8 +869,6 @@
       const editId = document.getElementById('edit-mod-id').value;
       const isSpotlight = document.getElementById('f-spotlight').checked;
 
-      if (isSpotlight) data.mods.forEach(m => m.isSpotlight = false);
-
       const coverVal = document.getElementById('f-image').value.trim();
       const galleryRaw = document.getElementById('f-gallery').value.split(',').map(s => s.trim()).filter(Boolean);
       const galleryList = galleryRaw.length > 0 ? galleryRaw : (coverVal ? [coverVal] : []);
@@ -720,6 +879,7 @@
         author: document.getElementById('f-author').value.trim(),
         category: document.getElementById('f-category').value,
         gameVersion: document.getElementById('f-gamever').value,
+        perfImpact: document.getElementById('f-perf').value,
         size: document.getElementById('f-size').value.trim() || '100 MB',
         version: document.getElementById('f-version').value.trim() || 'v1.0',
         rating: document.getElementById('f-rating').value.trim() || '5.0',
@@ -758,6 +918,7 @@
       document.getElementById('f-author').value = m.author;
       document.getElementById('f-category').value = m.category;
       document.getElementById('f-gamever').value = m.gameVersion || '0.39';
+      document.getElementById('f-perf').value = m.perfImpact || '';
       document.getElementById('f-size').value = m.size;
       document.getElementById('f-version').value = m.version;
       document.getElementById('f-rating').value = m.rating;
@@ -820,6 +981,7 @@
       if (!confirm("Delete this mod from the catalogue?")) return;
       const data = getBeamModsData();
       data.mods = data.mods.filter(m => m.id !== id);
+      selectedBulkIds.delete(id);
       saveBeamModsData(data);
       renderAdminLists();
       showToast("🗑️ Mod deleted.");
@@ -829,6 +991,7 @@
       document.getElementById('mod-form').reset();
       document.getElementById('edit-mod-id').value = '';
       document.getElementById('f-gamever').value = '0.39';
+      document.getElementById('f-perf').value = '';
       document.getElementById('f-url').value = 'https://discord.gg/whUdZ2gTTe';
       document.getElementById('f-new').checked = true;
       document.getElementById('mod-form-title').textContent = "➕ Post New Mod";
@@ -937,11 +1100,13 @@
       const filterQ = (document.getElementById('admin-mod-filter')?.value || '').toLowerCase();
 
       document.getElementById('stat-total-mods').textContent = data.mods.length;
-      const spot = data.mods.find(m => m.isSpotlight);
-      document.getElementById('stat-spotlight').textContent = spot ? spot.title : 'None selected';
+      const spotCount = data.mods.filter(m => m.isSpotlight).length;
+      const firstSpot = data.mods.find(m => m.isSpotlight);
+      document.getElementById('stat-spotlight').textContent = firstSpot ? `${firstSpot.title}${spotCount > 1 ? ` (+${spotCount - 1})` : ''}` : 'None selected';
       const noCoverCount = data.mods.filter(m => !m.image || !m.image.trim()).length;
       document.getElementById('stat-no-cover').textContent = noCoverCount;
       document.getElementById('stat-updates').textContent = data.updates.length;
+      document.getElementById('bulk-selected-count').textContent = selectedBulkIds.size;
 
       const counts = { cars: 0, trucks: 0, maps: 0, other: 0 };
       data.mods.forEach(m => { counts[m.category] = (counts[m.category] || 0) + 1; });
@@ -970,6 +1135,7 @@
         <div class="glass rounded-2xl p-4 flex flex-col gap-3 num-tabular">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" ${selectedBulkIds.has(m.id) ? 'checked' : ''} onchange="toggleBulkItem('${m.id}', this.checked)" class="w-4 h-4 shrink-0" style="accent-color: var(--accent);" />
               ${m.image
                 ? `<img src="${m.image}" alt="" onerror="this.style.display='none'" class="w-12 h-12 rounded-xl object-cover border border-white/10 shrink-0" />`
                 : `<div class="w-12 h-12 rounded-xl bg-white/5 border border-dashed border-white/15 flex items-center justify-center text-[10px] font-bold text-slate-500 shrink-0">No Img</div>`
@@ -1002,7 +1168,7 @@
               ${m.isTrending ? '✓ Trending 🔥' : '+ Trending'}
             </button>
             <button type="button" onclick="quickToggleFlag('${m.id}', 'isSpotlight')" class="px-2.5 py-1 rounded-lg border transition-colors ${m.isSpotlight ? 'bg-orange-500 text-white border-orange-400' : 'bg-white/5 text-slate-400 border-white/10 hover:text-white'}">
-              ${m.isSpotlight ? '★ Spotlight Active' : '☆ Make Spotlight'}
+              ${m.isSpotlight ? '★ In Spotlight' : '☆ Add Spotlight'}
             </button>
           </div>
         </div>
