@@ -239,6 +239,17 @@
               <input id="f-image" type="text" placeholder="e.g. images/car.webp or https://..." class="input-field" />
             </div>
 
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Gallery URLs (Comma separated)</label>
+                <input id="f-gallery" type="text" placeholder="img1.jpg, img2.jpg" class="input-field" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Before Image URL (Split Slider)</label>
+                <input id="f-before" type="text" placeholder="before.jpg" class="input-field" />
+              </div>
+            </div>
+
             <div>
               <label class="block text-xs font-bold text-slate-300 mb-1">Description *</label>
               <textarea id="f-desc" rows="3" required placeholder="Features, compatibility notes, custom sounds..." class="input-field"></textarea>
@@ -566,6 +577,13 @@
         data.mods.forEach(m => m.isSpotlight = false);
       }
 
+      const coverVal = document.getElementById('f-image').value.trim();
+      const galleryRaw = document.getElementById('f-gallery').value
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+      const galleryList = galleryRaw.length > 0 ? galleryRaw : (coverVal ? [coverVal] : []);
+
       const modObj = {
         id: editId || ('mod-' + Date.now()),
         title: document.getElementById('f-title').value.trim(),
@@ -577,7 +595,9 @@
         rating: document.getElementById('f-rating').value.trim() || '5.0',
         downloads: document.getElementById('f-downloads').value.trim() || '0',
         downloadUrl: document.getElementById('f-url').value.trim() || 'https://discord.gg/whUdZ2gTTe',
-        image: document.getElementById('f-image').value.trim(),
+        image: coverVal || galleryList[0] || '',
+        gallery: galleryList,
+        beforeImage: document.getElementById('f-before').value.trim(),
         desc: document.getElementById('f-desc').value.trim(),
         isNew: document.getElementById('f-new').checked,
         isTrending: document.getElementById('f-trending').checked,
@@ -614,6 +634,8 @@
       document.getElementById('f-downloads').value = m.downloads;
       document.getElementById('f-url').value = m.downloadUrl || '';
       document.getElementById('f-image').value = m.image || '';
+      document.getElementById('f-gallery').value = Array.isArray(m.gallery) ? m.gallery.join(', ') : '';
+      document.getElementById('f-before').value = m.beforeImage || '';
       document.getElementById('f-desc').value = m.desc;
       document.getElementById('f-new').checked = !!m.isNew;
       document.getElementById('f-trending').checked = !!m.isTrending;
