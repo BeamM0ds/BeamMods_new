@@ -27,6 +27,7 @@
 
   <style>
     body { background: #030306; color: #e2e8f0; }
+    .num-tabular { font-variant-numeric: tabular-nums; }
     .cyber-grid {
       background-size: 44px 44px;
       background-image:
@@ -83,7 +84,6 @@
 </head>
 <body class="font-sans antialiased cyber-grid min-h-screen">
 
-  <!-- PIN Lock Screen -->
   <div id="auth-screen" class="fixed inset-0 z-50 bg-dark-950/95 backdrop-blur-xl flex items-center justify-center p-4">
     <div class="glass-strong rounded-3xl p-8 max-w-sm w-full text-center border border-orange-500/40">
       <img src="logo.png" onerror="this.src='https://placehold.co/100x100/ea580c/ffffff?text=BM'" alt="" class="w-16 h-16 rounded-full mx-auto mb-4 ring-2 ring-orange-500" />
@@ -99,7 +99,6 @@
     </div>
   </div>
 
-  <!-- Top Navbar -->
   <nav class="sticky top-0 z-40 bg-dark-950/90 backdrop-blur-xl border-b border-orange-500/20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
@@ -117,21 +116,18 @@
     </div>
   </nav>
 
-  <!-- Main Dashboard -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-    <!-- GitHub Sync Banner -->
     <div class="glass rounded-2xl p-4 mb-8 border border-emerald-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <div class="text-xs sm:text-sm text-slate-300">
-        <span class="font-bold text-emerald-400">💡 How GitHub Publishing Works:</span> Changes you make here save immediately in your browser so you can preview them. When you're ready to publish live on GitHub Pages, click <strong class="text-white">"Export beammods-data.js"</strong> and replace that file in your GitHub repository.
+        <span class="font-bold text-emerald-400">💡 How GitHub Publishing Works:</span> Changes save in your browser for previewing. Click <strong class="text-white">"Export beammods-data.js"</strong> and replace that file in your GitHub repo to publish live.
       </div>
       <button onclick="resetToDefaults()" class="shrink-0 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 text-xs font-semibold transition-colors">
         Reset Local Cache
       </button>
     </div>
 
-    <!-- Stats Row -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8 num-tabular">
       <div class="glass rounded-2xl p-5">
         <div class="text-xs text-slate-400 font-bold uppercase">Total Mods</div>
         <div id="stat-total-mods" class="text-3xl font-black gradient-text mt-1">0</div>
@@ -150,7 +146,6 @@
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
     <div class="flex flex-wrap gap-2 mb-6 pb-4">
       <button id="tab-mods-btn" onclick="switchTab('mods')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold bg-orange-500 text-white">🏎️ Manage Mods</button>
       <button id="tab-updates-btn" onclick="switchTab('updates')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">🛠️ Manage Website Updates</button>
@@ -160,12 +155,8 @@
 
     <div class="section-divider mb-8"></div>
 
-    <!-- =====================================================================
-         TAB 1: MANAGE MODS
-         ===================================================================== -->
+    <!-- TAB 1: MANAGE MODS -->
     <div id="panel-mods" class="grid lg:grid-cols-12 gap-8">
-
-      <!-- Mod Editor Form -->
       <div class="lg:col-span-5">
         <div class="glass-strong rounded-3xl p-6 sticky top-24">
           <div class="flex items-center justify-between mb-4">
@@ -275,7 +266,6 @@
         </div>
       </div>
 
-      <!-- Existing Mods List -->
       <div class="lg:col-span-7 space-y-4">
         <div class="flex items-center justify-between gap-3 flex-wrap">
           <h2 class="text-xl font-black text-white">📦 Existing Catalogue</h2>
@@ -284,19 +274,12 @@
             <input id="admin-mod-filter" oninput="renderAdminLists()" type="search" placeholder="Filter list..." class="input-field w-44 py-1.5 text-xs" />
           </div>
         </div>
-
-        <div id="admin-mods-list" class="space-y-3">
-          <!-- Populated by JS -->
-        </div>
+        <div id="admin-mods-list" class="space-y-3"></div>
       </div>
-
     </div>
 
-    <!-- =====================================================================
-         TAB 2: MANAGE WEBSITE UPDATES
-         ===================================================================== -->
+    <!-- TAB 2: MANAGE WEBSITE UPDATES -->
     <div id="panel-updates" class="hidden grid lg:grid-cols-12 gap-8">
-
       <div class="lg:col-span-5">
         <div class="glass-strong rounded-3xl p-6 sticky top-24">
           <div class="flex items-center justify-between mb-4">
@@ -330,7 +313,7 @@
 
             <div>
               <label class="block text-xs font-bold text-slate-300 mb-1">Changelog Bullet Points (One per line) *</label>
-              <textarea id="u-items" rows="5" required placeholder="Added Virtual Dyno telemetry graph.&#10;Added game version filter pills.&#10;Fixed mobile search bar alignment." class="input-field"></textarea>
+              <textarea id="u-items" rows="5" required placeholder="Added Virtual Dyno telemetry graph.&#10;Added game version filter pills." class="input-field"></textarea>
             </div>
 
             <button type="submit" id="upd-submit-btn" class="w-full py-3.5 btn-primary text-white font-extrabold rounded-xl text-sm">Post Changelog Entry</button>
@@ -340,22 +323,17 @@
 
       <div class="lg:col-span-7 space-y-4">
         <h2 class="text-xl font-black text-white">📜 Published Changelogs</h2>
-        <div id="admin-updates-list" class="space-y-3">
-          <!-- Populated by JS -->
-        </div>
+        <div id="admin-updates-list" class="space-y-3"></div>
       </div>
-
     </div>
 
-    <!-- =====================================================================
-         TAB 3: SECURITY & CUSTOM PIN HASHING
-         ===================================================================== -->
+    <!-- TAB 3: SECURITY & CUSTOM PIN HASHING -->
     <div id="panel-security" class="hidden">
       <div class="glass-strong rounded-3xl p-6 sm:p-8 max-w-xl space-y-5">
         <div>
           <h2 class="text-xl font-black text-white">🔐 Custom PIN &amp; SHA-256 Hash</h2>
           <p class="text-xs text-slate-400 mt-1">
-            Your PIN is hashed with SHA-256 and stored in this browser (<code class="text-orange-300">beammods_pin_hash_v1</code>). You can also copy the hash if you want to embed a custom hash in your code.
+            Your PIN is hashed with SHA-256 and stored in this browser (<code class="text-orange-300">beammods_pin_hash_v1</code>).
           </p>
         </div>
 
@@ -380,9 +358,7 @@
       </div>
     </div>
 
-    <!-- =====================================================================
-         TAB 4: JSON BACKUP & RESTORE
-         ===================================================================== -->
+    <!-- TAB 4: JSON BACKUP & RESTORE -->
     <div id="panel-backup" class="hidden">
       <div class="glass-strong rounded-3xl p-6 sm:p-8 max-w-4xl space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -402,7 +378,6 @@
 
   </main>
 
-  <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 glass-strong border border-orange-500 text-white px-5 py-3 rounded-2xl text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300">
     Saved!
   </div>
@@ -428,14 +403,10 @@
     }
 
     async function getActivePinHash() {
-      if (!cachedDefaultHash) {
-        cachedDefaultHash = await sha256Hex(DEFAULT_PIN_PLAIN);
-      }
+      if (!cachedDefaultHash) cachedDefaultHash = await sha256Hex(DEFAULT_PIN_PLAIN);
       try {
         const customHash = localStorage.getItem(PIN_HASH_STORAGE_KEY);
-        if (customHash && /^[a-f0-9]{64}$/i.test(customHash)) {
-          return customHash.toLowerCase();
-        }
+        if (customHash && /^[a-f0-9]{64}$/i.test(customHash)) return customHash.toLowerCase();
       } catch (e) {}
       return cachedDefaultHash;
     }
@@ -468,9 +439,7 @@
 
     async function copyActiveHash() {
       const hash = await getActivePinHash();
-      navigator.clipboard?.writeText(hash).then(() => {
-        showToast('📋 SHA-256 PIN hash copied!');
-      });
+      navigator.clipboard?.writeText(hash).then(() => showToast('📋 SHA-256 PIN hash copied!'));
     }
 
     function checkAuth() {
@@ -523,16 +492,10 @@
         }
       });
 
-      if (tab === 'backup') {
-        loadJsonIntoBox();
-      } else if (tab === 'security') {
-        refreshSecurityPanel();
-      }
+      if (tab === 'backup') loadJsonIntoBox();
+      else if (tab === 'security') refreshSecurityPanel();
     }
 
-    // =========================================================================
-    // QUICK TOGGLES & BULK ACTIONS
-    // =========================================================================
     function quickToggleFlag(id, flag) {
       const data = getBeamModsData();
       const target = data.mods.find(m => m.id === id);
@@ -564,24 +527,16 @@
       showToast("✨ Cleared all NEW badges.");
     }
 
-    // =========================================================================
-    // MODS CRUD + CLONE + BUMP VERSION
-    // =========================================================================
     function saveModForm(e) {
       e.preventDefault();
       const data = getBeamModsData();
       const editId = document.getElementById('edit-mod-id').value;
       const isSpotlight = document.getElementById('f-spotlight').checked;
 
-      if (isSpotlight) {
-        data.mods.forEach(m => m.isSpotlight = false);
-      }
+      if (isSpotlight) data.mods.forEach(m => m.isSpotlight = false);
 
       const coverVal = document.getElementById('f-image').value.trim();
-      const galleryRaw = document.getElementById('f-gallery').value
-        .split(',')
-        .map(s => s.trim())
-        .filter(Boolean);
+      const galleryRaw = document.getElementById('f-gallery').value.split(',').map(s => s.trim()).filter(Boolean);
       const galleryList = galleryRaw.length > 0 ? galleryRaw : (coverVal ? [coverVal] : []);
 
       const modObj = {
@@ -652,14 +607,13 @@
       const source = data.mods.find(item => item.id === id);
       if (!source) return;
 
-      const copy = {
+      data.mods.unshift({
         ...source,
         id: 'mod-' + Date.now(),
         title: source.title + ' (Copy)',
         isSpotlight: false,
         isNew: true
-      };
-      data.mods.unshift(copy);
+      });
       saveBeamModsData(data);
       renderAdminLists();
       showToast("📄 Mod cloned to top of catalogue!");
@@ -673,8 +627,7 @@
       const current = { ...data.mods[idx] };
       const match = (current.version || 'v1.0').match(/^(.*?)(\d+)(?!.*\d)(.*)$/);
       if (match) {
-        const nextNum = parseInt(match[2], 10) + 1;
-        current.version = `${match[1]}${nextNum}${match[3]}`;
+        current.version = `${match[1]}${parseInt(match[2], 10) + 1}${match[3]}`;
       } else {
         current.version = (current.version || 'v1.0') + '+';
       }
@@ -707,18 +660,11 @@
       document.getElementById('cancel-mod-edit').classList.add('hidden');
     }
 
-    // =========================================================================
-    // UPDATES CRUD OPERATIONS
-    // =========================================================================
     function saveUpdateForm(e) {
       e.preventDefault();
       const data = getBeamModsData();
       const editId = document.getElementById('edit-upd-id').value;
-
-      const rawLines = document.getElementById('u-items').value
-        .split('\n')
-        .map(line => line.trim())
-        .filter(Boolean);
+      const rawLines = document.getElementById('u-items').value.split('\n').map(line => line.trim()).filter(Boolean);
 
       const updObj = {
         id: editId || ('upd-' + Date.now()),
@@ -779,24 +725,17 @@
 
     function setTodayDate() {
       const d = new Date();
-      const formatted = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-      document.getElementById('u-date').value = formatted;
+      document.getElementById('u-date').value = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
     }
 
-    // =========================================================================
-    // JSON BACKUP & RESTORE
-    // =========================================================================
     function loadJsonIntoBox() {
-      const current = getBeamModsData();
-      document.getElementById('json-backup-box').value = JSON.stringify(current, null, 2);
+      document.getElementById('json-backup-box').value = JSON.stringify(getBeamModsData(), null, 2);
     }
 
     function copyJsonBox() {
       const box = document.getElementById('json-backup-box');
       if (!box.value.trim()) loadJsonIntoBox();
-      navigator.clipboard?.writeText(box.value).then(() => {
-        showToast("📋 JSON copied to clipboard!");
-      });
+      navigator.clipboard?.writeText(box.value).then(() => showToast("📋 JSON copied to clipboard!"));
     }
 
     function restoreJsonFromBox() {
@@ -816,9 +755,6 @@
       }
     }
 
-    // =========================================================================
-    // RENDER ADMIN LISTS & STATS
-    // =========================================================================
     function renderAdminLists() {
       const data = getBeamModsData();
       const filterQ = (document.getElementById('admin-mod-filter')?.value || '').toLowerCase();
@@ -833,7 +769,7 @@
       const visibleMods = data.mods.filter(m => `${m.title} ${m.author} ${m.category} ${m.gameVersion || ''}`.toLowerCase().includes(filterQ));
 
       modsContainer.innerHTML = visibleMods.map(m => `
-        <div class="glass rounded-2xl p-4 flex flex-col gap-3">
+        <div class="glass rounded-2xl p-4 flex flex-col gap-3 num-tabular">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div class="flex flex-wrap items-center gap-2">
@@ -851,7 +787,6 @@
             </div>
           </div>
 
-          <!-- Quick Toggles Bar -->
           <div class="flex items-center gap-2 flex-wrap pt-2 border-t border-white/5 text-[11px] font-bold">
             <span class="text-slate-500 uppercase tracking-wider mr-1">Quick Toggles:</span>
             <button type="button" onclick="quickToggleFlag('${m.id}', 'isNew')" class="px-2.5 py-1 rounded-lg border transition-colors ${m.isNew ? 'bg-emerald-500/25 text-emerald-300 border-emerald-500/40' : 'bg-white/5 text-slate-400 border-white/10 hover:text-white'}">
@@ -869,7 +804,7 @@
 
       const updContainer = document.getElementById('admin-updates-list');
       updContainer.innerHTML = data.updates.map(u => `
-        <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 num-tabular">
           <div>
             <div class="flex items-center gap-2">
               <span class="font-extrabold text-white text-base">${u.title}</span>
