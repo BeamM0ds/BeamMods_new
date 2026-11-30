@@ -243,7 +243,6 @@
       box-shadow: 0 20px 40px -16px var(--accent-glow), 0 0 24px var(--accent-glow-soft);
     }
 
-    /* Showroom reflection stage */
     .showroom-floor {
       box-shadow: 0 28px 65px -12px var(--accent-glow);
       border-bottom: 2px solid var(--accent);
@@ -305,7 +304,7 @@
   <!-- Navigation -->
   <nav class="fixed top-0 inset-x-0 z-50 nav-blur">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center gap-2.5 h-20 justify-between">
+      <div class="flex items-center gap-3 h-16 justify-between">
 
         <a href="#top" class="flex items-center gap-2.5 shrink-0 group whitespace-nowrap">
           <div class="relative shrink-0">
@@ -315,26 +314,19 @@
           <span class="text-xl sm:text-2xl font-black tracking-tight text-white">Beam<span class="gradient-text">Mods</span></span>
         </a>
 
-        <!-- Desktop Search Bar -->
-        <form class="hidden md:block flex-1 max-w-xs mx-1" role="search" onsubmit="return false;">
-          <label class="glass flex items-center gap-2 rounded-2xl px-3 py-2 focus-within:border-[var(--accent)] transition-all">
-            <span aria-hidden="true" class="theme-accent-text text-sm shrink-0">🔍</span>
-            <input id="mod-search" type="search" autocomplete="off" placeholder="Search ('/')" class="w-full bg-transparent outline-none text-sm text-white placeholder:text-slate-500 min-w-0" />
-            <button type="button" onclick="openCommandPalette()" title="Command Palette (Ctrl+K)" class="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-bold text-slate-300 bg-white/10 hover:bg-white/20 rounded border border-white/10 shrink-0">⌘K</button>
-          </label>
-        </form>
-
         <!-- Primary Nav Links -->
-        <div class="hidden lg:flex items-center gap-0.5 text-sm font-semibold shrink-0">
-          <a href="#mods" onclick="playAudio('click')" class="px-2.5 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Mods</a>
-          <a href="#packs" onclick="playAudio('click')" class="px-2.5 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Packs</a>
-          <a href="#spotlight" onclick="playAudio('click')" class="px-2.5 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Spotlight</a>
-          <a href="#garage" onclick="playAudio('click')" class="px-2.5 py-2 theme-accent-text hover:brightness-125 rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Dyno ⚡</a>
-          <a href="updates.html" onclick="playAudio('click')" class="px-2.5 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Updates</a>
+        <div class="hidden md:flex items-center gap-1 text-sm font-semibold shrink-0">
+          <a href="#mods" onclick="playAudio('click')" class="px-3 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Mods</a>
+          <a href="#packs" onclick="playAudio('click')" class="px-3 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Packs</a>
+          <a href="#spotlight" onclick="playAudio('click')" class="px-3 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Spotlight</a>
+          <a href="#garage" onclick="playAudio('click')" class="px-3 py-2 theme-accent-text hover:brightness-125 rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Dyno ⚡</a>
+          <a href="updates.html" onclick="playAudio('click')" class="px-3 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Updates</a>
         </div>
 
         <!-- Right Controls -->
         <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="openCommandPalette()" title="Command Palette (Ctrl+K)" class="hidden sm:inline-flex px-2.5 py-2 text-xs font-bold glass text-slate-300 hover:text-white rounded-xl whitespace-nowrap">⌘K</button>
+
           <button type="button" onclick="openSavedGarage()" class="px-2.5 py-2 text-xs font-bold glass text-rose-300 hover:text-white rounded-xl flex items-center gap-1 whitespace-nowrap num-tabular" title="Saved Garage & FPS Estimator">
             <span>♥</span>
             <span id="garage-count-badge" class="px-1.5 py-0.2 rounded-full bg-rose-500/25 text-rose-200 text-[10px]">0</span>
@@ -405,14 +397,6 @@
           <a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" onclick="playAudio('click')" class="px-3.5 py-2 text-xs sm:text-sm font-bold text-white btn-primary rounded-xl whitespace-nowrap">Discord</a>
         </div>
       </div>
-
-      <!-- Mobile Search Bar -->
-      <form class="md:hidden pb-3" role="search" onsubmit="return false;">
-        <label class="glass flex items-center gap-2 rounded-xl px-3 py-2">
-          <span aria-hidden="true" class="theme-accent-text">🔍</span>
-          <input id="mod-search-mobile" type="search" autocomplete="off" placeholder="Search mods..." class="w-full bg-transparent outline-none text-sm text-white placeholder:text-slate-500" />
-        </label>
-      </form>
     </div>
 
     <!-- Live Telemetry Ticker Strip -->
@@ -430,7 +414,7 @@
   </nav>
 
   <!-- Hero Section -->
-  <header id="top" class="relative z-10 overflow-hidden pt-36 pb-16">
+  <header id="top" class="relative z-10 overflow-hidden pt-32 pb-16">
     <div class="relative max-w-5xl mx-auto px-4 text-center">
       <div class="relative inline-block mb-5 animate-floatSlow">
         <div class="absolute inset-0 rounded-full blur-2xl animate-pulseSlow" style="background: var(--accent-glow);"></div>
@@ -545,8 +529,18 @@
 
     <p id="search-empty" class="hidden mt-12 text-center text-slate-400 text-lg glass rounded-2xl p-8 max-w-md mx-auto">😕 No mods match your current search, category, or build filter.</p>
 
-    <!-- Latest Mods Section -->
+    <!-- Latest Mods Section (with spacious search bar right above heading) -->
     <section id="mods" class="pt-12 reveal-section">
+      <div class="mb-6">
+        <form role="search" onsubmit="return false;">
+          <label class="glass-strong flex items-center gap-3 rounded-2xl px-4 py-3.5 focus-within:border-[var(--accent)] transition-all">
+            <span aria-hidden="true" class="theme-accent-text text-base shrink-0">🔍</span>
+            <input id="mod-search" type="search" autocomplete="off" placeholder="Search mods by name, creator, map, or feature (press '/' to focus)..." class="w-full bg-transparent outline-none text-sm sm:text-base text-white placeholder:text-slate-500" />
+            <button type="button" onclick="clearModSearch()" class="text-xs font-bold text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-white/5 shrink-0">Clear</button>
+          </label>
+        </form>
+      </div>
+
       <div class="flex items-end justify-between mb-8">
         <div>
           <h2 class="text-3xl font-black text-white">🏎️ Latest mods</h2>
@@ -557,18 +551,19 @@
       <div id="latest-mods-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6"></div>
     </section>
 
-    <div class="section-divider mt-20"></div>
-
-    <!-- Curated Mod Packs Section -->
-    <section id="packs" class="pt-20 reveal-section">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8">
-        <div>
-          <h2 class="text-3xl font-black text-white">📦 Curated Mod Packs</h2>
-          <p class="text-slate-400 text-sm mt-1">One-click loadouts that add matching mods straight into your Saved Garage &amp; estimate total size + FPS load.</p>
+    <!-- Curated Mod Packs Section (only shown when packs exist) -->
+    <div id="packs-wrapper" class="hidden">
+      <div class="section-divider mt-20"></div>
+      <section id="packs" class="pt-20 reveal-section">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8">
+          <div>
+            <h2 class="text-3xl font-black text-white">📦 Curated Mod Packs</h2>
+            <p class="text-slate-400 text-sm mt-1">One-click loadouts that add matching mods straight into your Saved Garage.</p>
+          </div>
         </div>
-      </div>
-      <div id="mod-packs-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
-    </section>
+        <div id="mod-packs-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+      </section>
+    </div>
 
     <div class="section-divider mt-20"></div>
 
@@ -686,7 +681,7 @@
           <p class="text-slate-300 max-w-lg mx-auto mt-4 mb-8 text-lg">Mod requests, support, and exclusive previews live in our Discord server.</p>
           <div class="flex flex-wrap items-center justify-center gap-3">
             <a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" onclick="playAudio('click')" class="inline-flex px-10 py-4 bg-white text-slate-900 font-extrabold rounded-2xl hover:bg-orange-50 transition-all text-base shadow-xl">Join the Discord</a>
-            <button type="button" onclick="openRequestModal()" class="inline-flex px-8 py-4 glass text-white font-extrabold rounded-2xl hover:bg-white/10 transition-all text-base">📝 Format Mod Request</button>
+            <button type="button" onclick="openRequestModal()" class="inline-flex px-8 py-4 glass text-white font-extrabold rounded-2xl hover:bg-white/10 transition-all text-base">📝 Request a Mod</button>
           </div>
         </div>
       </div>
@@ -776,18 +771,18 @@
     </div>
   </div>
 
-  <!-- User Mod Request / Bug Report Generator Modal -->
+  <!-- User Mod Request / Bug Report Modal (Saves directly to Staff Panel + Optional Discord Copy) -->
   <div id="request-modal" onclick="closeRequestModal()" class="fixed inset-0 z-[75] bg-black/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-200 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="glass-strong rounded-3xl max-w-md w-full p-6 sm:p-7 relative border border-[var(--accent-border)]">
       <button type="button" onclick="closeRequestModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-bold">✕</button>
-      <span class="text-[10px] font-bold uppercase tracking-widest theme-accent-text bg-white/5 px-3 py-1 rounded-full border border-white/10">Community Feedback</span>
+      <span class="text-[10px] font-bold uppercase tracking-widest theme-accent-text bg-white/5 px-3 py-1 rounded-full border border-white/10">Staff Queue</span>
       <h3 class="text-xl font-black text-white mt-2">📝 Request a Mod / Report Bug</h3>
-      <p class="text-xs text-slate-400 mt-1 mb-4">Generate a clean Discord-ready ticket with your game build and account info.</p>
+      <p class="text-xs text-slate-400 mt-1 mb-4">Submissions go straight into the Staff Panel's Requested Mods queue.</p>
 
-      <div class="space-y-3">
+      <form onsubmit="submitModRequest(event)" class="space-y-3">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-[11px] font-bold text-slate-300 mb-1">Ticket Type</label>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Request Type</label>
             <select id="req-type" class="w-full bg-dark-950/80 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none">
               <option value="Mod Request">🚗 Mod Request</option>
               <option value="Broken Link">🔗 Broken Link</option>
@@ -804,18 +799,18 @@
           </div>
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-300 mb-1">Mod Name / Vehicle / Map</label>
-          <input id="req-title" type="text" placeholder="e.g. 2025 BMW M5 Touring or Broken Download" class="w-full bg-dark-950/80 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white outline-none focus:border-[var(--accent)]" />
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">Mod Name / Vehicle / Map *</label>
+          <input id="req-title" type="text" required placeholder="e.g. 2025 BMW M5 Touring" class="w-full bg-dark-950/80 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white outline-none focus:border-[var(--accent)]" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-300 mb-1">Details</label>
-          <textarea id="req-notes" rows="3" placeholder="Describe features, config ideas, or the issue..." class="w-full bg-dark-950/80 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white outline-none focus:border-[var(--accent)]"></textarea>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">Details *</label>
+          <textarea id="req-notes" rows="3" required placeholder="Describe features, config ideas, or the issue..." class="w-full bg-dark-950/80 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white outline-none focus:border-[var(--accent)]"></textarea>
         </div>
         <div class="flex gap-2 pt-2">
-          <button type="button" onclick="copyFormattedRequest()" class="flex-1 py-3 btn-primary text-white text-xs font-extrabold rounded-xl">📋 Copy Discord Ticket</button>
-          <a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="px-4 py-3 glass text-slate-200 hover:text-white text-xs font-bold rounded-xl">Open Discord ↗</a>
+          <button type="submit" class="flex-1 py-3 btn-primary text-white text-xs font-extrabold rounded-xl">Submit to Staff</button>
+          <button type="button" onclick="copyFormattedRequest()" class="px-4 py-3 glass text-slate-200 hover:text-white text-xs font-bold rounded-xl">📋 Copy</button>
         </div>
-      </div>
+      </form>
     </div>
   </div>
 
@@ -855,9 +850,8 @@
 
         <div id="garage-items-list" class="mt-4 space-y-3"></div>
       </div>
-      <div class="pt-4 border-t border-white/10 flex gap-2">
-        <button type="button" onclick="copyGarageList()" class="flex-1 py-3 btn-primary text-white text-xs font-extrabold rounded-xl">Copy List for Discord</button>
-        <button type="button" onclick="closeSavedGarage()" class="px-4 py-3 glass text-slate-300 text-xs font-bold rounded-xl">Close</button>
+      <div class="pt-4 border-t border-white/10 flex justify-end">
+        <button type="button" onclick="closeSavedGarage()" class="w-full py-3 glass text-slate-200 hover:text-white text-xs font-bold rounded-xl">Close</button>
       </div>
     </div>
   </div>
@@ -1073,7 +1067,6 @@
     let activeGalleryIdx = 0;
     let modalOrbitTimer = null;
     let spotlightSlideIdx = 0;
-    let spotlightAutoTimer = null;
     let showroomMode = false;
     let dynoDrivetrain = 'RWD';
     let compareIds = [];
@@ -1082,66 +1075,11 @@
     let canvasSpeedBoost = 1;
 
     const PRESET_THEMES = {
-      orange: {
-        name: 'Cyber Orange',
-        accent: '#f97316',
-        accentDark: '#ea580c',
-        accentLight: '#fb923c',
-        accentSoft: '#fed7aa',
-        accentSecondary: '#f43f5e',
-        glow: 'rgba(249, 115, 22, 0.45)',
-        glowSoft: 'rgba(249, 115, 22, 0.16)',
-        border: 'rgba(249, 115, 22, 0.25)',
-        particleRgb: '249, 115, 22'
-      },
-      neon: {
-        name: 'Midnight Neon',
-        accent: '#06b6d4',
-        accentDark: '#0891b2',
-        accentLight: '#22d3ee',
-        accentSoft: '#cffafe',
-        accentSecondary: '#818cf8',
-        glow: 'rgba(6, 182, 212, 0.45)',
-        glowSoft: 'rgba(6, 182, 212, 0.16)',
-        border: 'rgba(6, 182, 212, 0.28)',
-        particleRgb: '34, 211, 238'
-      },
-      brembo: {
-        name: 'Brembo Red',
-        accent: '#ef4444',
-        accentDark: '#dc2626',
-        accentLight: '#f87171',
-        accentSoft: '#fecaca',
-        accentSecondary: '#fb923c',
-        glow: 'rgba(239, 68, 68, 0.45)',
-        glowSoft: 'rgba(239, 68, 68, 0.16)',
-        border: 'rgba(239, 68, 68, 0.28)',
-        particleRgb: '239, 68, 68'
-      },
-      nurburgring: {
-        name: 'Nürburgring Green',
-        accent: '#10b981',
-        accentDark: '#059669',
-        accentLight: '#34d399',
-        accentSoft: '#a7f3d0',
-        accentSecondary: '#14b8a6',
-        glow: 'rgba(16, 185, 129, 0.45)',
-        glowSoft: 'rgba(16, 185, 129, 0.16)',
-        border: 'rgba(16, 185, 129, 0.28)',
-        particleRgb: '16, 185, 129'
-      },
-      stealth: {
-        name: 'Stealth Mono',
-        accent: '#cbd5e1',
-        accentDark: '#64748b',
-        accentLight: '#f1f5f9',
-        accentSoft: '#ffffff',
-        accentSecondary: '#94a3b8',
-        glow: 'rgba(203, 213, 225, 0.35)',
-        glowSoft: 'rgba(203, 213, 225, 0.12)',
-        border: 'rgba(203, 213, 225, 0.22)',
-        particleRgb: '203, 213, 225'
-      }
+      orange: { name: 'Cyber Orange', accent: '#f97316', accentDark: '#ea580c', accentLight: '#fb923c', accentSoft: '#fed7aa', accentSecondary: '#f43f5e', glow: 'rgba(249, 115, 22, 0.45)', glowSoft: 'rgba(249, 115, 22, 0.16)', border: 'rgba(249, 115, 22, 0.25)', particleRgb: '249, 115, 22' },
+      neon: { name: 'Midnight Neon', accent: '#06b6d4', accentDark: '#0891b2', accentLight: '#22d3ee', accentSoft: '#cffafe', accentSecondary: '#818cf8', glow: 'rgba(6, 182, 212, 0.45)', glowSoft: 'rgba(6, 182, 212, 0.16)', border: 'rgba(6, 182, 212, 0.28)', particleRgb: '34, 211, 238' },
+      brembo: { name: 'Brembo Red', accent: '#ef4444', accentDark: '#dc2626', accentLight: '#f87171', accentSoft: '#fecaca', accentSecondary: '#fb923c', glow: 'rgba(239, 68, 68, 0.45)', glowSoft: 'rgba(239, 68, 68, 0.16)', border: 'rgba(239, 68, 68, 0.28)', particleRgb: '239, 68, 68' },
+      nurburgring: { name: 'Nürburgring Green', accent: '#10b981', accentDark: '#059669', accentLight: '#34d399', accentSoft: '#a7f3d0', accentSecondary: '#14b8a6', glow: 'rgba(16, 185, 129, 0.45)', glowSoft: 'rgba(16, 185, 129, 0.16)', border: 'rgba(16, 185, 129, 0.28)', particleRgb: '16, 185, 129' },
+      stealth: { name: 'Stealth Mono', accent: '#cbd5e1', accentDark: '#64748b', accentLight: '#f1f5f9', accentSoft: '#ffffff', accentSecondary: '#94a3b8', glow: 'rgba(203, 213, 225, 0.35)', glowSoft: 'rgba(203, 213, 225, 0.12)', border: 'rgba(203, 213, 225, 0.22)', particleRgb: '203, 213, 225' }
     };
 
     let particleRgb = PRESET_THEMES.orange.particleRgb;
@@ -1218,7 +1156,6 @@
       showToast(`🎨 Switched to ${theme.name}`);
     }
 
-    // Per-Account Profiles & Remembered Sessions
     function getSignedInUser() {
       try {
         const raw = localStorage.getItem(USER_ACCOUNT_KEY) || sessionStorage.getItem(USER_ACCOUNT_KEY);
@@ -1273,11 +1210,7 @@
       const user = getSignedInUser();
       const prof = getActiveUserProfile();
       if (!btn) return;
-      if (user) {
-        btn.textContent = `${prof.avatar || '👤'} ${user.username}`;
-      } else {
-        btn.textContent = 'Sign In';
-      }
+      btn.textContent = user ? `${prof.avatar || '👤'} ${user.username}` : 'Sign In';
     }
 
     function openAuthModal() {
@@ -1386,11 +1319,8 @@
         if (remember) localStorage.setItem('beammods_admin_auth', '1');
       }
 
-      if (remember) {
-        localStorage.setItem(USER_ACCOUNT_KEY, JSON.stringify(sessionObj));
-      } else {
-        localStorage.removeItem(USER_ACCOUNT_KEY);
-      }
+      if (remember) localStorage.setItem(USER_ACCOUNT_KEY, JSON.stringify(sessionObj));
+      else localStorage.removeItem(USER_ACCOUNT_KEY);
       sessionStorage.setItem(USER_ACCOUNT_KEY, JSON.stringify(sessionObj));
 
       const prof = getActiveUserProfile();
@@ -1414,13 +1344,35 @@
       showToast('Signed out & cleared remembered account.');
     }
 
-    // Request Modal
+    // Request Modal -> Saves to beammods-data store for Staff Panel
     function openRequestModal() {
       playAudio('click');
       document.getElementById('request-modal').classList.remove('opacity-0', 'pointer-events-none');
     }
     function closeRequestModal() {
       document.getElementById('request-modal').classList.add('opacity-0', 'pointer-events-none');
+    }
+    function submitModRequest(e) {
+      e.preventDefault();
+      playAudio('click');
+      const data = getBeamModsData();
+      if (!Array.isArray(data.requests)) data.requests = [];
+
+      const user = getSignedInUser();
+      data.requests.unshift({
+        id: 'req-' + Date.now(),
+        type: document.getElementById('req-type').value,
+        build: document.getElementById('req-build').value,
+        title: document.getElementById('req-title').value.trim(),
+        notes: document.getElementById('req-notes').value.trim(),
+        author: user ? user.username : 'Guest Driver',
+        date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+        status: 'Open'
+      });
+      saveBeamModsData(data);
+      e.target.reset();
+      closeRequestModal();
+      showToast('✅ Request sent to the Staff Panel!');
     }
     function copyFormattedRequest() {
       const type = document.getElementById('req-type').value;
@@ -1430,13 +1382,9 @@
       const user = getSignedInUser();
       const authorTag = user ? user.username : 'Guest Driver';
       const msg = `**📋 BeamMods ${type}**\n• **Submitted by:** ${authorTag}\n• **Game Build:** ${build}\n• **Mod / Subject:** ${title}\n• **Details:** ${notes}`;
-      navigator.clipboard?.writeText(msg).then(() => {
-        showToast('📋 Ticket copied! Paste it into #mod-requests on Discord.');
-        closeRequestModal();
-      });
+      navigator.clipboard?.writeText(msg).then(() => showToast('📋 Request text copied!'));
     }
 
-    // Compact Tachometer + Speed Boost
     function setTachometerRpm(rpm, modeText) {
       const clamped = Math.max(800, Math.min(8500, rpm));
       const ratio = (clamped - 800) / (8500 - 800);
@@ -1465,7 +1413,6 @@
       }
     }
 
-    // Per-Account Saved Garage & Performance Impact Helpers
     function getSavedGarageIds() {
       const prof = getActiveUserProfile();
       return Array.isArray(prof.garageIds) ? prof.garageIds : [];
@@ -1568,7 +1515,7 @@
 
       const container = document.getElementById('garage-items-list');
       if (savedMods.length === 0) {
-        container.innerHTML = `<div class="glass rounded-2xl p-6 text-center text-xs text-slate-400">No mods saved yet. Open any mod card and click <strong class="text-white">♡ Save</strong> or load a Mod Pack.</div>`;
+        container.innerHTML = `<div class="glass rounded-2xl p-6 text-center text-xs text-slate-400">No mods saved yet. Open any mod card and click <strong class="text-white">♡ Save</strong>.</div>`;
         return;
       }
 
@@ -1586,40 +1533,11 @@
       }).join('');
     }
 
-    function copyGarageList() {
-      const ids = getSavedGarageIds();
-      const data = getBeamModsData();
-      const savedMods = data.mods.filter(m => ids.includes(m.id));
-      if (savedMods.length === 0) {
-        showToast('Your Saved Garage is empty.');
-        return;
-      }
-      const text = `🏎️ **My BeamMods Garage (${savedMods.length} mods):**\n` +
-        savedMods.map(m => `• ${m.title} (${m.version}, ${m.size})`).join('\n');
-      navigator.clipboard?.writeText(text).then(() => showToast('📋 Copied Garage list for Discord!'));
-    }
-
-    // Curated Mod Packs
-    function getAvailableModPacks() {
-      const data = getBeamModsData();
-      if (Array.isArray(data.packs) && data.packs.length > 0) return data.packs;
-
-      const allMods = data.mods || [];
-      const cars = allMods.filter(m => m.category === 'cars').slice(0, 3).map(m => m.id);
-      const offroad = allMods.filter(m => m.category === 'trucks' || m.category === 'maps').slice(0, 3).map(m => m.id);
-      const light = allMods.filter(m => getModPerfInfo(m).level === 'light').slice(0, 3).map(m => m.id);
-
-      return [
-        { id: 'pack-street', title: '🔥 Street & Track Essentials', tag: 'POPULAR', desc: 'Hand-picked high-detail performance vehicles tuned for grip and circuit racing.', modIds: cars },
-        { id: 'pack-offroad', title: '🛻 Heavy Off-Road & Trails', tag: 'ADVENTURE', desc: 'Lifted crawlers, torque-heavy trucks, and rugged terrain maps.', modIds: offroad },
-        { id: 'pack-fps', title: '⚡ FPS-Friendly Low-Spec Pack', tag: 'OPTIMIZED', desc: 'Lightweight, high-framerate mods ideal for laptops and mid-range PCs.', modIds: light }
-      ];
-    }
-
+    // Only user-created packs in data.packs are shown (no undeletable defaults)
     function loadModPackIntoGarage(packId) {
       playTurboBoost();
-      const packs = getAvailableModPacks();
-      const pack = packs.find(p => p.id === packId);
+      const data = getBeamModsData();
+      const pack = (data.packs || []).find(p => p.id === packId);
       if (!pack) return;
 
       const existing = getSavedGarageIds();
@@ -1630,11 +1548,19 @@
     }
 
     function renderModPacks() {
+      const wrapper = document.getElementById('packs-wrapper');
       const grid = document.getElementById('mod-packs-grid');
-      if (!grid) return;
+      if (!wrapper || !grid) return;
       const data = getBeamModsData();
-      const packs = getAvailableModPacks();
+      const packs = Array.isArray(data.packs) ? data.packs : [];
 
+      if (packs.length === 0) {
+        wrapper.classList.add('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
       grid.innerHTML = packs.map(pack => {
         const packMods = (pack.modIds || []).map(id => data.mods.find(m => m.id === id)).filter(Boolean);
         const totalMb = packMods.reduce((sum, m) => sum + parseSizeToMb(m.size), 0);
@@ -1730,10 +1656,9 @@
       const data = getBeamModsData();
       const actions = [
         { label: '⚡ Jump to Virtual Dyno & Gearing Lab', sub: 'Tune HP, boost, AWD/RWD & gears', run: () => { closeCommandPalette(); document.getElementById('garage')?.scrollIntoView({ behavior: 'smooth' }); } },
-        { label: '📦 Browse Curated Mod Packs', sub: 'Load complete themed mod bundles', run: () => { closeCommandPalette(); document.getElementById('packs')?.scrollIntoView({ behavior: 'smooth' }); } },
         { label: '🏛️ Toggle Showroom Lighting Mode', sub: 'Dim grid for studio showcase', run: () => { closeCommandPalette(); toggleShowroomMode(); } },
         { label: '♥ Open Saved Garage & FPS Estimator', sub: 'Check total size & PC load', run: () => { closeCommandPalette(); openSavedGarage(); } },
-        { label: '📝 Request a Mod / Report Bug', sub: 'Generate Discord ticket', run: () => { closeCommandPalette(); openRequestModal(); } },
+        { label: '📝 Request a Mod / Report Bug', sub: 'Send directly to Staff Panel', run: () => { closeCommandPalette(); openRequestModal(); } },
         { label: '🎨 Theme: Midnight Neon', sub: 'Switch accent theme', run: () => { closeCommandPalette(); selectCustomTheme('neon'); } },
         { label: '🎨 Theme: Brembo Red', sub: 'Switch accent theme', run: () => { closeCommandPalette(); selectCustomTheme('brembo'); } }
       ];
@@ -1772,9 +1697,7 @@
       try {
         const raw = localStorage.getItem(RATINGS_STORAGE_KEY);
         return raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        return {};
-      }
+      } catch (e) { return {}; }
     }
 
     function saveRatingsStore(store) {
@@ -1895,7 +1818,6 @@
       document.documentElement.style.setProperty('--cursor-y', e.clientY + 'px');
     });
 
-    // Web Audio Engine — Default: Carbon Paddle Shift + Optional Pit-Lane Idle Hum
     let audioEnabled = true;
     let activeClickSound = localStorage.getItem(SOUND_STYLE_KEY) || 'paddle';
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1905,10 +1827,7 @@
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const stateEl = document.getElementById('pit-ambient-state');
       if (pitAmbientNodes) {
-        try {
-          pitAmbientNodes.osc1.stop();
-          pitAmbientNodes.osc2.stop();
-        } catch (e) {}
+        try { pitAmbientNodes.osc1.stop(); pitAmbientNodes.osc2.stop(); } catch (e) {}
         pitAmbientNodes = null;
         if (stateEl) { stateEl.textContent = 'OFF'; stateEl.className = 'text-[10px] text-slate-400'; }
         showToast('🔇 Pit-Lane Idle Hum stopped');
@@ -1919,24 +1838,12 @@
       const osc2 = audioCtx.createOscillator();
       const filter = audioCtx.createBiquadFilter();
       const gain = audioCtx.createGain();
-
-      osc1.type = 'sawtooth';
-      osc1.frequency.setValueAtTime(38, audioCtx.currentTime);
-      osc2.type = 'triangle';
-      osc2.frequency.setValueAtTime(76, audioCtx.currentTime);
-
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(115, audioCtx.currentTime);
-
+      osc1.type = 'sawtooth'; osc1.frequency.setValueAtTime(38, audioCtx.currentTime);
+      osc2.type = 'triangle'; osc2.frequency.setValueAtTime(76, audioCtx.currentTime);
+      filter.type = 'lowpass'; filter.frequency.setValueAtTime(115, audioCtx.currentTime);
       gain.gain.setValueAtTime(0.018, audioCtx.currentTime);
-
-      osc1.connect(filter);
-      osc2.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      osc1.start();
-      osc2.start();
+      osc1.connect(filter); osc2.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+      osc1.start(); osc2.start();
       pitAmbientNodes = { osc1, osc2 };
       if (stateEl) { stateEl.textContent = 'ON'; stateEl.className = 'text-[10px] text-emerald-400 font-bold'; }
       showToast('🎧 Pit-Lane Idle Hum active');
@@ -1953,13 +1860,6 @@
       });
       document.getElementById('sound-style-menu')?.classList.add('hidden');
       playAudio('click');
-      const names = {
-        paddle: 'Carbon Paddle Shift',
-        mechanical: 'Mechanical Switch',
-        telemetry: 'Telemetry Blip',
-        glass: 'Soft Glass Tap'
-      };
-      showToast(`🔊 Click sound: ${names[style] || 'Carbon Paddle Shift'}`);
     }
 
     function playPaddleShiftClick() {
@@ -1971,22 +1871,8 @@
       snapOsc.frequency.exponentialRampToValueAtTime(340, now + 0.032);
       snapGain.gain.setValueAtTime(0.045, now);
       snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
-      snapOsc.connect(snapGain);
-      snapGain.connect(audioCtx.destination);
-      snapOsc.start(now);
-      snapOsc.stop(now + 0.036);
-
-      const latchOsc = audioCtx.createOscillator();
-      const latchGain = audioCtx.createGain();
-      latchOsc.type = 'sine';
-      latchOsc.frequency.setValueAtTime(2400, now + 0.012);
-      latchOsc.frequency.exponentialRampToValueAtTime(920, now + 0.028);
-      latchGain.gain.setValueAtTime(0.022, now + 0.012);
-      latchGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
-      latchOsc.connect(latchGain);
-      latchGain.connect(audioCtx.destination);
-      latchOsc.start(now + 0.012);
-      latchOsc.stop(now + 0.032);
+      snapOsc.connect(snapGain); snapGain.connect(audioCtx.destination);
+      snapOsc.start(now); snapOsc.stop(now + 0.036);
 
       const thumpOsc = audioCtx.createOscillator();
       const thumpGain = audioCtx.createGain();
@@ -1995,10 +1881,8 @@
       thumpOsc.frequency.exponentialRampToValueAtTime(52, now + 0.065);
       thumpGain.gain.setValueAtTime(0.05, now);
       thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
-      thumpOsc.connect(thumpGain);
-      thumpGain.connect(audioCtx.destination);
-      thumpOsc.start(now);
-      thumpOsc.stop(now + 0.072);
+      thumpOsc.connect(thumpGain); thumpGain.connect(audioCtx.destination);
+      thumpOsc.start(now); thumpOsc.stop(now + 0.072);
     }
 
     function playBlowOffValve() {
@@ -2012,73 +1896,34 @@
       const whiteNoise = audioCtx.createBufferSource();
       whiteNoise.buffer = noiseBuffer;
       const filter = audioCtx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(3800, now);
-      filter.Q.setValueAtTime(5, now);
+      filter.type = 'bandpass'; filter.frequency.setValueAtTime(3800, now); filter.Q.setValueAtTime(5, now);
       const gain = audioCtx.createGain();
-      gain.gain.setValueAtTime(0.03, now);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
-      whiteNoise.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
-      whiteNoise.start(now);
-      whiteNoise.stop(now + 0.14);
+      gain.gain.setValueAtTime(0.03, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      whiteNoise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+      whiteNoise.start(now); whiteNoise.stop(now + 0.14);
     }
 
     function playAudio(type) {
       if (!audioEnabled || !audioCtx) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
-
       if (type === 'hover') {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
         osc.frequency.setValueAtTime(480, audioCtx.currentTime);
         osc.frequency.exponentialRampToValueAtTime(860, audioCtx.currentTime + 0.038);
         gain.gain.setValueAtTime(0.011, audioCtx.currentTime);
         gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.038);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.038);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.038);
         return;
       }
-
       if (type === 'click') {
-        if (activeClickSound === 'paddle') {
-          playPaddleShiftClick();
-          return;
-        }
+        if (activeClickSound === 'paddle') { playPaddleShiftClick(); return; }
         const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        if (activeClickSound === 'mechanical') {
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(620, now);
-          osc.frequency.exponentialRampToValueAtTime(160, now + 0.045);
-          gain.gain.setValueAtTime(0.028, now);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
-          osc.start(now);
-          osc.stop(now + 0.05);
-        } else if (activeClickSound === 'telemetry') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(920, now);
-          osc.frequency.exponentialRampToValueAtTime(1380, now + 0.055);
-          gain.gain.setValueAtTime(0.025, now);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
-          osc.start(now);
-          osc.stop(now + 0.062);
-        } else {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(540, now);
-          osc.frequency.exponentialRampToValueAtTime(220, now + 0.04);
-          gain.gain.setValueAtTime(0.02, now);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.042);
-          osc.start(now);
-          osc.stop(now + 0.045);
-        }
+        const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.frequency.setValueAtTime(540, now); osc.frequency.exponentialRampToValueAtTime(220, now + 0.04);
+        gain.gain.setValueAtTime(0.02, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.042);
+        osc.start(now); osc.stop(now + 0.045);
       }
     }
 
@@ -2086,25 +1931,18 @@
       if (!audioEnabled || !audioCtx) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
       osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(140, now);
-      osc.frequency.exponentialRampToValueAtTime(1950, now + 0.24);
-      gain.gain.setValueAtTime(0.004, now);
-      gain.gain.exponentialRampToValueAtTime(0.03, now + 0.18);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.27);
+      osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(1950, now + 0.24);
+      gain.gain.setValueAtTime(0.004, now); gain.gain.exponentialRampToValueAtTime(0.03, now + 0.18); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.27);
     }
 
     function playTurboBoost() {
       if (!audioEnabled || !audioCtx) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      playTurboSpool();
-      playBlowOffValve();
+      playTurboSpool(); playBlowOffValve();
     }
 
     function toggleAudio() {
@@ -2141,9 +1979,7 @@
         if (canvasSpeedBoost > 1.8) {
           ctx.fillRect(this.x, this.y, this.size, Math.min(18, this.size * 3 * canvasSpeedBoost));
         } else {
-          ctx.beginPath();
-          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
         }
       }
     }
@@ -2478,15 +2314,11 @@
     function filterCategory(cat) {
       playAudio('click');
       currentCategory = cat;
-
       document.querySelectorAll('.cat-pill').forEach(btn => {
-        if (btn.getAttribute('data-filter') === cat) {
-          btn.className = "cat-pill theme-pill-active px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all";
-        } else {
-          btn.className = "cat-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all";
-        }
+        btn.className = btn.getAttribute('data-filter') === cat
+          ? "cat-pill theme-pill-active px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all"
+          : "cat-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all";
       });
-
       triggerShimmerRender();
     }
 
@@ -2494,11 +2326,9 @@
       playAudio('click');
       currentVersion = ver;
       document.querySelectorAll('.ver-pill').forEach(btn => {
-        if (btn.getAttribute('data-ver') === ver) {
-          btn.className = "ver-pill ver-pill-active px-3.5 py-1.5 rounded-xl text-xs font-bold border text-white transition-all";
-        } else {
-          btn.className = "ver-pill glass px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition-all";
-        }
+        btn.className = btn.getAttribute('data-ver') === ver
+          ? "ver-pill ver-pill-active px-3.5 py-1.5 rounded-xl text-xs font-bold border text-white transition-all"
+          : "ver-pill glass px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition-all";
       });
       triggerShimmerRender();
     }
@@ -2515,15 +2345,20 @@
       triggerShimmerRender();
     }
 
-    function wireSearch(id, otherId) {
-      const input = document.getElementById(id);
+    function wireSearch() {
+      const input = document.getElementById("mod-search");
       if (!input) return;
       input.addEventListener("input", function () {
-        const other = document.getElementById(otherId);
-        if (other && other.value !== input.value) other.value = input.value;
         currentSearchQuery = input.value.trim().toLowerCase();
         triggerShimmerRender();
       });
+    }
+
+    function clearModSearch() {
+      const input = document.getElementById("mod-search");
+      if (input) input.value = '';
+      currentSearchQuery = '';
+      triggerShimmerRender();
     }
 
     function loadMembers() {
@@ -2717,11 +2552,7 @@
       playAudio('click');
       const shareUrl = `${window.location.origin}${window.location.pathname}?mod=${encodeURIComponent(activeMod.id)}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareUrl).then(() => {
-          showToast("Copied! Share link copied to clipboard.");
-        }).catch(() => {
-          prompt("Copy this mod link:", shareUrl);
-        });
+        navigator.clipboard.writeText(shareUrl).then(() => showToast("Copied! Share link copied to clipboard."));
       } else {
         prompt("Copy this mod link:", shareUrl);
       }
@@ -2798,8 +2629,7 @@
     updateGarageBadge();
     renderCatalogue();
     updateDyno();
-    wireSearch("mod-search", "mod-search-mobile");
-    wireSearch("mod-search-mobile", "mod-search");
+    wireSearch();
     loadMembers();
     setTimeout(() => setTachometerRpm(5600, 'SWEEP'), 200);
     setTimeout(() => setTachometerRpm(2400, 'IDLE'), 950);
