@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Command Center — BeamMods</title>
+  <meta name="theme-color" content="#030306" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 500: '#f97316', 600: '#ea580c' },
+            dark: { 950: '#030306', 900: '#070712', 850: '#0d0d1a', 800: '#141426' }
+          },
+          fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] }
+        }
+      }
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="beammods-data.js"></script>
+
+  <style>
+    body { background: #030306; color: #e2e8f0; }
+    .cyber-grid {
+      background-size: 44px 44px;
+      background-image: 
+        linear-gradient(to right, rgba(249, 115, 22, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(249, 115, 22, 0.04) 1px, transparent 1px);
+    }
+    .glass {
+      background: rgba(13, 13, 26, 0.78);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(249, 115, 22, 0.22);
+    }
+    .glass-strong {
+      background: rgba(7, 7, 18, 0.94);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #fed7aa 0%, #fb923c 45%, #f43f5e 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #fb923c, #ea580c);
+      box-shadow: 0 0 20px -4px rgba(249, 115, 22, 0.5);
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.15); transform: translateY(-1px); }
+    .input-field {
+      width: 100%;
+      background: rgba(3, 3, 6, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 0.75rem;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.875rem;
+      color: #fff;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .input-field:focus { border-color: #f97316; }
+  </style>
+</head>
+<body class="font-sans antialiased cyber-grid min-h-screen">
+
+  <!-- PIN Lock Screen -->
+  <div id="auth-screen" class="fixed inset-0 z-50 bg-dark-950/95 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="glass-strong rounded-3xl p-8 max-w-sm w-full text-center border border-orange-500/40">
+      <img src="logo.png" onerror="this.src='https://placehold.co/100x100/ea580c/ffffff?text=BM'" alt="" class="w-16 h-16 rounded-full mx-auto mb-4 ring-2 ring-orange-500" />
+      <h1 class="text-2xl font-black text-white">Staff <span class="gradient-text">Admin</span></h1>
+      <p class="text-xs text-slate-400 mt-1 mb-6">Enter your BeamMods staff PIN to manage mods & updates.</p>
+      
+      <form onsubmit="unlockAdmin(event)" class="space-y-4">
+        <input id="pin-input" type="password" placeholder="Enter PIN (default: beam2026)" class="input-field text-center tracking-widest font-bold" autofocus />
+        <p id="pin-error" class="hidden text-xs text-rose-400 font-semibold">Incorrect PIN. Try again.</p>
+        <button type="submit" class="w-full py-3 btn-primary text-white font-extrabold rounded-xl text-sm">Unlock Dashboard</button>
+      </form>
+      <a href="index.html" class="inline-block mt-5 text-xs text-slate-500 hover:text-orange-400">← Return to Public Site</a>
+    </div>
+  </div>
+
+  <!-- Top Navbar -->
+  <nav class="sticky top-0 z-40 bg-dark-950/90 backdrop-blur-xl border-b border-orange-500/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="logo.png" onerror="this.src='https://placehold.co/80x80/ea580c/ffffff?text=BM'" alt="" class="w-9 h-9 rounded-full ring-2 ring-orange-500/60" />
+        <span class="text-xl font-black text-white">Beam<span class="gradient-text">Mods</span> <span class="text-xs font-bold uppercase bg-orange-500/20 text-orange-300 px-2 py-0.5 rounded ml-1">Admin</span></span>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="index.html" target="_blank" class="px-3 py-2 glass rounded-xl text-xs font-bold text-slate-200 hover:text-orange-400">👁️ Preview Site</a>
+        <button onclick="exportDataFile()" class="px-4 py-2 btn-primary text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+          ⬇️ Export <span class="hidden sm:inline">beammods-data.js</span>
+        </button>
+        <button onclick="logoutAdmin()" class="px-3 py-2 glass rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-500/10">Lock</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Dashboard -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- GitHub Sync Banner -->
+    <div class="glass rounded-2xl p-4 mb-8 border border-emerald-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="text-xs sm:text-sm text-slate-300">
+        <span class="font-bold text-emerald-400">💡 How GitHub Publishing Works:</span> Changes you make here save immediately in your browser so you can preview them. When you're ready to publish live on GitHub Pages, click <strong class="text-white">"Export beammods-data.js"</strong> and replace that file in your GitHub repository.
+      </div>
+      <button onclick="resetToDefaults()" class="shrink-0 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 text-xs font-semibold transition-colors">
+        Reset Local Cache
+      </button>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div class="glass rounded-2xl p-5">
+        <div class="text-xs text-slate-400 font-bold uppercase">Total Mods</div>
+        <div id="stat-total-mods" class="text-3xl font-black gradient-text mt-1">0</div>
+      </div>
+      <div class="glass rounded-2xl p-5">
+        <div class="text-xs text-slate-400 font-bold uppercase">Spotlight Mod</div>
+        <div id="stat-spotlight" class="text-sm font-extrabold text-white mt-2 truncate">None</div>
+      </div>
+      <div class="glass rounded-2xl p-5">
+        <div class="text-xs text-slate-400 font-bold uppercase">Trending Mods</div>
+        <div id="stat-trending" class="text-3xl font-black text-sky-400 mt-1">0</div>
+      </div>
+      <div class="glass rounded-2xl p-5">
+        <div class="text-xs text-slate-400 font-bold uppercase">Website Updates</div>
+        <div id="stat-updates" class="text-3xl font-black text-emerald-400 mt-1">0</div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex gap-2 mb-6 border-b border-white/10 pb-4">
+      <button id="tab-mods-btn" onclick="switchTab('mods')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold bg-orange-500 text-white">🏎️ Manage Mods</button>
+      <button id="tab-updates-btn" onclick="switchTab('updates')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">🛠️ Manage Website Updates</button>
+    </div>
+
+    <!-- =====================================================================
+         TAB 1: MANAGE MODS
+         ===================================================================== -->
+    <div id="panel-mods" class="grid lg:grid-cols-12 gap-8">
+      
+      <!-- Mod Editor Form -->
+      <div class="lg:col-span-5">
+        <div class="glass-strong rounded-3xl p-6 sticky top-24">
+          <div class="flex items-center justify-between mb-4">
+            <h2 id="mod-form-title" class="text-xl font-black text-white">➕ Post New Mod</h2>
+            <button id="cancel-mod-edit" onclick="resetModForm()" class="hidden text-xs text-slate-400 hover:text-white underline">Cancel Edit</button>
+          </div>
+
+          <form id="mod-form" onsubmit="saveModForm(event)" class="space-y-4">
+            <input type="hidden" id="edit-mod-id" />
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Mod Title *</label>
+              <input id="f-title" type="text" required placeholder="e.g. 2024 Porsche 911 GT3 RS" class="input-field" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Creator / Author *</label>
+                <input id="f-author" type="text" required placeholder="e.g. RoyalRenderings" class="input-field" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Category *</label>
+                <select id="f-category" class="input-field">
+                  <option value="cars">🚗 Cars</option>
+                  <option value="trucks">🛻 Trucks</option>
+                  <option value="maps">🗺️ Maps</option>
+                  <option value="other">⚙️ Parts / FX</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">File Size</label>
+                <input id="f-size" type="text" value="250 MB" placeholder="250 MB" class="input-field" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Version</label>
+                <input id="f-version" type="text" value="v1.0" placeholder="v1.0" class="input-field" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Rating (1-5)</label>
+                <input id="f-rating" type="text" value="5.0" placeholder="5.0" class="input-field" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Downloads Count</label>
+                <input id="f-downloads" type="text" value="0" placeholder="e.g. 420 or 1.2k" class="input-field" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Download Link</label>
+                <input id="f-url" type="url" value="https://discord.gg/whUdZ2gTTe" placeholder="https://..." class="input-field" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Cover Image URL (Optional)</label>
+              <input id="f-image" type="url" placeholder="https://i.imgur.com/example.jpg" class="input-field" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Description *</label>
+              <textarea id="f-desc" rows="3" required placeholder="Features, beamNG 0.39 compatibility, custom sounds..." class="input-field"></textarea>
+            </div>
+
+            <!-- Flags -->
+            <div class="flex flex-wrap gap-4 pt-1">
+              <label class="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
+                <input id="f-new" type="checkbox" checked class="accent-orange-500 w-4 h-4" />
+                <span>NEW Badge</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
+                <input id="f-trending" type="checkbox" class="accent-orange-500 w-4 h-4" />
+                <span>Trending Section 🔥</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs font-bold text-orange-400 cursor-pointer">
+                <input id="f-spotlight" type="checkbox" class="accent-orange-500 w-4 h-4" />
+                <span>Mod of the Day ⭐</span>
+              </label>
+            </div>
+
+            <button type="submit" id="mod-submit-btn" class="w-full py-3.5 btn-primary text-white font-extrabold rounded-xl text-sm">Publish Mod to Catalogue</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Existing Mods List -->
+      <div class="lg:col-span-7 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-black text-white">📦 Existing Catalogue</h2>
+          <input id="admin-mod-filter" oninput="renderAdminLists()" type="search" placeholder="Filter list..." class="input-field max-w-xs py-1.5 text-xs" />
+        </div>
+
+        <div id="admin-mods-list" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- =====================================================================
+         TAB 2: MANAGE WEBSITE UPDATES
+         ===================================================================== -->
+    <div id="panel-updates" class="hidden grid lg:grid-cols-12 gap-8">
+      
+      <!-- Update Form -->
+      <div class="lg:col-span-5">
+        <div class="glass-strong rounded-3xl p-6 sticky top-24">
+          <div class="flex items-center justify-between mb-4">
+            <h2 id="upd-form-title" class="text-xl font-black text-white">📝 Post Website Update</h2>
+            <button id="cancel-upd-edit" onclick="resetUpdateForm()" class="hidden text-xs text-slate-400 hover:text-white underline">Cancel Edit</button>
+          </div>
+
+          <form onsubmit="saveUpdateForm(event)" class="space-y-4">
+            <input type="hidden" id="edit-upd-id" />
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Update Headline *</label>
+              <input id="u-title" type="text" required placeholder="e.g. ⚡ Virtual Dyno Lab & New Cars" class="input-field" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Date *</label>
+                <input id="u-date" type="text" required placeholder="30 Nov 2026" class="input-field" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Badge Tag</label>
+                <select id="u-tag" class="input-field">
+                  <option value="FEATURE">FEATURE</option>
+                  <option value="DESIGN">DESIGN</option>
+                  <option value="MODS">MODS</option>
+                  <option value="FIX">FIX</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Changelog Bullet Points (One per line) *</label>
+              <textarea id="u-items" rows="5" required placeholder="Added Virtual Dyno telemetry graph.&#10;Added 4 new BeamNG 0.39 vehicles.&#10;Fixed mobile search bar alignment." class="input-field"></textarea>
+            </div>
+
+            <button type="submit" id="upd-submit-btn" class="w-full py-3.5 btn-primary text-white font-extrabold rounded-xl text-sm">Post Changelog Entry</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Existing Updates List -->
+      <div class="lg:col-span-7 space-y-4">
+        <h2 class="text-xl font-black text-white">📜 Published Changelogs</h2>
+        <div id="admin-updates-list" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 glass-strong border border-orange-500 text-white px-5 py-3 rounded-2xl text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300">
+    Saved!
+  </div>
+
+  <script>
+    // Change your Admin PIN here:
+    const ADMIN_PIN = "beam2026";
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 2600);
+    }
+
+    // Auth Logic
+    function checkAuth() {
+      if (sessionStorage.getItem('beammods_admin_auth') === '1') {
+        document.getElementById('auth-screen').classList.add('hidden');
+      }
+    }
+
+    function unlockAdmin(e) {
+      e.preventDefault();
+      const val = document.getElementById('pin-input').value;
+      if (val === ADMIN_PIN) {
+        sessionStorage.setItem('beammods_admin_auth', '1');
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('pin-error').classList.add('hidden');
+      } else {
+        document.getElementById('pin-error').classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem('beammods_admin_auth');
+      location.reload();
+    }
+
+    // Tab Switcher
+    function switchTab(tab) {
+      const modsPanel = document.getElementById('panel-mods');
+      const updPanel = document.getElementById('panel-updates');
+      const modsBtn = document.getElementById('tab-mods-btn');
+      const updBtn = document.getElementById('tab-updates-btn');
+
+      if (tab === 'mods') {
+        modsPanel.classList.remove('hidden');
+        updPanel.classList.add('hidden');
+        modsBtn.className = "px-5 py-2.5 rounded-xl text-sm font-extrabold bg-orange-500 text-white";
+        updBtn.className = "px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white";
+      } else {
+        modsPanel.classList.add('hidden');
+        updPanel.classList.remove('hidden');
+        updBtn.className = "px-5 py-2.5 rounded-xl text-sm font-extrabold bg-orange-500 text-white";
+        modsBtn.className = "px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white";
+      }
+    }
+
+    // =========================================================================
+    // MODS CRUD OPERATIONS
+    // =========================================================================
+    function saveModForm(e) {
+      e.preventDefault();
+      const data = getBeamModsData();
+      const editId = document.getElementById('edit-mod-id').value;
+      const isSpotlight = document.getElementById('f-spotlight').checked;
+
+      // Only one Spotlight mod at a time
+      if (isSpotlight) {
+        data.mods.forEach(m => m.isSpotlight = false);
+      }
+
+      const modObj = {
+        id: editId || ('mod-' + Date.now()),
+        title: document.getElementById('f-title').value.trim(),
+        author: document.getElementById('f-author').value.trim(),
+        category: document.getElementById('f-category').value,
+        size: document.getElementById('f-size').value.trim() || '100 MB',
+        version: document.getElementById('f-version').value.trim() || 'v1.0',
+        rating: document.getElementById('f-rating').value.trim() || '5.0',
+        downloads: document.getElementById('f-downloads').value.trim() || '0',
+        downloadUrl: document.getElementById('f-url').value.trim() || 'https://discord.gg/whUdZ2gTTe',
+        image: document.getElementById('f-image').value.trim(),
+        desc: document.getElementById('f-desc').value.trim(),
+        isNew: document.getElementById('f-new').checked,
+        isTrending: document.getElementById('f-trending').checked,
+        isSpotlight: isSpotlight
+      };
+
+      if (editId) {
+        const idx = data.mods.findIndex(m => m.id === editId);
+        if (idx !== -1) data.mods[idx] = modObj;
+        showToast("✅ Mod updated!");
+      } else {
+        data.mods.unshift(modObj);
+        showToast("🚀 New mod published!");
+      }
+
+      saveBeamModsData(data);
+      resetModForm();
+      renderAdminLists();
+    }
+
+    function editMod(id) {
+      const data = getBeamModsData();
+      const m = data.mods.find(item => item.id === id);
+      if (!m) return;
+
+      document.getElementById('edit-mod-id').value = m.id;
+      document.getElementById('f-title').value = m.title;
+      document.getElementById('f-author').value = m.author;
+      document.getElementById('f-category').value = m.category;
+      document.getElementById('f-size').value = m.size;
+      document.getElementById('f-version').value = m.version;
+      document.getElementById('f-rating').value = m.rating;
+      document.getElementById('f-downloads').value = m.downloads;
+      document.getElementById('f-url').value = m.downloadUrl || '';
+      document.getElementById('f-image').value = m.image || '';
+      document.getElementById('f-desc').value = m.desc;
+      document.getElementById('f-new').checked = !!m.isNew;
+      document.getElementById('f-trending').checked = !!m.isTrending;
+      document.getElementById('f-spotlight').checked = !!m.isSpotlight;
+
+      document.getElementById('mod-form-title').textContent = "✏️ Edit Mod";
+      document.getElementById('mod-submit-btn').textContent = "Save Changes";
+      document.getElementById('cancel-mod-edit').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteMod(id) {
+      if (!confirm("Delete this mod from the catalogue?")) return;
+      const data = getBeamModsData();
+      data.mods = data.mods.filter(m => m.id !== id);
+      saveBeamModsData(data);
+      renderAdminLists();
+      showToast("🗑️ Mod deleted.");
+    }
+
+    function resetModForm() {
+      document.getElementById('mod-form').reset();
+      document.getElementById('edit-mod-id').value = '';
+      document.getElementById('f-url').value = 'https://discord.gg/whUdZ2gTTe';
+      document.getElementById('f-new').checked = true;
+      document.getElementById('mod-form-title').textContent = "➕ Post New Mod";
+      document.getElementById('mod-submit-btn').textContent = "Publish Mod to Catalogue";
+      document.getElementById('cancel-mod-edit').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // UPDATES CRUD OPERATIONS
+    // =========================================================================
+    function saveUpdateForm(e) {
+      e.preventDefault();
+      const data = getBeamModsData();
+      const editId = document.getElementById('edit-upd-id').value;
+
+      const rawLines = document.getElementById('u-items').value
+        .split('\n')
+        .map(line => line.trim())
+        .filter(Boolean);
+
+      const updObj = {
+        id: editId || ('upd-' + Date.now()),
+        title: document.getElementById('u-title').value.trim(),
+        date: document.getElementById('u-date').value.trim(),
+        tag: document.getElementById('u-tag').value,
+        items: rawLines
+      };
+
+      if (editId) {
+        const idx = data.updates.findIndex(u => u.id === editId);
+        if (idx !== -1) data.updates[idx] = updObj;
+        showToast("✅ Changelog updated!");
+      } else {
+        data.updates.unshift(updObj);
+        showToast("📢 Website update posted!");
+      }
+
+      saveBeamModsData(data);
+      resetUpdateForm();
+      renderAdminLists();
+    }
+
+    function editUpdate(id) {
+      const data = getBeamModsData();
+      const u = data.updates.find(item => item.id === id);
+      if (!u) return;
+
+      document.getElementById('edit-upd-id').value = u.id;
+      document.getElementById('u-title').value = u.title;
+      document.getElementById('u-date').value = u.date;
+      document.getElementById('u-tag').value = u.tag || 'FEATURE';
+      document.getElementById('u-items').value = u.items.join('\n');
+
+      document.getElementById('upd-form-title').textContent = "✏️ Edit Changelog";
+      document.getElementById('upd-submit-btn').textContent = "Save Changelog Changes";
+      document.getElementById('cancel-upd-edit').classList.remove('hidden');
+    }
+
+    function deleteUpdate(id) {
+      if (!confirm("Delete this website update log?")) return;
+      const data = getBeamModsData();
+      data.updates = data.updates.filter(u => u.id !== id);
+      saveBeamModsData(data);
+      renderAdminLists();
+      showToast("🗑️ Update log deleted.");
+    }
+
+    function resetUpdateForm() {
+      document.getElementById('edit-upd-id').value = '';
+      document.getElementById('u-title').value = '';
+      document.getElementById('u-items').value = '';
+      setTodayDate();
+      document.getElementById('upd-form-title').textContent = "📝 Post Website Update";
+      document.getElementById('upd-submit-btn').textContent = "Post Changelog Entry";
+      document.getElementById('cancel-upd-edit').classList.add('hidden');
+    }
+
+    function setTodayDate() {
+      const d = new Date();
+      const formatted = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      document.getElementById('u-date').value = formatted;
+    }
+
+    // =========================================================================
+    // RENDER ADMIN LISTS & STATS
+    // =========================================================================
+    function renderAdminLists() {
+      const data = getBeamModsData();
+      const filterQ = (document.getElementById('admin-mod-filter')?.value || '').toLowerCase();
+
+      // Stats
+      document.getElementById('stat-total-mods').textContent = data.mods.length;
+      const spot = data.mods.find(m => m.isSpotlight);
+      document.getElementById('stat-spotlight').textContent = spot ? spot.title : 'None selected';
+      document.getElementById('stat-trending').textContent = data.mods.filter(m => m.isTrending).length;
+      document.getElementById('stat-updates').textContent = data.updates.length;
+
+      // Mods List
+      const modsContainer = document.getElementById('admin-mods-list');
+      const visibleMods = data.mods.filter(m => `${m.title} ${m.author} ${m.category}`.toLowerCase().includes(filterQ));
+
+      modsContainer.innerHTML = visibleMods.map(m => `
+        <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-extrabold text-white text-base">${m.title}</span>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-white/10 text-slate-300">${m.category}</span>
+              ${m.isSpotlight ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-orange-500 text-white">⭐ Spotlight</span>' : ''}
+              ${m.isTrending ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">🔥 Trending</span>' : ''}
+            </div>
+            <p class="text-xs text-slate-400 mt-1">by ${m.author} · ${m.version} · ${m.size} · ★ ${m.rating}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="editMod('${m.id}')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-orange-500 text-white text-xs font-bold transition-colors">Edit</button>
+            <button onclick="deleteMod('${m.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold transition-colors">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Updates List
+      const updContainer = document.getElementById('admin-updates-list');
+      updContainer.innerHTML = data.updates.map(u => `
+        <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-white text-base">${u.title}</span>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-orange-500/20 text-orange-300">${u.tag || 'UPDATE'}</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">${u.date} · ${u.items.length} bullet points</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="editUpdate('${u.id}')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-orange-500 text-white text-xs font-bold transition-colors">Edit</button>
+            <button onclick="deleteUpdate('${u.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold transition-colors">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Export beammods-data.js for GitHub Pages upload
+    function exportDataFile() {
+      const currentData = getBeamModsData();
+      const fileContent = `// ============================================================================
+// BEAMMODS SHARED DATA STORE (Generated via Admin Dashboard)
+// Upload this file alongside index.html, updates.html, and admin.html on GitHub
+// ============================================================================
+
+const DEFAULT_BEAMMODS_DATA = ${JSON.stringify(currentData, null, 2)};
+
+function getBeamModsData() {
+  try {
+    const saved = localStorage.getItem("beammods_store_v1");
+    if (saved) {
+      return JSON.parse(saved);
+    }
+  } catch (e) {
+    console.warn("Storage fallback active:", e);
+  }
+  return JSON.parse(JSON.stringify(DEFAULT_BEAMMODS_DATA));
+}
+
+function saveBeamModsData(data) {
+  localStorage.setItem("beammods_store_v1", JSON.stringify(data));
+}
+`;
+      const blob = new Blob([fileContent], { type: "application/javascript" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "beammods-data.js";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("⬇️ Exported beammods-data.js! Upload it to GitHub.");
+    }
+
+    function resetToDefaults() {
+      if (!confirm("Reset your browser's local edits back to the saved beammods-data.js file?")) return;
+      localStorage.removeItem("beammods_store_v1");
+      renderAdminLists();
+      showToast("🔄 Synced with beammods-data.js!");
+    }
+
+    // Init
+    checkAuth();
+    setTodayDate();
+    renderAdminLists();
+  </script>
+</body>
+</html>
