@@ -369,10 +369,12 @@
 
             <div>
               <label class="block text-xs font-bold text-slate-300 mb-1">Cover Image URL or Local Path (Optional)</label>
-              <div class="flex items-center gap-2.5">
+              <div class="flex items-center gap-2.5 mb-2">
                 <input id="f-image" type="text" placeholder="e.g. images/car.webp or https://..." class="input-field" />
                 <img id="f-image-thumb" src="" alt="" class="hidden w-11 h-11 rounded-xl object-cover border border-white/15 shrink-0" />
               </div>
+              <!-- Direct Image Upload from PC Button -->
+              <input id="f-image-file" type="file" accept="image/*" onchange="uploadImageToServer(this)" class="input-field text-xs file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[var(--accent)] file:text-white hover:file:brightness-110 cursor-pointer" />
             </div>
 
             <div class="grid grid-cols-2 gap-3">
@@ -1436,6 +1438,34 @@ function saveBeamModsData(data) {
     updateLiveModPreview();
     renderAdminLists();
     refreshSecurityPanel();
+
+    async function uploadImageToServer(inputElement) {
+      const file = inputElement.files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append('modImage', file);
+
+      try {
+        showToast('Uploading image...');
+        const response = await fetch('upload.php', {
+          method: 'POST',
+          body: formData
+        });
+        const result = await response.json();
+
+        if (result.success) {
+          // Automatically fill the image text input with the server file path
+          document.getElementById('f-image').value = result.filePath;
+          updateLiveModPreview();
+          showToast('✅ Image uploaded successfully!');
+        } else {
+          alert('Upload failed: ' + (result.error || 'Unknown error'));
+        }
+      } catch (err) {
+        alert('Upload error: ' + err.message);
+      }
+    }
   </script>
 </body>
 </html>
