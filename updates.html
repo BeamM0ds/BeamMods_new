@@ -13,7 +13,7 @@
       theme: {
         extend: {
           colors: {
-            brand: { 500: '#f97316', 600: '#ea580c' },
+            brand: { 500: 'var(--accent)', 600: 'var(--accent-dark)' },
             dark: { 950: '#030306', 900: '#070712', 850: '#0d0d1a', 800: '#141426' }
           },
           fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] }
@@ -27,68 +27,83 @@
   <script src="beammods-data.js"></script>
 
   <style>
+    :root {
+      --accent: #f97316;
+      --accent-dark: #ea580c;
+      --accent-light: #fb923c;
+      --accent-soft: #fed7aa;
+      --accent-secondary: #f43f5e;
+      --accent-glow: rgba(249, 115, 22, 0.45);
+      --accent-glow-soft: rgba(249, 115, 22, 0.16);
+      --accent-border: rgba(249, 115, 22, 0.25);
+    }
+
     body { background: #030306; color: #e2e8f0; overflow-x: hidden; }
+    .num-tabular { font-variant-numeric: tabular-nums; }
+
     .cyber-grid {
       background-size: 44px 44px;
-      background-image: 
-        linear-gradient(to right, rgba(249, 115, 22, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(249, 115, 22, 0.04) 1px, transparent 1px);
+      background-image:
+        linear-gradient(to right, var(--accent-glow-soft) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--accent-glow-soft) 1px, transparent 1px);
     }
     .glass {
       background: rgba(13, 13, 26, 0.72);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(249, 115, 22, 0.18);
+      border: 1px solid var(--accent-border);
       transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
     }
     .glass:hover {
-      transform: translateY(-4px);
-      border-color: rgba(249, 115, 22, 0.5);
-      box-shadow: 0 18px 36px -12px rgba(249, 115, 22, 0.3);
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 18px 36px -12px var(--accent-glow);
     }
     .section-divider {
       height: 1px;
       width: 100%;
-      background: linear-gradient(90deg, transparent, rgba(249, 115, 22, 0.28), rgba(255, 255, 255, 0.08), rgba(249, 115, 22, 0.28), transparent);
+      background: linear-gradient(90deg, transparent, var(--accent-border), rgba(255, 255, 255, 0.08), var(--accent-border), transparent);
     }
     .gradient-text {
-      background: linear-gradient(120deg, #fed7aa, #f97316 50%, #fb7185);
+      background: linear-gradient(120deg, var(--accent-soft), var(--accent-light) 50%, var(--accent-secondary));
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
     }
+    .theme-accent-text {
+      color: var(--accent-light);
+    }
     .nav-blur {
       background: rgba(3, 3, 6, 0.88);
       backdrop-filter: blur(18px);
-      border-bottom: 1px solid rgba(249, 115, 22, 0.14);
+      border-bottom: 1px solid var(--accent-border);
     }
     .btn-primary {
-      background: linear-gradient(135deg, #fb923c, #ea580c);
+      background: linear-gradient(135deg, var(--accent-light), var(--accent-dark));
       transition: transform 0.22s ease, filter 0.22s ease, box-shadow 0.22s ease;
     }
     .btn-primary:hover {
-      transform: translateY(-2px) scale(1.03);
+      transform: translateY(-2px) scale(1.02);
       filter: brightness(1.15);
-      box-shadow: 0 0 22px rgba(249, 115, 22, 0.55);
+      box-shadow: 0 0 22px var(--accent-glow);
     }
     .logo-ring {
-      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.5), 0 0 20px rgba(249, 115, 22, 0.35);
+      box-shadow: 0 0 0 2px var(--accent), 0 0 20px var(--accent-glow);
       transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
     .brand-pop:hover .logo-ring {
-      transform: scale(1.08) rotate(-4deg);
-      box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.9), 0 0 30px rgba(249, 115, 22, 0.7);
+      transform: scale(1.06) rotate(-3deg);
     }
     .filter-pill-active {
-      background: #f97316;
+      background: var(--accent);
       color: #ffffff;
       border-color: transparent;
-      box-shadow: 0 10px 20px -6px rgba(249, 115, 22, 0.55);
+      box-shadow: 0 10px 20px -6px var(--accent-glow);
     }
     ::-webkit-scrollbar { width: 9px; height: 9px; }
     ::-webkit-scrollbar-track { background: #030306; }
     ::-webkit-scrollbar-thumb {
-      background: linear-gradient(180deg, #fb923c, #ea580c);
+      background: linear-gradient(180deg, var(--accent-light), var(--accent-dark));
       border-radius: 999px;
       border: 2px solid #030306;
     }
@@ -96,13 +111,11 @@
 </head>
 <body class="font-sans antialiased cyber-grid min-h-screen flex flex-col">
 
-  <!-- Ambient Glow Orbs -->
   <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-    <div class="absolute -top-32 -left-32 w-[30rem] h-[30rem] bg-orange-600/15 rounded-full blur-[130px]"></div>
+    <div class="absolute -top-32 -left-32 w-[30rem] h-[30rem] rounded-full blur-[130px]" style="background: var(--accent-glow-soft);"></div>
     <div class="absolute bottom-10 -right-32 w-[28rem] h-[28rem] bg-rose-600/10 rounded-full blur-[130px]"></div>
   </div>
 
-  <!-- Navigation -->
   <nav class="nav-blur sticky top-0 z-50">
     <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
       <a href="index.html" class="brand-pop flex items-center gap-3 font-extrabold text-xl">
@@ -110,28 +123,26 @@
         <span class="brand-title text-white">Beam<span class="gradient-text">Mods</span></span>
       </a>
       <div class="flex items-center gap-3 sm:gap-5 text-sm font-semibold">
-        <a href="index.html" class="text-slate-300 hover:text-orange-300 transition-colors">Home</a>
-        <a href="index.html#mods" class="text-slate-300 hover:text-orange-300 hidden sm:inline transition-colors">Mods</a>
-        <a href="admin.html" class="text-orange-400 hover:text-orange-300 transition-colors">⚙️ Admin</a>
+        <a href="index.html" class="text-slate-300 hover:text-white transition-colors">Home</a>
+        <a href="index.html#mods" class="text-slate-300 hover:text-white hidden sm:inline transition-colors">Mods</a>
+        <a href="index.html" class="theme-accent-text hover:brightness-125 transition-colors">Sign In</a>
         <a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="px-3.5 py-1.5 text-white font-bold btn-primary rounded-lg">Join Discord</a>
       </div>
     </div>
   </nav>
 
-  <!-- Main Content -->
   <main class="relative z-10 max-w-4xl mx-auto px-4 py-14 flex-1 w-full">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
       <div>
-        <p class="text-orange-400 text-xs font-bold uppercase tracking-wider mb-2">🛠️ Platform Changelog</p>
+        <p class="theme-accent-text text-xs font-bold uppercase tracking-wider mb-2">🛠️ Platform Changelog</p>
         <h1 class="text-4xl sm:text-5xl font-black text-white">Website <span class="gradient-text">Updates</span></h1>
         <p class="text-slate-400 mt-2">Latest improvements, features, and fixes shipped to BeamMods.</p>
       </div>
-      <div class="glass px-4 py-2.5 rounded-xl border border-orange-500/20 text-xs text-slate-300 font-semibold self-start sm:self-auto">
-        Showing: <span id="updates-count" class="text-orange-400 font-black">0</span>
+      <div class="glass px-4 py-2.5 rounded-xl text-xs text-slate-300 font-semibold self-start sm:self-auto num-tabular">
+        Showing: <span id="updates-count" class="theme-accent-text font-black">0</span>
       </div>
     </div>
 
-    <!-- Changelog Filter Pills -->
     <div id="changelog-filters" class="flex items-center gap-2 flex-wrap mb-10">
       <button type="button" data-tag="ALL" onclick="filterUpdates('ALL')" class="upd-pill filter-pill-active px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all">All</button>
       <button type="button" data-tag="FEATURE" onclick="filterUpdates('FEATURE')" class="upd-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-orange-300 hover:text-white transition-all">FEATURE</button>
@@ -140,21 +151,39 @@
       <button type="button" data-tag="FIX" onclick="filterUpdates('FIX')" class="upd-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-emerald-300 hover:text-white transition-all">FIX</button>
     </div>
 
-    <!-- Timeline Container -->
-    <div id="updates-timeline" class="relative border-l-2 border-orange-500/30 pl-6 sm:pl-8 space-y-6 ml-2">
-      <!-- Populated dynamically via beammods-data.js -->
-    </div>
+    <div id="updates-timeline" class="relative border-l-2 pl-6 sm:pl-8 space-y-6 ml-2" style="border-color: var(--accent-border);"></div>
   </main>
 
   <div class="section-divider relative z-10"></div>
 
-  <!-- Footer -->
   <footer class="relative z-10 py-8 text-center text-sm text-slate-500">
-    <a href="index.html" class="text-orange-400 hover:text-orange-300 font-semibold transition-colors">← Back to BeamMods</a>
+    <a href="index.html" class="theme-accent-text hover:brightness-125 font-semibold transition-colors">← Back to BeamMods</a>
     <p class="mt-3">© 2026 BeamMods. Not affiliated with BeamNG GmbH.</p>
   </footer>
 
   <script>
+    const THEME_MAP = {
+      orange: { accent: '#f97316', dark: '#ea580c', light: '#fb923c', soft: '#fed7aa', sec: '#f43f5e', glow: 'rgba(249, 115, 22, 0.45)', glowSoft: 'rgba(249, 115, 22, 0.16)', border: 'rgba(249, 115, 22, 0.25)' },
+      neon: { accent: '#06b6d4', dark: '#0891b2', light: '#22d3ee', soft: '#cffafe', sec: '#818cf8', glow: 'rgba(6, 182, 212, 0.45)', glowSoft: 'rgba(6, 182, 212, 0.16)', border: 'rgba(6, 182, 212, 0.28)' },
+      brembo: { accent: '#ef4444', dark: '#dc2626', light: '#f87171', soft: '#fecaca', sec: '#fb923c', glow: 'rgba(239, 68, 68, 0.45)', glowSoft: 'rgba(239, 68, 68, 0.16)', border: 'rgba(239, 68, 68, 0.28)' },
+      nurburgring: { accent: '#10b981', dark: '#059669', light: '#34d399', soft: '#a7f3d0', sec: '#14b8a6', glow: 'rgba(16, 185, 129, 0.45)', glowSoft: 'rgba(16, 185, 129, 0.16)', border: 'rgba(16, 185, 129, 0.28)' },
+      stealth: { accent: '#cbd5e1', dark: '#64748b', light: '#f1f5f9', soft: '#ffffff', sec: '#94a3b8', glow: 'rgba(203, 213, 225, 0.35)', glowSoft: 'rgba(203, 213, 225, 0.12)', border: 'rgba(203, 213, 225, 0.22)' }
+    };
+
+    function syncSavedTheme() {
+      const key = localStorage.getItem('beammods_active_theme_v1') || 'orange';
+      const t = THEME_MAP[key] || THEME_MAP.orange;
+      const r = document.documentElement;
+      r.style.setProperty('--accent', t.accent);
+      r.style.setProperty('--accent-dark', t.dark);
+      r.style.setProperty('--accent-light', t.light);
+      r.style.setProperty('--accent-soft', t.soft);
+      r.style.setProperty('--accent-secondary', t.sec);
+      r.style.setProperty('--accent-glow', t.glow);
+      r.style.setProperty('--accent-glow-soft', t.glowSoft);
+      r.style.setProperty('--accent-border', t.border);
+    }
+
     let activeTagFilter = 'ALL';
 
     function getTagBadge(tag) {
@@ -207,17 +236,14 @@
 
       container.innerHTML = filtered.map(upd => `
         <article class="glass rounded-2xl p-6 relative">
-          <!-- Timeline Dot -->
-          <span class="absolute -left-[33px] sm:-left-[41px] top-7 w-4 h-4 rounded-full bg-orange-500 border-4 border-dark-950 shadow-[0_0_12px_#f97316]"></span>
-          
+          <span class="absolute -left-[33px] sm:-left-[41px] top-7 w-4 h-4 rounded-full border-4 border-dark-950" style="background: var(--accent); box-shadow: 0 0 12px var(--accent);"></span>
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div class="flex items-center gap-2.5 flex-wrap">
               <h2 class="font-extrabold text-lg sm:text-xl text-white">${upd.title}</h2>
               <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase rounded-full border ${getTagBadge(upd.tag)}">${upd.tag || 'UPDATE'}</span>
             </div>
-            <time class="text-xs font-semibold text-slate-400 bg-white/5 px-3 py-1 rounded-lg border border-white/5">${upd.date}</time>
+            <time class="text-xs font-semibold text-slate-400 bg-white/5 px-3 py-1 rounded-lg border border-white/5 num-tabular">${upd.date}</time>
           </div>
-          
           <ul class="text-sm text-slate-300 list-disc pl-5 space-y-2 leading-relaxed">
             ${upd.items.map(line => `<li>${line}</li>`).join('')}
           </ul>
@@ -225,6 +251,7 @@
       `).join('');
     }
 
+    syncSavedTheme();
     renderUpdates();
   </script>
 </body>
