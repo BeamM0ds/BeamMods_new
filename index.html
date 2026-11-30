@@ -327,6 +327,7 @@
             <span id="garage-count-badge" class="px-1.5 py-0.2 rounded-full bg-rose-500/25 text-rose-200 text-[10px]">0</span>
           </button>
 
+          <!-- Theme Selector -->
           <div class="relative">
             <button id="theme-dropdown-btn" type="button" onclick="toggleThemeMenu(event)" class="px-2.5 py-2 text-xs font-bold glass text-white hover:border-[var(--accent)] rounded-xl flex items-center gap-1.5 whitespace-nowrap" title="Switch Visual Theme">
               <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--accent);"></span>
@@ -352,9 +353,28 @@
             </div>
           </div>
 
-          <button id="sound-btn" onclick="toggleAudio()" class="px-2.5 py-2 text-xs font-bold glass text-slate-300 hover:text-white rounded-xl border border-white/10 whitespace-nowrap">🔊 FX</button>
+          <!-- Audio FX Toggle + Click Sound Profile Selector -->
+          <div class="relative flex items-center">
+            <button id="sound-btn" onclick="toggleAudio()" class="px-2.5 py-2 text-xs font-bold glass text-slate-300 hover:text-white rounded-l-xl border border-white/10 whitespace-nowrap">🔊 FX</button>
+            <button id="sound-style-btn" type="button" onclick="toggleSoundMenu(event)" title="Click Sound Profile" class="px-1.5 py-2 text-xs font-bold glass text-slate-300 hover:text-white rounded-r-xl border-y border-r border-white/10 whitespace-nowrap">▾</button>
+            <div id="sound-style-menu" class="hidden absolute right-0 top-full mt-2 w-52 glass-strong rounded-2xl p-1.5 shadow-2xl border border-white/10 z-50">
+              <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Click Sound</div>
+              <button type="button" data-sound="paddle" onclick="selectClickSound('paddle')" class="sound-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-white bg-white/10 flex items-center justify-between">
+                <span>🏁 Carbon Paddle Shift</span><span class="text-[10px] theme-accent-text">Default</span>
+              </button>
+              <button type="button" data-sound="mechanical" onclick="selectClickSound('mechanical')" class="sound-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between">
+                <span>⌨️ Mechanical Switch</span>
+              </button>
+              <button type="button" data-sound="telemetry" onclick="selectClickSound('telemetry')" class="sound-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between">
+                <span>📡 Telemetry Blip</span>
+              </button>
+              <button type="button" data-sound="glass" onclick="selectClickSound('glass')" class="sound-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between">
+                <span>✨ Soft Glass Tap</span>
+              </button>
+            </div>
+          </div>
 
-          <!-- Sign In / Account Button (Replaces Public Admin Link) -->
+          <!-- Sign In / Account Button -->
           <button id="auth-nav-btn" type="button" onclick="openAuthModal()" class="px-3 py-2 text-xs font-bold glass theme-accent-text hover:text-white rounded-xl transition-all whitespace-nowrap">
             Sign In
           </button>
@@ -633,7 +653,7 @@
         </div>
 
         <h3 id="auth-heading" class="text-xl font-black text-white">Welcome back</h3>
-        <p id="auth-sub" class="text-xs text-slate-400 mt-1 mb-4">Sign in to save builds and sync preferences.</p>
+        <p id="auth-sub" class="text-xs text-slate-400 mt-1 mb-4">Your account is remembered in this browser across visits.</p>
 
         <form onsubmit="submitAuthForm(event)" class="space-y-3.5">
           <div>
@@ -644,6 +664,10 @@
             <label class="block text-xs font-bold text-slate-300 mb-1">Password / Access Key</label>
             <input id="auth-password" type="password" required placeholder="••••••••" class="w-full bg-dark-950/80 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-[var(--accent)]" />
           </div>
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer pt-0.5">
+            <input id="auth-remember" type="checkbox" checked class="w-4 h-4 rounded" style="accent-color: var(--accent);" />
+            <span>Remember me on this browser</span>
+          </label>
           <p id="auth-error" class="hidden text-xs text-rose-400 font-semibold"></p>
           <button id="auth-submit-btn" type="submit" class="w-full py-3 btn-primary text-white font-extrabold rounded-xl text-xs uppercase tracking-wider">Sign In</button>
         </form>
@@ -652,13 +676,15 @@
       <div id="auth-signed-in-view" class="hidden text-center space-y-4">
         <div class="w-12 h-12 rounded-2xl glass mx-auto flex items-center justify-center text-xl">🏎️</div>
         <div>
-          <div class="text-[10px] font-bold uppercase tracking-widest theme-accent-text">Signed In</div>
+          <div class="flex items-center justify-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-widest theme-accent-text">Remembered Account</span>
+          </div>
           <h3 id="auth-active-user" class="text-xl font-black text-white mt-0.5">Driver</h3>
         </div>
         <div class="flex flex-col gap-2 pt-2">
           <button type="button" onclick="closeAuthModal(); openSavedGarage();" class="w-full py-2.5 btn-primary text-white text-xs font-bold rounded-xl">Open Saved Garage</button>
           <a id="staff-console-link" href="admin.html" class="hidden w-full py-2.5 glass theme-accent-text text-xs font-bold rounded-xl hover:bg-white/5">Open Staff Console</a>
-          <button type="button" onclick="signOutUser()" class="w-full py-2.5 glass text-rose-300 hover:text-white text-xs font-bold rounded-xl">Sign Out</button>
+          <button type="button" onclick="signOutUser()" class="w-full py-2.5 glass text-rose-300 hover:text-white text-xs font-bold rounded-xl">Sign Out &amp; Forget</button>
         </div>
       </div>
     </div>
@@ -885,6 +911,7 @@
     const GARAGE_STORAGE_KEY = 'beammods_saved_garage_v1';
     const USER_ACCOUNT_KEY = 'beammods_user_account_v1';
     const THEME_STORAGE_KEY = 'beammods_active_theme_v1';
+    const SOUND_STYLE_KEY = 'beammods_click_sound_v1';
 
     let currentCategory = 'all';
     let currentVersion = 'all';
@@ -997,11 +1024,20 @@
     function toggleThemeMenu(e) {
       e.stopPropagation();
       playAudio('click');
+      document.getElementById('sound-style-menu')?.classList.add('hidden');
       document.getElementById('theme-dropdown-menu').classList.toggle('hidden');
+    }
+
+    function toggleSoundMenu(e) {
+      e.stopPropagation();
+      document.getElementById('theme-dropdown-menu')?.classList.add('hidden');
+      document.getElementById('sound-style-menu').classList.toggle('hidden');
+      playAudio('click');
     }
 
     document.addEventListener('click', () => {
       document.getElementById('theme-dropdown-menu')?.classList.add('hidden');
+      document.getElementById('sound-style-menu')?.classList.add('hidden');
     });
 
     function selectCustomTheme(key) {
@@ -1012,10 +1048,10 @@
       showToast(`🎨 Switched to ${theme.name}`);
     }
 
-    // Account Sign In / Sign Up
+    // Persistent Remembered Account (localStorage)
     function getSignedInUser() {
       try {
-        const raw = sessionStorage.getItem(USER_ACCOUNT_KEY);
+        const raw = localStorage.getItem(USER_ACCOUNT_KEY) || sessionStorage.getItem(USER_ACCOUNT_KEY);
         return raw ? JSON.parse(raw) : null;
       } catch (e) {
         return null;
@@ -1073,13 +1109,13 @@
         signUpBtn.className = 'flex-1 py-2 rounded-lg text-xs font-extrabold theme-pill-active transition-all';
         signInBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all';
         heading.textContent = 'Create account';
-        sub.textContent = 'Register a local profile in this browser.';
+        sub.textContent = 'Register a remembered profile in this browser.';
         submitBtn.textContent = 'Create Account';
       } else {
         signInBtn.className = 'flex-1 py-2 rounded-lg text-xs font-extrabold theme-pill-active transition-all';
         signUpBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all';
         heading.textContent = 'Welcome back';
-        sub.textContent = 'Sign in to save builds and sync preferences.';
+        sub.textContent = 'Your account is remembered in this browser across visits.';
         submitBtn.textContent = 'Sign In';
       }
     }
@@ -1094,6 +1130,7 @@
       e.preventDefault();
       const username = document.getElementById('auth-username').value.trim();
       const password = document.getElementById('auth-password').value;
+      const remember = document.getElementById('auth-remember')?.checked !== false;
       const errEl = document.getElementById('auth-error');
       errEl.classList.add('hidden');
 
@@ -1128,21 +1165,32 @@
         }
       }
 
+      const sessionObj = { username, isStaff, remembered: remember };
       if (isStaff) {
         sessionStorage.setItem('beammods_admin_auth', '1');
+        if (remember) localStorage.setItem('beammods_admin_auth', '1');
       }
-      sessionStorage.setItem(USER_ACCOUNT_KEY, JSON.stringify({ username, isStaff }));
+
+      if (remember) {
+        localStorage.setItem(USER_ACCOUNT_KEY, JSON.stringify(sessionObj));
+      } else {
+        localStorage.removeItem(USER_ACCOUNT_KEY);
+      }
+      sessionStorage.setItem(USER_ACCOUNT_KEY, JSON.stringify(sessionObj));
+
       syncAuthNavButton();
       closeAuthModal();
-      showToast(isStaff ? `🔐 Signed in as ${username} (Staff)` : `👋 Signed in as ${username}`);
+      showToast(isStaff ? `🔐 Signed in as ${username} (Staff)` : `👋 Remembered as ${username}`);
     }
 
     function signOutUser() {
+      localStorage.removeItem(USER_ACCOUNT_KEY);
+      localStorage.removeItem('beammods_admin_auth');
       sessionStorage.removeItem(USER_ACCOUNT_KEY);
       sessionStorage.removeItem('beammods_admin_auth');
       syncAuthNavButton();
       closeAuthModal();
-      showToast('Signed out.');
+      showToast('Signed out & cleared remembered account.');
     }
 
     // Compact Tachometer + Speed Boost
@@ -1512,32 +1560,128 @@
       document.documentElement.style.setProperty('--cursor-y', e.clientY + 'px');
     });
 
+    // Web Audio Engine — Default: Carbon Paddle Shift
     let audioEnabled = true;
+    let activeClickSound = localStorage.getItem(SOUND_STYLE_KEY) || 'paddle';
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function selectClickSound(style) {
+      activeClickSound = style;
+      try { localStorage.setItem(SOUND_STYLE_KEY, style); } catch (e) {}
+      document.querySelectorAll('.sound-opt').forEach(btn => {
+        const active = btn.getAttribute('data-sound') === style;
+        btn.className = active
+          ? 'sound-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-white bg-white/10 flex items-center justify-between'
+          : 'sound-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between';
+      });
+      document.getElementById('sound-style-menu')?.classList.add('hidden');
+      playAudio('click');
+      const names = {
+        paddle: 'Carbon Paddle Shift',
+        mechanical: 'Mechanical Switch',
+        telemetry: 'Telemetry Blip',
+        glass: 'Soft Glass Tap'
+      };
+      showToast(`🔊 Click sound: ${names[style] || 'Carbon Paddle Shift'}`);
+    }
+
+    function playPaddleShiftClick() {
+      const now = audioCtx.currentTime;
+
+      // 1. Metallic carbon paddle micro-switch transient
+      const snapOsc = audioCtx.createOscillator();
+      const snapGain = audioCtx.createGain();
+      snapOsc.type = 'triangle';
+      snapOsc.frequency.setValueAtTime(1650, now);
+      snapOsc.frequency.exponentialRampToValueAtTime(340, now + 0.032);
+      snapGain.gain.setValueAtTime(0.045, now);
+      snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+      snapOsc.connect(snapGain);
+      snapGain.connect(audioCtx.destination);
+      snapOsc.start(now);
+      snapOsc.stop(now + 0.036);
+
+      // 2. Crisp short mechanical latch tick
+      const latchOsc = audioCtx.createOscillator();
+      const latchGain = audioCtx.createGain();
+      latchOsc.type = 'sine';
+      latchOsc.frequency.setValueAtTime(2400, now + 0.012);
+      latchOsc.frequency.exponentialRampToValueAtTime(920, now + 0.028);
+      latchGain.gain.setValueAtTime(0.022, now + 0.012);
+      latchGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
+      latchOsc.connect(latchGain);
+      latchGain.connect(audioCtx.destination);
+      latchOsc.start(now + 0.012);
+      latchOsc.stop(now + 0.032);
+
+      // 3. Subtle low-end paddle thump
+      const thumpOsc = audioCtx.createOscillator();
+      const thumpGain = audioCtx.createGain();
+      thumpOsc.type = 'sine';
+      thumpOsc.frequency.setValueAtTime(145, now);
+      thumpOsc.frequency.exponentialRampToValueAtTime(52, now + 0.065);
+      thumpGain.gain.setValueAtTime(0.05, now);
+      thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+      thumpOsc.connect(thumpGain);
+      thumpGain.connect(audioCtx.destination);
+      thumpOsc.start(now);
+      thumpOsc.stop(now + 0.072);
+    }
 
     function playAudio(type) {
       if (!audioEnabled || !audioCtx) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
 
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-
       if (type === 'hover') {
-        osc.frequency.setValueAtTime(450, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(850, audioCtx.currentTime + 0.04);
-        gain.gain.setValueAtTime(0.012, audioCtx.currentTime);
-        gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.04);
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.frequency.setValueAtTime(480, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(860, audioCtx.currentTime + 0.038);
+        gain.gain.setValueAtTime(0.011, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.038);
         osc.start();
-        osc.stop(audioCtx.currentTime + 0.04);
-      } else if (type === 'click') {
-        osc.frequency.setValueAtTime(850, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(250, audioCtx.currentTime + 0.08);
-        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
-        gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.08);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.08);
+        osc.stop(audioCtx.currentTime + 0.038);
+        return;
+      }
+
+      if (type === 'click') {
+        if (activeClickSound === 'paddle') {
+          playPaddleShiftClick();
+          return;
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (activeClickSound === 'mechanical') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.045);
+          gain.gain.setValueAtTime(0.028, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } else if (activeClickSound === 'telemetry') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(920, now);
+          osc.frequency.exponentialRampToValueAtTime(1380, now + 0.055);
+          gain.gain.setValueAtTime(0.025, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.062);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.04);
+          gain.gain.setValueAtTime(0.02, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.042);
+          osc.start(now);
+          osc.stop(now + 0.045);
+        }
       }
     }
 
@@ -2172,11 +2316,18 @@
         closeModModal();
         closeInstallModal();
         document.getElementById('theme-dropdown-menu')?.classList.add('hidden');
+        document.getElementById('sound-style-menu')?.classList.add('hidden');
       }
     });
 
     const savedThemeKey = localStorage.getItem(THEME_STORAGE_KEY) || 'orange';
     applyThemeConfig(PRESET_THEMES[savedThemeKey] || PRESET_THEMES.orange, savedThemeKey);
+    document.querySelectorAll('.sound-opt').forEach(btn => {
+      const active = btn.getAttribute('data-sound') === activeClickSound;
+      btn.className = active
+        ? 'sound-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-white bg-white/10 flex items-center justify-between'
+        : 'sound-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between';
+    });
     syncAuthNavButton();
     updateGarageBadge();
     renderCatalogue();
