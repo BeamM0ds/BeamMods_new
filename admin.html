@@ -94,6 +94,61 @@
       transition: border-color 0.2s ease;
     }
     .input-field:focus { border-color: var(--accent); }
+
+    /* Custom Styled Checkboxes */
+    .bm-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.15rem;
+      height: 1.15rem;
+      border-radius: 0.42rem;
+      background: rgba(3, 3, 6, 0.85);
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    .bm-checkbox:hover {
+      border-color: var(--accent-light);
+      box-shadow: 0 0 12px var(--accent-glow-soft);
+    }
+    .bm-checkbox:active {
+      transform: scale(0.92);
+    }
+    .bm-checkbox::before {
+      content: "";
+      width: 0.65rem;
+      height: 0.65rem;
+      transform: scale(0) rotate(-12deg);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      background-color: #ffffff;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+    .bm-checkbox:checked {
+      background: linear-gradient(135deg, var(--accent-light), var(--accent-dark));
+      border-color: var(--accent-light);
+      box-shadow: 0 0 14px -2px var(--accent-glow);
+    }
+    .bm-checkbox:checked::before {
+      transform: scale(1) rotate(0deg);
+    }
+
+    /* Animated Custom Theme Dropdown */
+    .theme-menu-panel {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.95);
+      transform-origin: top right;
+      pointer-events: none;
+      transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .theme-menu-panel.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
     ::-webkit-scrollbar { width: 9px; height: 9px; }
     ::-webkit-scrollbar-track { background: #030306; }
     ::-webkit-scrollbar-thumb {
@@ -135,13 +190,41 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <select id="admin-theme-select" onchange="applyAdminTheme(this.value)" class="glass rounded-xl px-2.5 py-2 text-xs font-bold text-white outline-none cursor-pointer">
-          <option value="orange" class="bg-dark-900">🔥 Cyber Orange</option>
-          <option value="neon" class="bg-dark-900">⚡ Midnight Neon</option>
-          <option value="brembo" class="bg-dark-900">🏎️ Brembo Red</option>
-          <option value="nurburgring" class="bg-dark-900">🌿 Nürburgring Green</option>
-          <option value="stealth" class="bg-dark-900">🖤 Stealth Mono</option>
-        </select>
+        <!-- Animated Custom Theme Menu -->
+        <div class="relative" id="admin-theme-wrapper">
+          <button id="admin-theme-btn" type="button" onclick="toggleAdminThemeMenu(event)" class="glass hover:border-[var(--accent)] px-3 py-2 rounded-xl text-xs font-bold text-white flex items-center gap-2 transition-all">
+            <span id="admin-theme-dot" class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--accent); box-shadow: 0 0 8px var(--accent);"></span>
+            <span id="admin-theme-label" class="hidden sm:inline">Cyber Orange</span>
+            <svg id="admin-theme-chevron" class="w-3.5 h-3.5 theme-accent-text transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+            </svg>
+          </button>
+
+          <div id="admin-theme-menu" class="theme-menu-panel absolute right-0 mt-2 w-52 glass-strong rounded-2xl p-1.5 shadow-2xl border border-white/15 z-50">
+            <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Console Theme</div>
+            <button type="button" data-theme="orange" onclick="selectAdminTheme('orange')" class="adm-theme-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-white bg-white/10 flex items-center justify-between transition-colors">
+              <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>🔥 Cyber Orange</span>
+              <span class="theme-check theme-accent-text text-[11px]">✓</span>
+            </button>
+            <button type="button" data-theme="neon" onclick="selectAdminTheme('neon')" class="adm-theme-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white flex items-center justify-between transition-colors">
+              <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>⚡ Midnight Neon</span>
+              <span class="theme-check hidden theme-accent-text text-[11px]">✓</span>
+            </button>
+            <button type="button" data-theme="brembo" onclick="selectAdminTheme('brembo')" class="adm-theme-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white flex items-center justify-between transition-colors">
+              <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>🏎️ Brembo Red</span>
+              <span class="theme-check hidden theme-accent-text text-[11px]">✓</span>
+            </button>
+            <button type="button" data-theme="nurburgring" onclick="selectAdminTheme('nurburgring')" class="adm-theme-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white flex items-center justify-between transition-colors">
+              <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>🌿 Nürburgring Green</span>
+              <span class="theme-check hidden theme-accent-text text-[11px]">✓</span>
+            </button>
+            <button type="button" data-theme="stealth" onclick="selectAdminTheme('stealth')" class="adm-theme-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white flex items-center justify-between transition-colors">
+              <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>🖤 Stealth Mono</span>
+              <span class="theme-check hidden theme-accent-text text-[11px]">✓</span>
+            </button>
+          </div>
+        </div>
+
         <a href="index.html" target="_blank" class="px-3 py-2 glass rounded-xl text-xs font-bold text-slate-200 hover:text-white">👁️ Preview</a>
         <button onclick="exportDataFile()" class="px-3.5 py-2 btn-primary text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5">
           ⬇️ Export <span class="hidden sm:inline">beammods-data.js</span>
@@ -164,7 +247,7 @@
     </div>
 
     <!-- Stats Row -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6 num-tabular">
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6 num-tabular">
       <div class="glass rounded-2xl p-5">
         <div class="text-xs text-slate-400 font-bold uppercase">Total Mods</div>
         <div id="stat-total-mods" class="text-3xl font-black gradient-text mt-1">0</div>
@@ -178,6 +261,10 @@
         <div id="stat-open-requests" class="text-3xl font-black text-amber-400 mt-1">0</div>
       </div>
       <div class="glass rounded-2xl p-5">
+        <div class="text-xs text-slate-400 font-bold uppercase">Open Bug Reports</div>
+        <div id="stat-open-bugs" class="text-3xl font-black text-rose-400 mt-1">0</div>
+      </div>
+      <div class="glass rounded-2xl p-5 col-span-2 lg:col-span-1">
         <div class="text-xs text-slate-400 font-bold uppercase">Website Updates</div>
         <div id="stat-updates" class="text-3xl font-black text-emerald-400 mt-1">0</div>
       </div>
@@ -190,9 +277,10 @@
     <div class="flex flex-wrap gap-2 mb-6 pb-4">
       <button id="tab-mods-btn" onclick="switchTab('mods')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold pill-active">🏎️ Manage Mods</button>
       <button id="tab-requests-btn" onclick="switchTab('requests')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">📥 Requested Mods (<span id="req-tab-count">0</span>)</button>
+      <button id="tab-bugs-btn" onclick="switchTab('bugs')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-rose-300 hover:text-white">🐞 Bug Reports (<span id="bug-tab-count">0</span>)</button>
       <button id="tab-packs-btn" onclick="switchTab('packs')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">📦 Mod Pack Builder</button>
       <button id="tab-updates-btn" onclick="switchTab('updates')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">🛠️ Website Updates</button>
-      <button id="tab-security-btn" onclick="switchTab('security')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">🔐 Security &amp; PIN</button>
+      <button id="tab-security-btn" onclick="switchTab('security')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">🔐 Security & PIN</button>
       <button id="tab-backup-btn" onclick="switchTab('backup')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white">💾 JSON Backup</button>
     </div>
 
@@ -303,18 +391,18 @@
               <textarea id="f-desc" rows="3" required placeholder="Features, compatibility notes, custom sounds..." class="input-field"></textarea>
             </div>
 
-            <div class="flex flex-wrap gap-4 pt-1">
-              <label class="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
-                <input id="f-new" type="checkbox" checked class="w-4 h-4" style="accent-color: var(--accent);" />
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+              <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl glass border border-white/10 text-xs font-bold text-slate-200 cursor-pointer select-none hover:border-[var(--accent)]">
+                <input id="f-new" type="checkbox" checked class="bm-checkbox" />
                 <span>NEW Badge</span>
               </label>
-              <label class="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
-                <input id="f-trending" type="checkbox" class="w-4 h-4" style="accent-color: var(--accent);" />
-                <span>Trending Section 🔥</span>
+              <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl glass border border-white/10 text-xs font-bold text-slate-200 cursor-pointer select-none hover:border-[var(--accent)]">
+                <input id="f-trending" type="checkbox" class="bm-checkbox" />
+                <span>Trending 🔥</span>
               </label>
-              <label class="flex items-center gap-2 text-xs font-bold theme-accent-text cursor-pointer">
-                <input id="f-spotlight" type="checkbox" class="w-4 h-4" style="accent-color: var(--accent);" />
-                <span>Spotlight Carousel ⭐</span>
+              <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl glass border border-white/10 text-xs font-bold theme-accent-text cursor-pointer select-none hover:border-[var(--accent)]">
+                <input id="f-spotlight" type="checkbox" class="bm-checkbox" />
+                <span>Spotlight ⭐</span>
               </label>
             </div>
 
@@ -342,8 +430,8 @@
         </div>
 
         <div id="bulk-action-bar" class="glass rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <label class="flex items-center gap-2 font-bold text-slate-200 cursor-pointer">
-            <input id="bulk-select-all" type="checkbox" onchange="toggleSelectAllMods(this.checked)" class="w-4 h-4" style="accent-color: var(--accent);" />
+          <label class="flex items-center gap-2.5 font-bold text-slate-200 cursor-pointer select-none">
+            <input id="bulk-select-all" type="checkbox" onchange="toggleSelectAllMods(this.checked)" class="bm-checkbox" />
             <span>Select Visible (<span id="bulk-selected-count">0</span>)</span>
           </label>
           <div class="flex items-center gap-1.5 flex-wrap">
@@ -370,15 +458,27 @@
     <div id="panel-requests" class="hidden space-y-5">
       <div class="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h2 class="text-2xl font-black text-white">📥 Requested Mods &amp; Bug Reports</h2>
-          <p class="text-xs text-slate-400 mt-1">Submitted by visitors on the main page. Mark fulfilled or delete items here.</p>
+          <h2 class="text-2xl font-black text-white">📥 Requested Mods Queue</h2>
+          <p class="text-xs text-slate-400 mt-1">Mod & compatibility requests submitted by visitors. Mark fulfilled or delete items here.</p>
         </div>
-        <button type="button" onclick="clearResolvedRequests()" class="px-4 py-2 glass rounded-xl text-xs font-bold text-slate-300 hover:text-white">Clear Resolved</button>
+        <button type="button" onclick="clearResolvedRequests('requests')" class="px-4 py-2 glass rounded-xl text-xs font-bold text-slate-300 hover:text-white">Clear Resolved Requests</button>
       </div>
       <div id="admin-requests-list" class="space-y-3"></div>
     </div>
 
-    <!-- TAB 3: MOD PACK BUILDER -->
+    <!-- TAB 3: BUG REPORTS QUEUE -->
+    <div id="panel-bugs" class="hidden space-y-5">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <h2 class="text-2xl font-black text-white">🐞 Bug & Broken Link Reports</h2>
+          <p class="text-xs text-slate-400 mt-1">Issues reported via the "🐞 Report Bug" button on the main site. Mark fixed or remove resolved tickets.</p>
+        </div>
+        <button type="button" onclick="clearResolvedRequests('bugs')" class="px-4 py-2 glass rounded-xl text-xs font-bold text-slate-300 hover:text-white">Clear Resolved Bugs</button>
+      </div>
+      <div id="admin-bugs-list" class="space-y-3"></div>
+    </div>
+
+    <!-- TAB 4: MOD PACK BUILDER -->
     <div id="panel-packs" class="hidden grid lg:grid-cols-12 gap-8">
       <div class="lg:col-span-5">
         <div class="glass-strong rounded-3xl p-6 space-y-4">
@@ -412,7 +512,7 @@
       </div>
     </div>
 
-    <!-- TAB 4: MANAGE WEBSITE UPDATES -->
+    <!-- TAB 5: MANAGE WEBSITE UPDATES -->
     <div id="panel-updates" class="hidden grid lg:grid-cols-12 gap-8">
       <div class="lg:col-span-5">
         <div class="glass-strong rounded-3xl p-6 sticky top-24">
@@ -447,7 +547,8 @@
 
             <div>
               <label class="block text-xs font-bold text-slate-300 mb-1">Changelog Bullet Points (One per line) *</label>
-              <textarea id="u-items" rows="5" required placeholder="Added Requested Mods staff queue.&#10;Moved search bar above Latest mods." class="input-field"></textarea>
+              <textarea id="u-items" rows="5" required placeholder="Added Bug Reports queue in Admin panel.
+Upgraded checkboxes and theme selector." class="input-field"></textarea>
             </div>
 
             <button type="submit" id="upd-submit-btn" class="w-full py-3.5 btn-primary text-white font-extrabold rounded-xl text-sm">Post Changelog Entry</button>
@@ -461,11 +562,11 @@
       </div>
     </div>
 
-    <!-- TAB 5: SECURITY & CUSTOM PIN HASHING -->
+    <!-- TAB 6: SECURITY & CUSTOM PIN HASHING -->
     <div id="panel-security" class="hidden">
       <div class="glass-strong rounded-3xl p-6 sm:p-8 max-w-xl space-y-5">
         <div>
-          <h2 class="text-xl font-black text-white">🔐 Custom PIN &amp; SHA-256 Hash</h2>
+          <h2 class="text-xl font-black text-white">🔐 Custom PIN & SHA-256 Hash</h2>
           <p class="text-xs text-slate-400 mt-1">
             Your PIN is hashed with SHA-256 and stored in this browser (<code class="theme-accent-text">beammods_pin_hash_v1</code>).
           </p>
@@ -492,13 +593,13 @@
       </div>
     </div>
 
-    <!-- TAB 6: JSON BACKUP & RESTORE -->
+    <!-- TAB 7: JSON BACKUP & RESTORE -->
     <div id="panel-backup" class="hidden">
       <div class="glass-strong rounded-3xl p-6 sm:p-8 max-w-4xl space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-xl font-black text-white">💾 Raw JSON Backup &amp; Restore</h2>
-            <p class="text-xs text-slate-400 mt-1">Copy your current catalogue, requests, packs &amp; updates JSON as a backup, or paste saved JSON here to restore it.</p>
+            <h2 class="text-xl font-black text-white">💾 Raw JSON Backup & Restore</h2>
+            <p class="text-xs text-slate-400 mt-1">Copy your current catalogue, requests, bugs, packs & updates JSON as a backup, or paste saved JSON here to restore it.</p>
           </div>
           <div class="flex gap-2">
             <button type="button" onclick="loadJsonIntoBox()" class="px-4 py-2 glass rounded-xl text-xs font-bold text-slate-200 hover:text-white">Load Current JSON</button>
@@ -525,12 +626,36 @@
     let selectedBulkIds = new Set();
 
     const ADMIN_THEMES = {
-      orange: { accent: '#f97316', dark: '#ea580c', light: '#fb923c', soft: '#fed7aa', sec: '#f43f5e', glow: 'rgba(249, 115, 22, 0.45)', glowSoft: 'rgba(249, 115, 22, 0.16)', border: 'rgba(249, 115, 22, 0.25)' },
-      neon: { accent: '#06b6d4', dark: '#0891b2', light: '#22d3ee', soft: '#cffafe', sec: '#818cf8', glow: 'rgba(6, 182, 212, 0.45)', glowSoft: 'rgba(6, 182, 212, 0.16)', border: 'rgba(6, 182, 212, 0.28)' },
-      brembo: { accent: '#ef4444', dark: '#dc2626', light: '#f87171', soft: '#fecaca', sec: '#fb923c', glow: 'rgba(239, 68, 68, 0.45)', glowSoft: 'rgba(239, 68, 68, 0.16)', border: 'rgba(239, 68, 68, 0.28)' },
-      nurburgring: { accent: '#10b981', dark: '#059669', light: '#34d399', soft: '#a7f3d0', sec: '#14b8a6', glow: 'rgba(16, 185, 129, 0.45)', glowSoft: 'rgba(16, 185, 129, 0.16)', border: 'rgba(16, 185, 129, 0.28)' },
-      stealth: { accent: '#cbd5e1', dark: '#64748b', light: '#f1f5f9', soft: '#ffffff', sec: '#94a3b8', glow: 'rgba(203, 213, 225, 0.35)', glowSoft: 'rgba(203, 213, 225, 0.12)', border: 'rgba(203, 213, 225, 0.22)' }
+      orange: { name: 'Cyber Orange', accent: '#f97316', dark: '#ea580c', light: '#fb923c', soft: '#fed7aa', sec: '#f43f5e', glow: 'rgba(249, 115, 22, 0.45)', glowSoft: 'rgba(249, 115, 22, 0.16)', border: 'rgba(249, 115, 22, 0.25)' },
+      neon: { name: 'Midnight Neon', accent: '#06b6d4', dark: '#0891b2', light: '#22d3ee', soft: '#cffafe', sec: '#818cf8', glow: 'rgba(6, 182, 212, 0.45)', glowSoft: 'rgba(6, 182, 212, 0.16)', border: 'rgba(6, 182, 212, 0.28)' },
+      brembo: { name: 'Brembo Red', accent: '#ef4444', dark: '#dc2626', light: '#f87171', soft: '#fecaca', sec: '#fb923c', glow: 'rgba(239, 68, 68, 0.45)', glowSoft: 'rgba(239, 68, 68, 0.16)', border: 'rgba(239, 68, 68, 0.28)' },
+      nurburgring: { name: 'Nürburgring Green', accent: '#10b981', dark: '#059669', light: '#34d399', soft: '#a7f3d0', sec: '#14b8a6', glow: 'rgba(16, 185, 129, 0.45)', glowSoft: 'rgba(16, 185, 129, 0.16)', border: 'rgba(16, 185, 129, 0.28)' },
+      stealth: { name: 'Stealth Mono', accent: '#cbd5e1', dark: '#64748b', light: '#f1f5f9', soft: '#ffffff', sec: '#94a3b8', glow: 'rgba(203, 213, 225, 0.35)', glowSoft: 'rgba(203, 213, 225, 0.12)', border: 'rgba(203, 213, 225, 0.22)' }
     };
+
+    function toggleAdminThemeMenu(e) {
+      e.stopPropagation();
+      const menu = document.getElementById('admin-theme-menu');
+      const chev = document.getElementById('admin-theme-chevron');
+      const isOpen = menu.classList.toggle('is-open');
+      if (chev) chev.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function closeAdminThemeMenu() {
+      const menu = document.getElementById('admin-theme-menu');
+      const chev = document.getElementById('admin-theme-chevron');
+      if (menu) menu.classList.remove('is-open');
+      if (chev) chev.style.transform = 'rotate(0deg)';
+    }
+
+    document.addEventListener('click', () => closeAdminThemeMenu());
+
+    function selectAdminTheme(key) {
+      applyAdminTheme(key);
+      closeAdminThemeMenu();
+      const t = ADMIN_THEMES[key] || ADMIN_THEMES.orange;
+      showToast(`🎨 Theme: ${t.name}`);
+    }
 
     function applyAdminTheme(key) {
       const t = ADMIN_THEMES[key] || ADMIN_THEMES.orange;
@@ -544,8 +669,19 @@
       r.style.setProperty('--accent-glow-soft', t.glowSoft);
       r.style.setProperty('--accent-border', t.border);
       try { localStorage.setItem(THEME_STORAGE_KEY, key); } catch (e) {}
-      const sel = document.getElementById('admin-theme-select');
-      if (sel) sel.value = key;
+
+      const labelEl = document.getElementById('admin-theme-label');
+      if (labelEl) labelEl.textContent = t.name;
+
+      document.querySelectorAll('.adm-theme-opt').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-theme') === key;
+        btn.className = isCurrent
+          ? 'adm-theme-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-white bg-white/10 flex items-center justify-between transition-colors'
+          : 'adm-theme-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white flex items-center justify-between transition-colors';
+        const chk = btn.querySelector('.theme-check');
+        if (chk) chk.classList.toggle('hidden', !isCurrent);
+      });
+
       updateLiveModPreview();
     }
 
@@ -630,6 +766,7 @@
       const panels = {
         mods: document.getElementById('panel-mods'),
         requests: document.getElementById('panel-requests'),
+        bugs: document.getElementById('panel-bugs'),
         packs: document.getElementById('panel-packs'),
         updates: document.getElementById('panel-updates'),
         security: document.getElementById('panel-security'),
@@ -638,6 +775,7 @@
       const buttons = {
         mods: document.getElementById('tab-mods-btn'),
         requests: document.getElementById('tab-requests-btn'),
+        bugs: document.getElementById('tab-bugs-btn'),
         packs: document.getElementById('tab-packs-btn'),
         updates: document.getElementById('tab-updates-btn'),
         security: document.getElementById('tab-security-btn'),
@@ -650,52 +788,74 @@
           buttons[key].className = "px-5 py-2.5 rounded-xl text-sm font-extrabold pill-active";
         } else {
           panels[key].classList.add('hidden');
-          buttons[key].className = "px-5 py-2.5 rounded-xl text-sm font-extrabold glass text-slate-300 hover:text-white";
+          const textTint = key === 'bugs' ? 'text-rose-300' : 'text-slate-300';
+          buttons[key].className = `px-5 py-2.5 rounded-xl text-sm font-extrabold glass ${textTint} hover:text-white`;
         }
       });
 
       if (tab === 'backup') loadJsonIntoBox();
       else if (tab === 'security') refreshSecurityPanel();
       else if (tab === 'packs') renderPackBuilder();
-      else if (tab === 'requests') renderRequestsQueue();
+      else if (tab === 'requests' || tab === 'bugs') renderRequestsAndBugs();
     }
 
-    // Requested Mods Queue
-    function renderRequestsQueue() {
-      const data = getBeamModsData();
-      const reqs = Array.isArray(data.requests) ? data.requests : [];
-      const openCount = reqs.filter(r => r.status !== 'Resolved').length;
-      document.getElementById('stat-open-requests').textContent = openCount;
-      document.getElementById('req-tab-count').textContent = openCount;
+    function isBugEntry(entry) {
+      const t = (entry.type || '').toLowerCase();
+      return t === 'broken link' || t.includes('bug');
+    }
 
-      const listEl = document.getElementById('admin-requests-list');
-      if (!listEl) return;
-      if (reqs.length === 0) {
-        listEl.innerHTML = `<div class="glass rounded-2xl p-6 text-xs text-slate-400">No mod requests or bug reports submitted yet.</div>`;
-        return;
+    // Requested Mods & Bug Reports Queues
+    function renderRequestsAndBugs() {
+      const data = getBeamModsData();
+      const allItems = Array.isArray(data.requests) ? data.requests : [];
+      const bugItems = allItems.filter(isBugEntry);
+      const reqItems = allItems.filter(r => !isBugEntry(r));
+
+      const openReqsCount = reqItems.filter(r => r.status !== 'Resolved').length;
+      const openBugsCount = bugItems.filter(r => r.status !== 'Resolved').length;
+
+      document.getElementById('stat-open-requests').textContent = openReqsCount;
+      document.getElementById('req-tab-count').textContent = openReqsCount;
+      document.getElementById('stat-open-bugs').textContent = openBugsCount;
+      document.getElementById('bug-tab-count').textContent = openBugsCount;
+
+      const reqListEl = document.getElementById('admin-requests-list');
+      if (reqListEl) {
+        reqListEl.innerHTML = reqItems.length === 0
+          ? `<div class="glass rounded-2xl p-6 text-xs text-slate-400">No mod requests submitted yet.</div>`
+          : reqItems.map(r => renderTicketCard(r, false)).join('');
       }
 
-      listEl.innerHTML = reqs.map(r => {
-        const isResolved = r.status === 'Resolved';
-        return `
-          <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 num-tabular ${isResolved ? 'opacity-65' : ''}">
-            <div class="space-y-1">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded bg-white/10 theme-accent-text">${r.type || 'Mod Request'}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">Build ${r.build || '0.40'}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${isResolved ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${isResolved ? '✓ Resolved' : '● Open'}</span>
-                <span class="font-extrabold text-white text-sm">${r.title}</span>
-              </div>
-              <p class="text-xs text-slate-300">${r.notes}</p>
-              <p class="text-[11px] text-slate-500">By <strong class="text-slate-300">${r.author || 'Guest'}</strong> · ${r.date || ''}</p>
+      const bugListEl = document.getElementById('admin-bugs-list');
+      if (bugListEl) {
+        bugListEl.innerHTML = bugItems.length === 0
+          ? `<div class="glass rounded-2xl p-6 text-xs text-slate-400">No bug or broken link reports submitted yet.</div>`
+          : bugItems.map(r => renderTicketCard(r, true)).join('');
+      }
+    }
+
+    function renderTicketCard(r, isBug) {
+      const isResolved = r.status === 'Resolved';
+      const badgeLabel = isBug ? '🐞 Bug / Link Report' : (r.type || 'Mod Request');
+      const badgeClass = isBug ? 'bg-rose-500/20 text-rose-300' : 'bg-white/10 theme-accent-text';
+      return `
+        <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 num-tabular ${isResolved ? 'opacity-65' : ''}">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded ${badgeClass}">${badgeLabel}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">Build ${r.build || '0.40'}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded ${isResolved ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${isResolved ? (isBug ? '✓ Fixed' : '✓ Fulfilled') : '● Open'}</span>
+              <span class="font-extrabold text-white text-sm">${r.title}</span>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="toggleRequestResolved('${r.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-white text-xs font-bold">${isResolved ? 'Reopen' : 'Mark Resolved'}</button>
-              <button type="button" onclick="deleteRequestItem('${r.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold">Delete</button>
-            </div>
+            <p class="text-xs text-slate-300">${r.notes}</p>
+            <p class="text-[11px] text-slate-500">By <strong class="text-slate-300">${r.author || 'Guest'}</strong> · ${r.date || ''}</p>
           </div>
-        `;
-      }).join('');
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="toggleRequestResolved('${r.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-white text-xs font-bold">${isResolved ? 'Reopen' : (isBug ? 'Mark Fixed' : 'Mark Fulfilled')}</button>
+            <button type="button" onclick="deleteRequestItem('${r.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold">Delete</button>
+          </div>
+        </div>
+      `;
     }
 
     function toggleRequestResolved(id) {
@@ -704,24 +864,29 @@
       if (!item) return;
       item.status = item.status === 'Resolved' ? 'Open' : 'Resolved';
       saveBeamModsData(data);
-      renderRequestsQueue();
-      showToast(item.status === 'Resolved' ? '✅ Request marked resolved.' : '🔄 Request reopened.');
+      renderRequestsAndBugs();
+      showToast(item.status === 'Resolved' ? '✅ Marked resolved.' : '🔄 Reopened.');
     }
 
     function deleteRequestItem(id) {
       const data = getBeamModsData();
       data.requests = (data.requests || []).filter(r => r.id !== id);
       saveBeamModsData(data);
-      renderRequestsQueue();
-      showToast('🗑️ Request deleted.');
+      renderRequestsAndBugs();
+      showToast('🗑️ Entry deleted.');
     }
 
-    function clearResolvedRequests() {
+    function clearResolvedRequests(scope = 'all') {
       const data = getBeamModsData();
-      data.requests = (data.requests || []).filter(r => r.status !== 'Resolved');
+      data.requests = (data.requests || []).filter(r => {
+        if (r.status !== 'Resolved') return true;
+        if (scope === 'bugs') return !isBugEntry(r);
+        if (scope === 'requests') return isBugEntry(r);
+        return false;
+      });
       saveBeamModsData(data);
-      renderRequestsQueue();
-      showToast('🧹 Cleared resolved requests.');
+      renderRequestsAndBugs();
+      showToast('🧹 Cleared resolved items.');
     }
 
     // Bulk Actions
@@ -758,15 +923,15 @@
       showToast('🗑️ Selected mods deleted.');
     }
 
-    // Mod Pack Builder (every pack has a Delete button)
+    // Mod Pack Builder
     function renderPackBuilder() {
       const data = getBeamModsData();
       const checklist = document.getElementById('pack-mod-checklist');
       if (checklist) {
         checklist.innerHTML = data.mods.map(m => `
-          <label class="flex items-center justify-between gap-2 text-xs text-slate-200 hover:bg-white/5 p-1.5 rounded-lg cursor-pointer">
-            <span class="flex items-center gap-2 truncate">
-              <input type="checkbox" name="pack-mod" value="${m.id}" class="w-3.5 h-3.5" style="accent-color: var(--accent);" />
+          <label class="flex items-center justify-between gap-2 text-xs text-slate-200 hover:bg-white/5 p-2 rounded-lg cursor-pointer select-none">
+            <span class="flex items-center gap-2.5 truncate">
+              <input type="checkbox" name="pack-mod" value="${m.id}" class="bm-checkbox" />
               <span class="truncate">${m.title}</span>
             </span>
             <span class="text-[10px] text-slate-500 shrink-0">${m.size}</span>
@@ -1117,7 +1282,7 @@
         }
         saveBeamModsData(parsed);
         renderAdminLists();
-        renderRequestsQueue();
+        renderRequestsAndBugs();
         showToast("✅ JSON backup restored!");
       } catch (err) {
         alert("Invalid JSON: " + err.message);
@@ -1132,11 +1297,10 @@
       const spotCount = data.mods.filter(m => m.isSpotlight).length;
       const firstSpot = data.mods.find(m => m.isSpotlight);
       document.getElementById('stat-spotlight').textContent = firstSpot ? `${firstSpot.title}${spotCount > 1 ? ` (+${spotCount - 1})` : ''}` : 'None selected';
-      const openReqs = (data.requests || []).filter(r => r.status !== 'Resolved').length;
-      document.getElementById('stat-open-requests').textContent = openReqs;
-      document.getElementById('req-tab-count').textContent = openReqs;
       document.getElementById('stat-updates').textContent = data.updates.length;
       document.getElementById('bulk-selected-count').textContent = selectedBulkIds.size;
+
+      renderRequestsAndBugs();
 
       const counts = { cars: 0, trucks: 0, maps: 0, other: 0 };
       data.mods.forEach(m => { counts[m.category] = (counts[m.category] || 0) + 1; });
@@ -1165,7 +1329,7 @@
         <div class="glass rounded-2xl p-4 flex flex-col gap-3 num-tabular">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-              <input type="checkbox" ${selectedBulkIds.has(m.id) ? 'checked' : ''} onchange="toggleBulkItem('${m.id}', this.checked)" class="w-4 h-4 shrink-0" style="accent-color: var(--accent);" />
+              <input type="checkbox" ${selectedBulkIds.has(m.id) ? 'checked' : ''} onchange="toggleBulkItem('${m.id}', this.checked)" class="bm-checkbox" />
               ${m.image
                 ? `<img src="${m.image}" alt="" onerror="this.style.display='none'" class="w-12 h-12 rounded-xl object-cover border border-white/10 shrink-0" />`
                 : `<div class="w-12 h-12 rounded-xl bg-white/5 border border-dashed border-white/15 flex items-center justify-center text-[10px] font-bold text-slate-500 shrink-0">No Img</div>`
@@ -1263,7 +1427,6 @@ function saveBeamModsData(data) {
       if (!confirm("Reset your browser's local edits back to the saved beammods-data.js file?")) return;
       localStorage.removeItem("beammods_store_v1");
       renderAdminLists();
-      renderRequestsQueue();
       showToast("🔄 Synced with beammods-data.js!");
     }
 
@@ -1272,8 +1435,13 @@ function saveBeamModsData(data) {
     setTodayDate();
     updateLiveModPreview();
     renderAdminLists();
-    renderRequestsQueue();
     refreshSecurityPanel();
   </script>
 </body>
 </html>
+```[cite: 4]
+
+### What Changed in `admin.html`?
+* **Bug Reports Tab (`#tab-bugs-btn` & `#panel-bugs`):** Any submission from `index.html` with `type === 'Broken Link'` now automatically routes into the dedicated **🐞 Bug Reports** tab and **Open Bug Reports** stat card, complete with a **Mark Fixed** button and **Clear Resolved Bugs** filter[cite: 1, 4].
+* **Custom `.bm-checkbox` Styling:** All checkboxes in the Mod Editor (`NEW Badge`, `Trending`, `Spotlight`), the bulk selector bar, individual mod cards, and the Mod Pack checklist now use custom gradient borders, glow shadows, and a spring-animated checkmark[cite: 4].
+* **Animated Theme Menu:** Replaced the native `<select>` dropdown in the header with `#admin-theme-menu`, which pops open smoothly with a spring transform and displays color swatches and an active checkmark[cite: 4].
