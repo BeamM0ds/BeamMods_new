@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Updates — BeamMods</title>
+  <meta name="description" content="Website updates for BeamMods." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { background: #0a0a0f; color: #e2e8f0; }
+    .glass { background: rgba(18, 18, 26, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(249, 115, 22, 0.12); }
+    .gradient-text { background: linear-gradient(135deg, #fb923c 0%, #f97316 40%, #ea580c 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .nav-blur { background: rgba(10, 10, 15, 0.85); backdrop-filter: blur(24px); border-bottom: 1px solid rgba(249, 115, 22, 0.1); }
+    .logo-ring { box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.3), 0 0 30px rgba(249, 115, 22, 0.2); }
+    .btn-primary { background: linear-gradient(135deg, #f97316, #ea580c); }
+  </style>
+</head>
+<body class="font-sans antialiased">
+  <nav class="fixed top-0 inset-x-0 z-50 nav-blur">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3">
+        <img src="logo.png" alt="BeamMods" class="w-10 h-10 rounded-full logo-ring object-cover" />
+        <span class="text-xl font-extrabold">Beam<span class="gradient-text">Mods</span></span>
+      </a>
+      <div class="flex items-center gap-4 text-sm">
+        <a href="index.html" class="text-slate-300 hover:text-white">Home</a>
+        <a href="updates.html" class="text-white">Updates</a>
+        <a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="hidden sm:inline-flex px-4 py-2 text-white font-semibold btn-primary rounded-xl">Join Discord</a>
+      </div>
+    </div>
+  </nav>
+  <main class="pt-28 pb-20 max-w-3xl mx-auto px-4">
+    <p class="text-orange-400 text-xs font-bold uppercase tracking-wider mb-3">Website</p>
+    <h1 class="text-4xl sm:text-5xl font-black mb-3">Updates</h1>
+    <p class="text-slate-400 mb-12">Changes to the BeamMods site. Mod releases stay on the home page.</p>
+    <article class="glass rounded-2xl p-6 mb-6">
+      <div class="flex items-center justify-between gap-4 mb-3">
+        <h2 class="text-lg font-bold">Member count and Discord-only uploads</h2>
+        <time class="text-xs text-slate-500">30 Nov 2026</time>
+      </div>
+      <ul class="text-sm text-slate-300 space-y-2 list-disc pl-5">
+        <li>The member number on the home page follows the Discord server count.</li>
+        <li>If the number stays blank, Discord is rate-limiting that browser. Refresh in a minute.</li>
+        <li>Public uploading is off for now. Only the team posts mods.</li>
+        <li>The testing section was removed.</li>
+      </ul>
+    </article>
+    <article class="glass rounded-2xl p-6">
+      <div class="flex items-center justify-between gap-4 mb-3">
+        <h2 class="text-lg font-bold">BeamMods look</h2>
+        <time class="text-xs text-slate-500">30 Nov 2026</time>
+      </div>
+      <ul class="text-sm text-slate-300 space-y-2 list-disc pl-5">
+        <li>Orange and black theme, matching the BeamMods logo.</li>
+        <li>Home page with latest mods, mod of the day, and trending.</li>
+      </ul>
+    </article>
+  </main>
+</body>
+</html>
