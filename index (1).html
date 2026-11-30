@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeamMods — Free BeamNG.drive Mods</title>
+  <meta name="description" content="BeamMods is the ultimate free BeamNG.drive mod hub. Download high-quality vehicles, maps, parts and more. Community tested, 100% free, no paywalls." />
+  <meta name="theme-color" content="#0a0a0f" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            beam: {
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+            },
+            dark: {
+              900: '#0a0a0f',
+              800: '#12121a',
+              700: '#1a1a24',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '0.6', transform: 'scale(1)' },
+              '50%': { opacity: '1', transform: 'scale(1.05)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { background: #0a0a0f; color: #e2e8f0; overflow-x: hidden; }
+    .glass { background: rgba(18, 18, 26, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(249, 115, 22, 0.12); }
+    .glass-strong { background: rgba(18, 18, 26, 0.85); backdrop-filter: blur(24px); border: 1px solid rgba(249, 115, 22, 0.2); }
+    .card-hover { transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+    .card-hover:hover { transform: translateY(-8px) scale(1.02); border-color: rgba(249, 115, 22, 0.5); box-shadow: 0 25px 50px -12px rgba(249, 115, 22, 0.25), 0 0 40px rgba(249, 115, 22, 0.1); }
+    .gradient-text { background: linear-gradient(135deg, #fb923c 0%, #f97316 40%, #ea580c 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero-bg { background: radial-gradient(ellipse 90% 60% at 50% -30%, rgba(249, 115, 22, 0.18), transparent), radial-gradient(ellipse 50% 40% at 90% 20%, rgba(234, 88, 12, 0.08), transparent), radial-gradient(ellipse 40% 30% at 10% 70%, rgba(249, 115, 22, 0.06), transparent); }
+    .nav-blur { background: rgba(10, 10, 15, 0.85); backdrop-filter: blur(24px); border-bottom: 1px solid rgba(249, 115, 22, 0.1); }
+    .logo-ring { box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.3), 0 0 30px rgba(249, 115, 22, 0.2); }
+    .btn-primary { background: linear-gradient(135deg, #f97316, #ea580c); box-shadow: 0 4px 20px rgba(249, 115, 22, 0.4); transition: all 0.3s ease; }
+    .btn-primary:hover { box-shadow: 0 6px 30px rgba(249, 115, 22, 0.55); transform: translateY(-2px); }
+    .stat-card { background: linear-gradient(145deg, rgba(249, 115, 22, 0.08), rgba(18, 18, 26, 0.8)); border: 1px solid rgba(249, 115, 22, 0.15); }
+    .neon-line { height: 1px; background: linear-gradient(90deg, transparent, rgba(249, 115, 22, 0.5), transparent); }
+    html { scroll-behavior: smooth; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #0a0a0f; }
+    ::-webkit-scrollbar-thumb { background: #ea580c; border-radius: 4px; }
+    .grid-bg { background-image: linear-gradient(rgba(249, 115, 22, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(249, 115, 22, 0.03) 1px, transparent 1px); background-size: 60px 60px; mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black, transparent); }
+    .orb { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; animation: float 8s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="orb w-96 h-96 bg-orange-500/10 top-[-10%] left-[-5%]"></div>
+    <div class="orb w-80 h-80 bg-orange-600/8 bottom-[10%] right-[-5%]" style="animation-delay: -3s;"></div>
+  </div>
+
+  <nav class="fixed top-0 inset-x-0 z-50 nav-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-8">
+          <a href="#" onclick="scrollToTop(); return false;" class="flex items-center gap-3 group">
+            <img src="logo.png" alt="BeamMods" class="w-10 h-10 rounded-full logo-ring object-cover group-hover:scale-105 transition duration-300" />
+            <span class="text-xl font-extrabold tracking-tight">Beam<span class="gradient-text">Mods</span></span>
+          </a>
+          <div class="hidden md:flex items-center gap-1">
+            <a href="#mods" class="px-3 py-2 text-sm text-slate-300 hover:text-white rounded-lg hover:bg-white/5 transition">Mods</a>
+            <a href="#trending" class="px-3 py-2 text-sm text-slate-300 hover:text-white rounded-lg hover:bg-white/5 transition">Trending</a>
+            <a href="#updates" class="px-3 py-2 text-sm text-slate-300 hover:text-white rounded-lg hover:bg-white/5 transition">Updates</a>
+            <a href="#testing" class="px-3 py-2 text-sm text-slate-300 hover:text-white rounded-lg hover:bg-white/5 transition">Testing</a>
+            <a href="#upload" class="px-3 py-2 text-sm text-slate-300 hover:text-white rounded-lg hover:bg-white/5 transition">Upload</a>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="#upload" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white btn-primary rounded-xl">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            Upload
+          </a>
+          <a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="p-2 text-slate-400 hover:text-orange-400 transition" title="Join Discord">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <section class="relative pt-28 pb-24 hero-bg overflow-hidden">
+    <div class="absolute inset-0 grid-bg"></div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto">
+        <div class="flex justify-center mb-8">
+          <div class="relative">
+            <div class="absolute inset-0 rounded-full bg-orange-500/20 blur-2xl scale-150 animate-pulse-glow"></div>
+            <img src="logo.png" alt="BeamMods Logo" class="relative w-28 h-28 sm:w-36 sm:h-36 rounded-full logo-ring object-cover shadow-2xl" />
+          </div>
+        </div>
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-orange-300 text-xs font-semibold mb-6 tracking-wide uppercase">
+          <span class="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse"></span>
+          100% Free • Community Powered
+        </div>
+        <h1 class="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight mb-6 leading-[1.1]">
+          Free mods for<br>
+          <span class="gradient-text">BeamNG.drive</span>
+        </h1>
+        <p class="text-lg sm:text-xl text-slate-400 mb-10 max-w-xl mx-auto leading-relaxed">
+          The ultimate destination for vehicles, maps and parts.<br class="hidden sm:block">
+          Download from the community or upload your own.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="#mods" class="w-full sm:w-auto px-8 py-4 btn-primary text-white font-bold rounded-2xl flex items-center justify-center gap-2 text-base">
+            Browse Mods
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </a>
+          <a href="#upload" class="w-full sm:w-auto px-8 py-4 glass hover:bg-white/5 text-white font-bold rounded-2xl flex items-center justify-center gap-2 text-base transition">
+            Upload a Mod
+          </a>
+        </div>
+      </div>
+      <div class="mt-20 grid grid-cols-3 gap-4 max-w-2xl mx-auto">
+        <div class="stat-card rounded-2xl p-5 text-center">
+          <div class="text-3xl sm:text-4xl font-black gradient-text">650+</div>
+          <div class="text-sm text-slate-400 mt-1 font-medium">Mods</div>
+        </div>
+        <div class="stat-card rounded-2xl p-5 text-center">
+          <div class="text-3xl sm:text-4xl font-black gradient-text">95k</div>
+          <div class="text-sm text-slate-400 mt-1 font-medium">Downloads</div>
+        </div>
+        <div class="stat-card rounded-2xl p-5 text-center">
+          <div class="text-3xl sm:text-4xl font-black gradient-text">2.1k</div>
+          <div class="text-sm text-slate-400 mt-1 font-medium">Users</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="neon-line max-w-5xl mx-auto"></div>
+
+  <section id="mods" class="py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-end justify-between mb-10">
+        <div>
+          <h2 class="text-3xl font-black text-white">Recently updated</h2>
+          <p class="text-slate-400 text-sm mt-2">Fresh fixes and new features</p>
+        </div>
+        <a href="#all-mods" class="text-orange-400 hover:text-orange-300 text-sm font-semibold flex items-center gap-1.5 transition">
+          View all
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="updates">
+        <a href="#mod-bmw-e46" class="glass rounded-2xl overflow-hidden card-hover group block">
+          <div class="aspect-[16/10] bg-gradient-to-br from-dark-700 to-dark-800 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+            <div class="absolute top-3 left-3 flex gap-2">
+              <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-lg bg-orange-500 text-white">Cars</span>
+              <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-lg bg-emerald-500 text-white">NEW</span>
+            </div>
+            <div class="absolute bottom-3 left-3 right-3">
+              <h3 class="font-bold text-white text-sm leading-snug group-hover:text-orange-300 transition">BMW 3 Series E46 Coupe</h3>
+              <p class="text-xs text-slate-300 mt-1">by Dieyy</p>
+            </div>
+          </div>
+          <div class="p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <div class="flex items-center gap-3"><span>277 ↓</span><span>1.1 GB</span></div>
+              <span class="text-orange-400 font-bold">v1.1</span>
+            </div>
+            <div class="mt-3 flex items-center justify-between">
+              <span class="text-amber-400 text-xs font-medium">★ 2.0</span>
+              <span class="text-[10px] text-slate-500">0.40</span>
+            </div>
+          </div>
+        </a>
+        <a href="#mod-jimny" class="glass rounded-2xl overflow-hidden card-hover group block">
+          <div class="aspect-[16/10] bg-gradient-to-br from-dark-700 to-dark-800 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+            <div class="absolute top-3 left-3 flex gap-2">
+              <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-lg bg-blue-500 text-white">Trucks</span>
+              <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-lg bg-emerald-500 text-white">NEW</span>
+            </div>
+            <div class="absolute bottom-3 left-3 right-3">
+              <h3 class="font-bold text-white text-sm leading-snug group-hover:text-orange-300 transition">2019 Suzuki Jimny 2-Door</h3>
+              <p class="text-xs text-slate-300 mt-1">by Flanje (NMG)</p>
+            </div>
+          </div>
+          <div class="p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <div class="flex items-center gap-3"><span>209 ↓</span><span>179 MB</span></div>
+              <span class="text-orange-400 font-bold">v2.0</span>
+            </div>
+            <div class="mt-3 flex items-center justify-between">
+              <span class="text-xs text-slate-500">Rate it</span>
+              <span class="text-[10px] text-slate-500">0.40</span>
+            </div>
+          </div>
+        </a>
+        <a href="#mod-v10" class="glass rounded-2xl overflow-hidden card-hover group block">
+          <div class="aspect-[16/10] bg-gradient-to-br from-dark-700 to-dark-800 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+            <div class="absolute top-3 left-3 flex gap-2">
+              <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-lg bg-orange-500 text-white">Cars</span>
+              <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-lg bg-emerald-500 text-white">NEW</span>
+            </div>
+            <div class="absolute bottom-3 left-3 right-3">
+              <h3 class="font-bold text-white text-sm leading-snug group-hover:text-orange-300 transition">Meo's 8.4L V10-Revamped</h3>
+              <p class="text-xs text-slate-300 mt-1">by Meo</p>
+            </div>
+          </div>
+          <div class="p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <div class="flex items-center gap-3"><span>286 ↓</span><span>18 MB</span></div>
+              <span class="text-orange-400 font-bold">v2.6</span>
+            </div>
+            <div class="mt-3 flex items-center justify-between">
+              <span class="text-xs text-slate-500">Rate it</span>
+              <span class="text-[10px] text-slate-500">0.40</span>
+            </div>
+          </div>
+        </a>
+        <a href="#mod-pacifica" class="glass rounded-2xl overflow-hidden card-hover group block">
+          <div class="aspect-[16/10] bg-gradient-to-br from-dark-700 to-dark-800 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+            <div class="absolute top-3 left-3 flex gap-2">
+              <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-lg bg-orange-500 text-white">Cars</span>
+              <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-lg bg-emerald-500 text-white">NEW</span>
+            </div>
+            <div class="absolute bottom-3 left-3 right-3">
+              <h3 class="font-bold text-white text-sm leading-snug group-hover:text-orange-300 transition">2026-2027 Chrysler Pacifica</h3>
+              <p class="text-xs text-slate-300 mt-1">by Spadie</p>
+            </div>
+          </div>
+          <div class="p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <div class="flex items-center gap-3"><span>284 ↓</span><span>30 MB</span></div>
+              <span class="text-orange-400 font-bold">v1.1</span>
+            </div>
+            <div class="mt-3 flex items-center justify-between">
+              <span class="text-amber-400 text-xs font-medium">★ 5.0</span>
+              <span class="text-[10px] text-slate-500">0.40</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="glass-strong rounded-3xl overflow-hidden relative">
+        <div class="absolute inset-0 bg-gradient-to-r from-orange-600/15 via-transparent to-orange-500/10"></div>
+        <div class="relative grid md:grid-cols-2 gap-0">
+          <div class="aspect-video md:aspect-auto bg-gradient-to-br from-dark-700 to-dark-800 flex items-center justify-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(249,115,22,0.15),transparent_70%)]"></div>
+            <div class="text-center p-8 relative z-10">
+              <img src="logo.png" alt="" class="w-24 h-24 mx-auto rounded-full logo-ring object-cover mb-4 opacity-90" />
+              <p class="text-slate-500 text-sm font-medium">Featured vehicle</p>
+            </div>
+          </div>
+          <div class="p-8 md:p-12 flex flex-col justify-center">
+            <div class="flex items-center gap-2 mb-4">
+              <span class="px-3 py-1 text-xs font-bold rounded-lg bg-orange-500/20 text-orange-300 border border-orange-500/30 uppercase tracking-wider">Mod of the day</span>
+              <span class="text-xs text-slate-500">0.39 Compatible</span>
+            </div>
+            <h3 class="text-3xl font-black text-white mb-2">BMW F87 M2</h3>
+            <p class="text-sm text-slate-400 mb-4">by <span class="text-orange-300 font-medium">RoyalRenderings</span></p>
+            <p class="text-slate-300 text-sm leading-relaxed mb-8">
+              v1.5 Changelog — Carplay updated to newest touchscreen version! Reworked all lighting for 0.39! Fixed issue with police config crashing the game.
+            </p>
+            <div class="flex items-center gap-4">
+              <a href="#mod-f87" class="inline-flex items-center gap-2 px-6 py-3 btn-primary text-white text-sm font-bold rounded-xl">
+                View mod
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+              </a>
+              <span class="text-sm text-slate-400">879 views</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="trending" class="py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-end justify-between mb-10">
+        <div>
+          <h2 class="text-3xl font-black text-white">Trending</h2>
+          <p class="text-slate-400 text-sm mt-2">Most downloaded this week</p>
+        </div>
+        <a href="#all-mods" class="text-orange-400 hover:text-orange-300 text-sm font-semibold flex items-center gap-1.5 transition">
+          View all
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <a href="#mod-audi" class="glass rounded-2xl p-5 card-hover flex gap-4 block">
+          <div class="w-24 h-20 rounded-xl bg-gradient-to-br from-dark-700 to-dark-800 flex-shrink-0 border border-orange-500/10"></div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-[10px] font-bold uppercase text-orange-400">Cars</span>
+              <span class="text-[10px] text-slate-500">High Detail</span>
+            </div>
+            <h3 class="font-bold text-white text-sm truncate">[BETA] Audi A/S/RS 5</h3>
+            <p class="text-xs text-slate-400 mt-0.5">by Phaien</p>
+            <div class="flex items-center gap-3 mt-2 text-xs text-slate-500">
+              <span>1.4k ↓</span><span>351 MB</span><span class="text-amber-400">★ 5.0</span>
+            </div>
+          </div>
+        </a>
+        <a href="#mod-supra" class="glass rounded-2xl p-5 card-hover flex gap-4 block">
+          <div class="w-24 h-20 rounded-xl bg-gradient-to-br from-dark-700 to-dark-800 flex-shrink-0 border border-orange-500/10"></div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-[10px] font-bold uppercase text-orange-400">Cars</span>
+              <span class="text-[10px] text-slate-500">Video</span>
+            </div>
+            <h3 class="font-bold text-white text-sm truncate">A90 Supra</h3>
+            <p class="text-xs text-slate-400 mt-0.5">by RedlineAuto</p>
+            <div class="flex items-center gap-3 mt-2 text-xs text-slate-500">
+              <span>1.3k ↓</span><span>493 MB</span><span class="text-amber-400">★ 4.9</span>
+            </div>
+          </div>
+        </a>
+        <a href="#mod-weather" class="glass rounded-2xl p-5 card-hover flex gap-4 block">
+          <div class="w-24 h-20 rounded-xl bg-gradient-to-br from-dark-700 to-dark-800 flex-shrink-0 border border-orange-500/10"></div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-[10px] font-bold uppercase text-purple-400">Other</span>
+            </div>
+            <h3 class="font-bold text-white text-sm truncate">WeatherFX Rain Mod</h3>
+            <p class="text-xs text-slate-400 mt-0.5">by RoyalRenderings</p>
+            <div class="flex items-center gap-3 mt-2 text-xs text-slate-500">
+              <span>1.3k ↓</span><span>55 MB</span><span class="text-amber-400">★ 4.0</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="testing" class="py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="glass-strong rounded-3xl p-10 md:p-14 text-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-orange-600/10 to-transparent"></div>
+        <div class="relative">
+          <h2 class="text-3xl font-black text-white mb-4">Community Testing Queue</h2>
+          <p class="text-slate-400 max-w-xl mx-auto mb-8 text-lg">
+            New mods go through community testing before they go live. Join Discord to vote and help keep the site clean.
+          </p>
+          <a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="inline-flex items-center gap-3 px-8 py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl transition shadow-lg shadow-indigo-600/30">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+            Join Testing on Discord
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="upload" class="py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="relative rounded-3xl overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-orange-600/25 via-orange-900/30 to-dark-900"></div>
+        <div class="absolute inset-0 border border-orange-500/20 rounded-3xl"></div>
+        <div class="relative px-8 py-16 text-center">
+          <img src="logo.png" alt="" class="w-16 h-16 mx-auto rounded-full logo-ring object-cover mb-6" />
+          <h2 class="text-4xl font-black text-white mb-4">Made something for BeamNG?</h2>
+          <p class="text-slate-300 max-w-lg mx-auto mb-10 text-lg">
+            No approval queue. No waiting on a moderator. Post it, the community tests it, it goes live.
+          </p>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-5">
+            <a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="px-10 py-4 bg-white text-slate-900 font-bold rounded-2xl hover:bg-orange-50 transition shadow-xl text-base">
+              Upload via Discord
+            </a>
+            <div class="flex items-center gap-6 text-sm text-slate-400 font-medium">
+              <span>95k downloads served</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+              <span>Your name on every mod</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-t border-white/5 py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-10 mb-12">
+        <div>
+          <div class="flex items-center gap-3 mb-5">
+            <img src="logo.png" alt="BeamMods" class="w-9 h-9 rounded-full object-cover" />
+            <span class="font-black text-lg">BeamMods</span>
+          </div>
+          <p class="text-sm text-slate-500 leading-relaxed">Free mods for BeamNG.drive.<br>Community powered.</p>
+        </div>
+        <div>
+          <h4 class="text-sm font-bold text-white mb-4 uppercase tracking-wider">Explore</h4>
+          <ul class="space-y-3 text-sm text-slate-400">
+            <li><a href="#mods" class="hover:text-orange-400 transition">All Mods</a></li>
+            <li><a href="#trending" class="hover:text-orange-400 transition">Trending</a></li>
+            <li><a href="#updates" class="hover:text-orange-400 transition">Updates</a></li>
+            <li><a href="#testing" class="hover:text-orange-400 transition">Testing Queue</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-sm font-bold text-white mb-4 uppercase tracking-wider">Creators</h4>
+          <ul class="space-y-3 text-sm text-slate-400">
+            <li><a href="#upload" class="hover:text-orange-400 transition">Upload</a></li>
+            <li><a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="hover:text-orange-400 transition">Discord</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-sm font-bold text-white mb-4 uppercase tracking-wider">Help</h4>
+          <ul class="space-y-3 text-sm text-slate-400">
+            <li><a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="hover:text-orange-400 transition">How to install</a></li>
+            <li><a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="hover:text-orange-400 transition">Contact</a></li>
+            <li><a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="hover:text-orange-400 transition">Join Discord</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+        <p>© 2026 BeamMods. Not affiliated with BeamNG GmbH.</p>
+        <div class="flex gap-6">
+          <a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="hover:text-orange-400 transition">Privacy</a>
+          <a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="hover:text-orange-400 transition">Terms</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const targetId = this.getAttribute('href');
+        if (targetId === '#') return;
+        const target = document.querySelector(targetId);
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
