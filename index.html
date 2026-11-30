@@ -14,7 +14,7 @@
       theme: {
         extend: {
           colors: {
-            brand: { 500: '#f97316', 600: '#ea580c' },
+            brand: { 500: 'var(--accent)', 600: 'var(--accent-dark)' },
             dark: { 950: '#030306', 900: '#070712', 850: '#0d0d1a', 800: '#141426' }
           },
           fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] },
@@ -26,16 +26,11 @@
             floatSlow: {
               '0%, 100%': { transform: 'translateY(0px)' },
               '50%': { transform: 'translateY(-8px)' }
-            },
-            scanline: {
-              '0%': { transform: 'translateY(-100%)' },
-              '100%': { transform: 'translateY(1000%)' }
             }
           },
           animation: {
             pulseSlow: 'pulseSlow 6s ease-in-out infinite',
-            floatSlow: 'floatSlow 4s ease-in-out infinite',
-            scanline: 'scanline 8s linear infinite'
+            floatSlow: 'floatSlow 4s ease-in-out infinite'
           }
         }
       }
@@ -44,34 +39,51 @@
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <!-- Shared Data Store -->
   <script src="beammods-data.js"></script>
 
   <style>
-    body { background: #030306; color: #e2e8f0; overflow-x: hidden; cursor: default; }
+    :root {
+      --accent: #f97316;
+      --accent-dark: #ea580c;
+      --accent-light: #fb923c;
+      --accent-soft: #fed7aa;
+      --accent-secondary: #f43f5e;
+      --accent-glow: rgba(249, 115, 22, 0.45);
+      --accent-glow-soft: rgba(249, 115, 22, 0.16);
+      --accent-border: rgba(249, 115, 22, 0.25);
+      --particle-rgb: 249, 115, 22;
+    }
+
+    body {
+      background: #030306;
+      color: #e2e8f0;
+      overflow-x: hidden;
+      cursor: default;
+      transition: background-color 0.4s ease;
+    }
 
     /* Subtle Cyber Grid Overlay */
     .cyber-grid {
       background-size: 44px 44px;
-      background-image: 
-        linear-gradient(to right, rgba(249, 115, 22, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(249, 115, 22, 0.04) 1px, transparent 1px);
+      background-image:
+        linear-gradient(to right, var(--accent-glow-soft) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--accent-glow-soft) 1px, transparent 1px);
     }
 
     /* Custom Cyber Cursor */
     #custom-cursor {
       width: 20px;
       height: 20px;
-      border: 2px solid #f97316;
+      border: 2px solid var(--accent);
       border-radius: 50%;
       position: fixed;
       pointer-events: none;
       z-index: 9999;
-      transition: transform 0.08s ease-out, background-color 0.2s ease, width 0.2s ease, height 0.2s ease;
-      box-shadow: 0 0 15px #f97316;
+      transition: transform 0.08s ease-out, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: 0 0 15px var(--accent);
     }
     @media (hover: none) and (pointer: coarse) {
       #custom-cursor { display: none; }
@@ -82,39 +94,58 @@
       background: rgba(13, 13, 26, 0.65);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(249, 115, 22, 0.18);
+      border: 1px solid var(--accent-border);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
     }
     .glass-strong {
       background: rgba(7, 7, 18, 0.92);
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(249, 115, 22, 0.35);
+      border: 1px solid var(--accent-border);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
     }
     .nav-blur {
       background: rgba(3, 3, 6, 0.88);
       backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(249, 115, 22, 0.15);
+      border-bottom: 1px solid var(--accent-border);
+      transition: border-color 0.3s ease;
     }
 
     .gradient-text {
-      background: linear-gradient(135deg, #fed7aa 0%, #fb923c 40%, #f97316 70%, #f43f5e 100%);
+      background: linear-gradient(135deg, var(--accent-soft) 0%, var(--accent-light) 40%, var(--accent) 70%, var(--accent-secondary) 100%);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
+      transition: all 0.35s ease;
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #fb923c, #ea580c);
-      box-shadow: 0 0 25px -4px rgba(249, 115, 22, 0.5);
+      background: linear-gradient(135deg, var(--accent-light), var(--accent-dark));
+      box-shadow: 0 0 25px -4px var(--accent-glow);
       transition: all 0.25s ease;
     }
     .btn-primary:hover {
       filter: brightness(1.18);
       transform: translateY(-2px);
-      box-shadow: 0 0 35px 4px rgba(249, 115, 22, 0.75);
+      box-shadow: 0 0 35px 4px var(--accent-glow);
     }
 
-    .logo-ring { box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.6), 0 0 32px rgba(249, 115, 22, 0.45); }
+    .theme-accent-text {
+      color: var(--accent-light);
+      transition: color 0.3s ease;
+    }
+
+    .theme-pill-active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 10px 22px -6px var(--accent-glow);
+      border-color: transparent;
+    }
+
+    .logo-ring {
+      box-shadow: 0 0 0 2px var(--accent), 0 0 32px var(--accent-glow);
+      transition: box-shadow 0.35s ease;
+    }
 
     /* 3D Dynamic Card Tilt */
     .tilt-card {
@@ -122,18 +153,16 @@
       transition: transform 0.15s cubic-bezier(0.2, 0, 0.2, 1), border-color 0.3s ease, box-shadow 0.3s ease;
     }
     .tilt-card:hover {
-      border-color: rgba(249, 115, 22, 0.75);
-      box-shadow: 0 22px 45px -15px rgba(249, 115, 22, 0.45), 0 0 30px rgba(249, 115, 22, 0.25);
+      border-color: var(--accent);
+      box-shadow: 0 22px 45px -15px var(--accent-glow), 0 0 28px var(--accent-glow-soft);
     }
-
-    .hidden-mod { display: none !important; }
 
     ::-webkit-scrollbar { width: 8px; }
     ::-webkit-scrollbar-track { background: #030306; }
-    ::-webkit-scrollbar-thumb { background: #ea580c; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: var(--accent-dark); border-radius: 8px; }
   </style>
 </head>
-<body class="font-sans antialiased selection:bg-orange-500 selection:text-white cyber-grid">
+<body class="font-sans antialiased selection:bg-[var(--accent)] selection:text-white cyber-grid">
 
   <!-- Interactive Custom Cyber Cursor -->
   <div id="custom-cursor"></div>
@@ -143,18 +172,18 @@
 
   <!-- Ambient Glow Background Orbs -->
   <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-    <div class="absolute -top-32 -left-32 w-[34rem] h-[34rem] bg-orange-600/15 rounded-full blur-[140px] animate-pulseSlow"></div>
-    <div class="absolute bottom-10 -right-32 w-[30rem] h-[30rem] bg-rose-600/10 rounded-full blur-[140px] animate-pulseSlow"></div>
+    <div id="orb-primary" class="absolute -top-32 -left-32 w-[34rem] h-[34rem] rounded-full blur-[140px] animate-pulseSlow transition-colors duration-500" style="background: var(--accent-glow-soft);"></div>
+    <div id="orb-secondary" class="absolute bottom-10 -right-32 w-[30rem] h-[30rem] rounded-full blur-[140px] animate-pulseSlow transition-colors duration-500" style="background: rgba(244, 63, 94, 0.1);"></div>
   </div>
 
   <!-- Navigation -->
   <nav class="fixed top-0 inset-x-0 z-50 nav-blur">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center gap-4 h-20 justify-between">
-        
+
         <a href="#top" class="flex items-center gap-3 shrink-0 group">
           <div class="relative">
-            <div class="absolute inset-0 rounded-full bg-orange-500/40 blur-md group-hover:blur-lg transition-all"></div>
+            <div class="absolute inset-0 rounded-full blur-md group-hover:blur-lg transition-all" style="background: var(--accent-glow);"></div>
             <img src="logo.png" onerror="this.src='https://placehold.co/100x100/ea580c/ffffff?text=BM'" alt="BeamMods logo" class="relative w-10 h-10 rounded-full logo-ring object-cover" />
           </div>
           <span class="text-2xl font-black tracking-tight text-white">Beam<span class="gradient-text">Mods</span></span>
@@ -162,8 +191,8 @@
 
         <!-- Desktop Search Bar -->
         <form class="hidden md:block flex-1 max-w-md mx-4" role="search" onsubmit="return false;">
-          <label class="glass flex items-center gap-3 rounded-2xl px-4 py-2.5 border border-orange-500/20 focus-within:border-orange-500/80 transition-all">
-            <span aria-hidden="true" class="text-orange-400">🔍</span>
+          <label class="glass flex items-center gap-3 rounded-2xl px-4 py-2.5 focus-within:border-[var(--accent)] transition-all">
+            <span aria-hidden="true" class="theme-accent-text">🔍</span>
             <input id="mod-search" type="search" autocomplete="off" placeholder="Search catalogue... (Press '/' to search)" class="w-full bg-transparent outline-none text-sm text-white placeholder:text-slate-500" />
             <kbd class="hidden xl:inline-block px-2 py-0.5 text-[10px] font-bold text-slate-400 bg-white/10 rounded border border-white/10">/</kbd>
           </label>
@@ -173,21 +202,21 @@
           <a href="#mods" onclick="playAudio('click')" class="px-3.5 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors">Mods</a>
           <a href="#spotlight" onclick="playAudio('click')" class="px-3.5 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors">Spotlight</a>
           <a href="#trending" onclick="playAudio('click')" class="px-3.5 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors">Trending</a>
-          <a href="#garage" onclick="playAudio('click')" class="px-3.5 py-2 text-orange-400 hover:text-orange-300 rounded-xl hover:bg-white/5 transition-colors">Dyno Lab ⚡</a>
+          <a href="#garage" onclick="playAudio('click')" class="px-3.5 py-2 theme-accent-text hover:brightness-125 rounded-xl hover:bg-white/5 transition-colors">Dyno Lab ⚡</a>
           <a href="updates.html" onclick="playAudio('click')" class="px-3.5 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors">Updates</a>
         </div>
 
         <div class="flex items-center gap-2.5">
           <button id="sound-btn" onclick="toggleAudio()" class="px-3 py-2 text-xs font-bold glass text-slate-300 hover:text-white rounded-xl border border-white/10">🔊 FX On</button>
-          <a href="admin.html" onclick="playAudio('click')" title="Admin Dashboard" class="px-3 py-2 text-xs font-bold glass text-orange-400 hover:text-white hover:border-orange-500/60 rounded-xl border border-orange-500/25 transition-all">⚙️ Admin</a>
+          <a href="admin.html" onclick="playAudio('click')" title="Admin Dashboard" class="px-3 py-2 text-xs font-bold glass theme-accent-text hover:text-white rounded-xl transition-all">⚙️ Admin</a>
           <a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" onclick="playAudio('click')" class="px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold text-white btn-primary rounded-xl shrink-0">Join Discord</a>
         </div>
       </div>
 
       <!-- Mobile Search Bar -->
       <form class="md:hidden pb-4" role="search" onsubmit="return false;">
-        <label class="glass flex items-center gap-2 rounded-xl px-3 py-2 border border-orange-500/20">
-          <span aria-hidden="true" class="text-orange-400">🔍</span>
+        <label class="glass flex items-center gap-2 rounded-xl px-3 py-2">
+          <span aria-hidden="true" class="theme-accent-text">🔍</span>
           <input id="mod-search-mobile" type="search" autocomplete="off" placeholder="Search mods..." class="w-full bg-transparent outline-none text-sm text-white placeholder:text-slate-500" />
         </label>
       </form>
@@ -198,12 +227,12 @@
   <header id="top" class="relative z-10 overflow-hidden pt-36 pb-20 border-b border-white/5">
     <div class="relative max-w-5xl mx-auto px-4 text-center">
       <div class="relative inline-block mb-6 animate-floatSlow">
-        <div class="absolute inset-0 rounded-full bg-orange-500/35 blur-2xl animate-pulseSlow"></div>
+        <div class="absolute inset-0 rounded-full blur-2xl animate-pulseSlow" style="background: var(--accent-glow);"></div>
         <img src="logo.png" onerror="this.src='https://placehold.co/150x150/ea580c/ffffff?text=BM'" alt="" class="relative w-28 h-28 sm:w-36 sm:h-36 rounded-full logo-ring object-cover mx-auto" />
       </div>
 
       <div>
-        <p class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass border border-orange-500/30 text-orange-300 text-xs font-bold uppercase tracking-wider mb-6">
+        <p class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass theme-accent-text text-xs font-bold uppercase tracking-wider mb-6">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
           100% free · v0.39 verified mods
         </p>
@@ -219,20 +248,20 @@
 
       <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
         <a href="#mods" onclick="playAudio('click')" class="w-full sm:w-auto px-8 py-4 btn-primary text-white font-extrabold rounded-2xl text-base">Browse Catalogue</a>
-        <a href="#garage" onclick="playAudio('click')" class="w-full sm:w-auto px-8 py-4 glass text-orange-300 border border-orange-500/30 font-bold rounded-2xl hover:bg-orange-500/10 transition-all text-base">⚡ Open Dyno Lab</a>
+        <a href="#garage" onclick="playAudio('click')" class="w-full sm:w-auto px-8 py-4 glass theme-accent-text font-bold rounded-2xl hover:bg-white/5 transition-all text-base">⚡ Open Dyno Lab</a>
       </div>
 
       <!-- Live Stats Cards -->
       <div class="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto text-left sm:text-center">
-        <div class="glass rounded-2xl p-6 border border-orange-500/20 hover:border-orange-500/50 transition-all">
+        <div class="glass rounded-2xl p-6">
           <div id="mod-count" class="text-4xl font-black gradient-text">0</div>
           <div class="text-sm font-semibold text-slate-300 mt-1">🧩 Mods in catalogue</div>
         </div>
-        <div class="glass rounded-2xl p-6 border border-orange-500/20 hover:border-orange-500/50 transition-all">
+        <div class="glass rounded-2xl p-6">
           <div class="text-4xl font-black gradient-text">95k+</div>
           <div class="text-sm font-semibold text-slate-300 mt-1">⬇️ Total Downloads</div>
         </div>
-        <div class="glass rounded-2xl p-6 border border-orange-500/20 hover:border-orange-500/50 transition-all">
+        <div class="glass rounded-2xl p-6">
           <div id="discord-users" class="text-4xl font-black gradient-text">—</div>
           <div class="text-sm font-semibold text-slate-300 mt-1">👥 Discord Members</div>
           <p class="text-[11px] text-slate-500 mt-2 leading-snug">Live Discord count. A dash means rate-limiting.</p>
@@ -246,16 +275,16 @@
     <!-- Filter Category Pills & Sort Controls -->
     <div class="pt-10 flex flex-col md:flex-row items-center justify-between gap-4">
       <div class="flex items-center justify-center gap-2 flex-wrap">
-        <button data-filter="all" onclick="filterCategory('all')" class="cat-pill px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-orange-500 text-white transition-all shadow-lg shadow-orange-500/25">All Mods</button>
-        <button data-filter="cars" onclick="filterCategory('cars')" class="cat-pill px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider glass text-slate-300 hover:text-white transition-all">🚗 Cars</button>
-        <button data-filter="trucks" onclick="filterCategory('trucks')" class="cat-pill px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider glass text-slate-300 hover:text-white transition-all">🛻 Trucks</button>
-        <button data-filter="maps" onclick="filterCategory('maps')" class="cat-pill px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider glass text-slate-300 hover:text-white transition-all">🗺️ Maps</button>
-        <button data-filter="other" onclick="filterCategory('other')" class="cat-pill px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider glass text-slate-300 hover:text-white transition-all">⚙️ Parts / FX</button>
+        <button data-filter="all" onclick="filterCategory('all')" class="cat-pill theme-pill-active px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all">All Mods</button>
+        <button data-filter="cars" onclick="filterCategory('cars')" class="cat-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all">🚗 Cars</button>
+        <button data-filter="trucks" onclick="filterCategory('trucks')" class="cat-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all">🛻 Trucks</button>
+        <button data-filter="maps" onclick="filterCategory('maps')" class="cat-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all">🗺️ Maps</button>
+        <button data-filter="other" onclick="filterCategory('other')" class="cat-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all">⚙️ Parts / FX</button>
       </div>
 
       <div class="flex items-center gap-2">
-        <span class="text-xs text-slate-400 font-semibold">Sort by:</span>
-        <select id="sort-select" onchange="renderCatalogue()" class="glass text-xs font-bold text-white px-3.5 py-2 rounded-xl border border-orange-500/30 outline-none cursor-pointer">
+        <span id="active-theme-label" class="text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-xl glass theme-accent-text">Theme: Orange</span>
+        <select id="sort-select" onchange="renderCatalogue()" class="glass text-xs font-bold text-white px-3.5 py-2 rounded-xl outline-none cursor-pointer">
           <option value="default" class="bg-dark-900">Featured Order</option>
           <option value="rating" class="bg-dark-900">Highest Rated ★</option>
           <option value="name" class="bg-dark-900">Alphabetical (A-Z)</option>
@@ -299,12 +328,12 @@
 
     <!-- Interactive Vehicle Dyno & Torque Curve Lab -->
     <section id="garage" class="pt-20">
-      <div class="glass-strong rounded-3xl p-8 border border-orange-500/30 relative overflow-hidden">
+      <div class="glass-strong rounded-3xl p-8 relative overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <span class="text-xs font-bold uppercase tracking-widest text-orange-400 bg-orange-500/10 px-3 py-1 rounded-full border border-orange-500/20">Interactive Telemetry</span>
+          <span class="text-xs font-bold uppercase tracking-widest theme-accent-text bg-white/5 px-3 py-1 rounded-full border border-white/10">Interactive Telemetry</span>
           <div class="flex gap-2">
-            <button onclick="applyDynoPreset(320, 8, 'Street Spec')" class="px-3 py-1 rounded-lg glass text-[11px] font-bold text-slate-300 hover:text-orange-400">Street</button>
-            <button onclick="applyDynoPreset(680, 22, 'Track Drift')" class="px-3 py-1 rounded-lg glass text-[11px] font-bold text-slate-300 hover:text-orange-400">Track</button>
+            <button onclick="applyDynoPreset(320, 8, 'Street Spec')" class="px-3 py-1 rounded-lg glass text-[11px] font-bold text-slate-300 hover:text-white">Street</button>
+            <button onclick="applyDynoPreset(680, 22, 'Track Drift')" class="px-3 py-1 rounded-lg glass text-[11px] font-bold text-slate-300 hover:text-white">Track</button>
             <button onclick="applyDynoPreset(1150, 42, 'Drag Monster')" class="px-3 py-1 rounded-lg glass text-[11px] font-bold text-rose-400 hover:bg-rose-500/10">Drag Strip 🔥</button>
           </div>
         </div>
@@ -316,17 +345,17 @@
             <div>
               <div class="flex justify-between text-xs font-bold uppercase text-slate-300">
                 <span>Crank Horsepower</span>
-                <span id="hp-val" class="text-orange-400">450 HP</span>
+                <span id="hp-val" class="theme-accent-text">450 HP</span>
               </div>
-              <input id="hp-slider" type="range" min="150" max="1400" value="450" class="w-full accent-orange-500 mt-2 cursor-pointer" oninput="updateDyno()" />
+              <input id="hp-slider" type="range" min="150" max="1400" value="450" class="w-full mt-2 cursor-pointer" style="accent-color: var(--accent);" oninput="updateDyno()" />
             </div>
 
             <div>
               <div class="flex justify-between text-xs font-bold uppercase text-slate-300">
                 <span>Turbo Boost Pressure</span>
-                <span id="psi-val" class="text-orange-400">14 PSI</span>
+                <span id="psi-val" class="theme-accent-text">14 PSI</span>
               </div>
-              <input id="psi-slider" type="range" min="0" max="45" value="14" class="w-full accent-orange-500 mt-2 cursor-pointer" oninput="updateDyno()" />
+              <input id="psi-slider" type="range" min="0" max="45" value="14" class="w-full mt-2 cursor-pointer" style="accent-color: var(--accent);" oninput="updateDyno()" />
             </div>
 
             <div class="p-3.5 rounded-xl glass border border-white/5 flex items-center justify-between text-xs">
@@ -350,16 +379,16 @@
           </div>
 
           <!-- Live SVG Dyno Curve -->
-          <div class="glass rounded-2xl p-4 border border-orange-500/20">
+          <div class="glass rounded-2xl p-4">
             <div class="flex justify-between text-[10px] font-bold uppercase text-slate-400 mb-2">
               <span>RPM Power Curve (1k - 9k RPM)</span>
-              <span class="text-orange-400">LIVE TELEMETRY</span>
+              <span class="theme-accent-text">LIVE TELEMETRY</span>
             </div>
             <svg viewBox="0 0 300 110" class="w-full h-28 overflow-visible">
               <defs>
                 <linearGradient id="dynoGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#fb923c" />
-                  <stop offset="100%" stop-color="#f43f5e" />
+                  <stop offset="0%" stop-color="var(--accent-light)" />
+                  <stop offset="100%" stop-color="var(--accent-secondary)" />
                 </linearGradient>
               </defs>
               <line x1="0" y1="95" x2="300" y2="95" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
@@ -373,7 +402,7 @@
 
     <!-- Discord CTA Banner -->
     <section class="pt-20">
-      <div class="relative rounded-3xl overflow-hidden border border-orange-500/25 glass-strong p-10 sm:p-16 text-center">
+      <div class="relative rounded-3xl overflow-hidden glass-strong p-10 sm:p-16 text-center">
         <div class="relative z-10">
           <img src="logo.png" onerror="this.src='https://placehold.co/100x100/ea580c/ffffff?text=BM'" alt="" class="w-16 h-16 mx-auto rounded-full logo-ring object-cover mb-5" />
           <h2 class="text-4xl sm:text-5xl font-black text-white">💬 Hang out with BeamMods</h2>
@@ -387,9 +416,9 @@
 
   <!-- Interactive Mod Modal -->
   <div id="mod-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300">
-    <div class="glass-strong rounded-3xl border border-orange-500/40 max-w-md w-full p-6 sm:p-8 relative transform scale-95 transition-transform duration-300" id="modal-box">
+    <div class="glass-strong rounded-3xl max-w-md w-full p-6 sm:p-8 relative transform scale-95 transition-transform duration-300" id="modal-box">
       <button onclick="closeModModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl font-bold">✕</button>
-      <span id="modal-cat-badge" class="text-[10px] font-bold uppercase tracking-widest text-orange-400 bg-orange-500/10 px-3 py-1 rounded-full border border-orange-500/20">Mod Details</span>
+      <span id="modal-cat-badge" class="text-[10px] font-bold uppercase tracking-widest theme-accent-text bg-white/5 px-3 py-1 rounded-full border border-white/10">Mod Details</span>
 
       <h3 id="modal-title" class="text-2xl font-black text-white mt-3">Mod Title</h3>
       <p id="modal-author" class="text-xs text-slate-400 mt-1">by Author</p>
@@ -399,7 +428,7 @@
       <div class="mt-6 p-4 rounded-xl glass border border-white/5 flex items-center justify-between text-xs">
         <div><span class="text-slate-400">Size:</span> <span id="modal-size" class="text-white font-bold">0 MB</span></div>
         <div><span class="text-slate-400">Ver:</span> <span id="modal-version" class="text-white font-bold">v1.0</span></div>
-        <div><span class="text-slate-400">Rating:</span> <span id="modal-rating" class="text-orange-400 font-bold">★ 5.0</span></div>
+        <div><span class="text-slate-400">Rating:</span> <span id="modal-rating" class="theme-accent-text font-bold">★ 5.0</span></div>
       </div>
 
       <div id="dl-progress-box" class="hidden mt-4">
@@ -408,7 +437,7 @@
           <span id="dl-percent">0%</span>
         </div>
         <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
-          <div id="dl-bar" class="h-full bg-orange-500 w-0 transition-all duration-100"></div>
+          <div id="dl-bar" class="h-full w-0 transition-all duration-100" style="background: var(--accent);"></div>
         </div>
       </div>
 
@@ -432,24 +461,24 @@
       <div>
         <h2 class="font-bold text-white mb-3">Explore</h2>
         <ul class="space-y-2 text-slate-400">
-          <li><a href="#mods" class="hover:text-orange-400">Latest mods</a></li>
-          <li><a href="#spotlight" class="hover:text-orange-400">Spotlight</a></li>
-          <li><a href="#trending" class="hover:text-orange-400">Trending</a></li>
-          <li><a href="updates.html" class="hover:text-orange-400">Website updates</a></li>
+          <li><a href="#mods" class="hover:text-white">Latest mods</a></li>
+          <li><a href="#spotlight" class="hover:text-white">Spotlight</a></li>
+          <li><a href="#trending" class="hover:text-white">Trending</a></li>
+          <li><a href="updates.html" class="hover:text-white">Website updates</a></li>
         </ul>
       </div>
       <div>
         <h2 class="font-bold text-white mb-3">Community</h2>
         <ul class="space-y-2 text-slate-400">
-          <li><a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="hover:text-orange-400">Join Discord</a></li>
-          <li><a href="admin.html" class="hover:text-orange-400">Staff Admin Panel</a></li>
+          <li><a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="hover:text-white">Join Discord</a></li>
+          <li><a href="admin.html" class="hover:text-white">Staff Admin Panel</a></li>
         </ul>
       </div>
       <div>
         <h2 class="font-bold text-white mb-3">Help</h2>
         <ul class="space-y-2 text-slate-400">
-          <li><a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="hover:text-orange-400">How to install</a></li>
-          <li><a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="hover:text-orange-400">Contact</a></li>
+          <li><a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="hover:text-white">How to install</a></li>
+          <li><a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="hover:text-white">Contact</a></li>
         </ul>
       </div>
     </div>
@@ -461,6 +490,88 @@
     let currentCategory = 'all';
     let currentSearchQuery = '';
     let activeDownloadUrl = "https://discord.gg/whUdZ2gTTe";
+
+    const CATEGORY_THEMES = {
+      all: {
+        name: 'Orange',
+        accent: '#f97316',
+        accentDark: '#ea580c',
+        accentLight: '#fb923c',
+        accentSoft: '#fed7aa',
+        accentSecondary: '#f43f5e',
+        glow: 'rgba(249, 115, 22, 0.45)',
+        glowSoft: 'rgba(249, 115, 22, 0.16)',
+        border: 'rgba(249, 115, 22, 0.25)',
+        particleRgb: '249, 115, 22'
+      },
+      cars: {
+        name: 'Crimson Red',
+        accent: '#ef4444',
+        accentDark: '#dc2626',
+        accentLight: '#f87171',
+        accentSoft: '#fecaca',
+        accentSecondary: '#fb923c',
+        glow: 'rgba(239, 68, 68, 0.45)',
+        glowSoft: 'rgba(239, 68, 68, 0.16)',
+        border: 'rgba(239, 68, 68, 0.28)',
+        particleRgb: '239, 68, 68'
+      },
+      trucks: {
+        name: 'Sky Blue',
+        accent: '#0ea5e9',
+        accentDark: '#0284c7',
+        accentLight: '#38bdf8',
+        accentSoft: '#bae6fd',
+        accentSecondary: '#3b82f6',
+        glow: 'rgba(14, 165, 233, 0.45)',
+        glowSoft: 'rgba(14, 165, 233, 0.16)',
+        border: 'rgba(14, 165, 233, 0.28)',
+        particleRgb: '14, 165, 233'
+      },
+      maps: {
+        name: 'Emerald Green',
+        accent: '#10b981',
+        accentDark: '#059669',
+        accentLight: '#34d399',
+        accentSoft: '#a7f3d0',
+        accentSecondary: '#14b8a6',
+        glow: 'rgba(16, 185, 129, 0.45)',
+        glowSoft: 'rgba(16, 185, 129, 0.16)',
+        border: 'rgba(16, 185, 129, 0.28)',
+        particleRgb: '16, 185, 129'
+      },
+      other: {
+        name: 'Cyber Purple',
+        accent: '#a855f7',
+        accentDark: '#9333ea',
+        accentLight: '#c084fc',
+        accentSoft: '#e9d5ff',
+        accentSecondary: '#ec4899',
+        glow: 'rgba(168, 85, 247, 0.45)',
+        glowSoft: 'rgba(168, 85, 247, 0.16)',
+        border: 'rgba(168, 85, 247, 0.28)',
+        particleRgb: '168, 85, 247'
+      }
+    };
+
+    let particleRgb = CATEGORY_THEMES.all.particleRgb;
+
+    function applyCategoryTheme(cat) {
+      const theme = CATEGORY_THEMES[cat] || CATEGORY_THEMES.all;
+      const root = document.documentElement;
+      root.style.setProperty('--accent', theme.accent);
+      root.style.setProperty('--accent-dark', theme.accentDark);
+      root.style.setProperty('--accent-light', theme.accentLight);
+      root.style.setProperty('--accent-soft', theme.accentSoft);
+      root.style.setProperty('--accent-secondary', theme.accentSecondary);
+      root.style.setProperty('--accent-glow', theme.glow);
+      root.style.setProperty('--accent-glow-soft', theme.glowSoft);
+      root.style.setProperty('--accent-border', theme.border);
+      particleRgb = theme.particleRgb;
+
+      const label = document.getElementById('active-theme-label');
+      if (label) label.textContent = `Theme: ${theme.name}`;
+    }
 
     // Custom Laser Cursor Movement
     const cursor = document.getElementById('custom-cursor');
@@ -476,7 +587,7 @@
     function playAudio(type) {
       if (!audioEnabled || !audioCtx) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      
+
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.connect(gain);
@@ -530,7 +641,7 @@
         if (this.y < 0) this.reset();
       }
       draw() {
-        ctx.fillStyle = `rgba(249, 115, 22, ${this.opacity})`;
+        ctx.fillStyle = `rgba(${particleRgb}, ${this.opacity})`;
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
         ctx.fill();
@@ -548,11 +659,11 @@
 
     // Category Badge Helper
     function getCategoryMeta(cat) {
-      switch(cat) {
-        case 'trucks': return { label: '🛻 Trucks', color: 'bg-sky-500', grad: 'from-slate-900 via-dark-850 to-black' };
+      switch (cat) {
+        case 'trucks': return { label: '🛻 Trucks', color: 'bg-sky-500', grad: 'from-sky-950 via-dark-850 to-black' };
         case 'maps': return { label: '🗺️ Maps', color: 'bg-emerald-600', grad: 'from-emerald-950 via-dark-850 to-black' };
-        case 'other': return { label: '⚙️ Parts / FX', color: 'bg-purple-600', grad: 'from-red-950 via-dark-850 to-black' };
-        default: return { label: '🚗 Cars', color: 'bg-orange-500', grad: 'from-orange-950 via-dark-850 to-black' };
+        case 'other': return { label: '⚙️ Parts / FX', color: 'bg-purple-600', grad: 'from-purple-950 via-dark-850 to-black' };
+        default: return { label: '🚗 Cars', color: 'bg-red-500', grad: 'from-red-950 via-dark-850 to-black' };
       }
     }
 
@@ -568,7 +679,6 @@
         mods.sort((a, b) => a.title.localeCompare(b.title));
       }
 
-      // Filter by category and search
       const filteredMods = mods.filter(m => {
         const matchCat = currentCategory === 'all' || m.category === currentCategory;
         const hay = `${m.title} ${m.author} ${m.category} ${m.desc}`.toLowerCase();
@@ -582,7 +692,6 @@
       if (filteredMods.length === 0) emptyEl.classList.remove('hidden');
       else emptyEl.classList.add('hidden');
 
-      // 1. Render Latest / Main Catalogue Grid
       const latestGrid = document.getElementById('latest-mods-grid');
       const mainList = filteredMods.filter(m => !m.isSpotlight && !m.isTrending);
       const displayMain = mainList.length > 0 ? mainList : filteredMods;
@@ -605,30 +714,29 @@
             </div>
             <div class="p-4 text-xs text-slate-400 flex items-center justify-between border-t border-white/5 bg-dark-900/40">
               <span>${mod.downloads} ↓ · ${mod.size}</span>
-              <span class="text-orange-400 font-bold">${mod.version} · ★ ${mod.rating}</span>
+              <span class="theme-accent-text font-bold">${mod.version} · ★ ${mod.rating}</span>
             </div>
           </article>
         `;
       }).join('');
 
-      // 2. Render Spotlight
       const spotlightMod = mods.find(m => m.isSpotlight) || mods[0];
       const spotlightContainer = document.getElementById('spotlight-container');
       if (spotlightMod) {
         const meta = getCategoryMeta(spotlightMod.category);
         const spotBg = spotlightMod.image ? `background-image: url('${spotlightMod.image}'); background-size: cover; background-position: center;` : '';
         spotlightContainer.innerHTML = `
-          <article class="glass-strong rounded-3xl overflow-hidden border border-orange-500/30 hover:border-orange-500/60 transition-all">
+          <article class="glass-strong rounded-3xl overflow-hidden transition-all">
             <div class="grid md:grid-cols-2">
               <div class="min-h-60 bg-gradient-to-br ${meta.grad} flex flex-col items-center justify-center p-8 relative" style="${spotBg}">
                 ${!spotlightMod.image ? `<img src="logo.png" onerror="this.src='https://placehold.co/120x120/ea580c/ffffff?text=BM'" alt="" class="w-24 h-24 rounded-full logo-ring object-cover mb-3 relative z-10" />` : ''}
-                <span class="relative z-10 text-xs font-bold text-orange-300 bg-black/70 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-orange-500/40">⭐ Mod of the Day</span>
+                <span class="relative z-10 text-xs font-bold theme-accent-text bg-black/70 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/15">⭐ Mod of the Day</span>
                 <div class="absolute inset-0 bg-gradient-to-t from-dark-950/80 via-transparent to-transparent"></div>
               </div>
               <div class="p-8 md:p-10 flex flex-col justify-center">
-                <p class="text-xs font-bold uppercase tracking-wider text-orange-400">⭐ Featured Spotlight · ${meta.label}</p>
+                <p class="text-xs font-bold uppercase tracking-wider theme-accent-text">⭐ Featured Spotlight · ${meta.label}</p>
                 <h3 class="text-3xl font-black text-white mt-2">${spotlightMod.title}</h3>
-                <p class="text-sm text-slate-400 mt-2">by <span class="text-orange-300 font-semibold">${spotlightMod.author}</span> · ${spotlightMod.version} · ${spotlightMod.size} · ${spotlightMod.downloads} downloads</p>
+                <p class="text-sm text-slate-400 mt-2">by <span class="text-white font-semibold">${spotlightMod.author}</span> · ${spotlightMod.version} · ${spotlightMod.size} · ${spotlightMod.downloads} downloads</p>
                 <p class="text-slate-300 text-sm leading-relaxed mt-4">${spotlightMod.desc}</p>
                 <div class="mt-6 flex flex-wrap gap-3">
                   <button onclick="openModById('${spotlightMod.id}')" class="px-6 py-3 btn-primary text-white font-bold rounded-xl text-xs uppercase tracking-wider">Inspect & Download</button>
@@ -639,7 +747,6 @@
         `;
       }
 
-      // 3. Render Trending Grid
       const trendingMods = mods.filter(m => m.isTrending);
       const trendingGrid = document.getElementById('trending-mods-grid');
       trendingGrid.innerHTML = trendingMods.map(mod => {
@@ -648,7 +755,7 @@
           <article class="mod-card tilt-card glass rounded-2xl p-6 cursor-pointer flex flex-col justify-between" onclick="openModById('${mod.id}')">
             <div>
               <div class="flex items-center justify-between">
-                <p class="text-[10px] font-bold uppercase text-orange-400">${meta.label} · Trending 🔥</p>
+                <p class="text-[10px] font-bold uppercase theme-accent-text">${meta.label} · Trending 🔥</p>
                 <span class="text-xs font-bold text-amber-400">★ ${mod.rating}</span>
               </div>
               <h3 class="font-bold text-lg text-white mt-2">${mod.title}</h3>
@@ -665,7 +772,6 @@
       attachTiltListeners();
     }
 
-    // 3D Card Perspective Tilt Effect
     function attachTiltListeners() {
       document.querySelectorAll('.tilt-card').forEach(card => {
         card.addEventListener('mouseenter', () => playAudio('hover'));
@@ -681,8 +787,7 @@
       });
     }
 
-    // Dyno Simulator Logic
-    function applyDynoPreset(hp, psi, label) {
+    function applyDynoPreset(hp, psi) {
       playAudio('click');
       document.getElementById('hp-slider').value = hp;
       document.getElementById('psi-slider').value = psi;
@@ -692,23 +797,22 @@
     function updateDyno() {
       const hp = parseInt(document.getElementById('hp-slider').value);
       const psi = parseInt(document.getElementById('psi-slider').value);
-      
+
       document.getElementById('hp-val').textContent = hp + " HP";
       document.getElementById('psi-val').textContent = psi + " PSI";
-      
+
       const torque = Math.round((hp * 0.82) + (psi * 4.5));
       const topSpeed = Math.round(138 + (hp * 0.115) + (psi * 1.05));
       const zeroSixty = Math.max(1.6, (5.3 - (hp * 0.0032) - (psi * 0.038))).toFixed(1);
-      
+
       document.getElementById('torque-val').textContent = torque + " lb-ft";
       document.getElementById('top-speed').textContent = topSpeed + " MPH";
       document.getElementById('zero-sixty').textContent = zeroSixty + "s";
 
-      // Update SVG Dyno Curve
       const peakY = Math.max(10, 92 - (hp / 1400) * 78);
       const midY = Math.max(20, 95 - ((hp + psi * 8) / 1600) * 65);
       document.getElementById('dyno-curve-path').setAttribute('d', `M 0 95 Q 145 ${midY}, 295 ${peakY}`);
-      
+
       const statusEl = document.getElementById('dyno-status');
       const subEl = document.getElementById('dyno-sub');
       if (hp > 1050) {
@@ -729,13 +833,16 @@
     function filterCategory(cat) {
       playAudio('click');
       currentCategory = cat;
+      applyCategoryTheme(cat);
+
       document.querySelectorAll('.cat-pill').forEach(btn => {
         if (btn.getAttribute('data-filter') === cat) {
-          btn.className = "cat-pill px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-orange-500 text-white transition-all shadow-lg shadow-orange-500/25";
+          btn.className = "cat-pill theme-pill-active px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all";
         } else {
-          btn.className = "cat-pill px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider glass text-slate-300 hover:text-white transition-all";
+          btn.className = "cat-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all";
         }
       });
+
       renderCatalogue();
     }
 
@@ -763,7 +870,6 @@
         .catch(() => {});
     }
 
-    // Modal & Download Simulator
     function openModById(id) {
       const data = getBeamModsData();
       const mod = data.mods.find(m => m.id === id);
@@ -818,7 +924,6 @@
       }, 60);
     }
 
-    // Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
       if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
         e.preventDefault();
@@ -828,7 +933,7 @@
       }
     });
 
-    // Initialize
+    applyCategoryTheme('all');
     renderCatalogue();
     updateDyno();
     wireSearch("mod-search", "mod-search-mobile");
