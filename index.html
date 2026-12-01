@@ -536,7 +536,7 @@
         <svg viewBox="0 0 140 64" class="w-28 h-12 shrink-0 overflow-visible">
           <path d="M 14 54 A 56 56 0 0 1 126 54" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="7" stroke-linecap="round" />
           <path id="tach-arc" d="M 14 54 A 56 56 0 0 1 126 54" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="176" stroke-dashoffset="174" style="transition: stroke-dashoffset 0.35s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;" />
-          <g id="tach-needle" transform="translate(70, 54) rotate(-63)" style="transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);">
+          <g id="tach-needle" transform="translate(70, 54) rotate(-86)" style="transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);">
             <line x1="0" y1="4" x2="0" y2="-42" stroke="var(--accent-secondary)" stroke-width="2.8" stroke-linecap="round" />
             <circle cx="0" cy="0" r="4.5" fill="#ffffff" />
           </g>
@@ -1575,8 +1575,8 @@
     function setTachometerRpm(rpm, modeText) {
       const clamped = Math.max(700, Math.min(8500, rpm));
       const ratio = (clamped - 700) / (8500 - 700);
-      const angle = -65 + ratio * 130;
-      const offset = 176 - ratio * 162;
+      const angle = -90 + ratio * 180;
+      const offset = 176 * (1 - ratio);
 
       const needle = document.getElementById('tach-needle');
       const arc = document.getElementById('tach-arc');
