@@ -314,7 +314,28 @@
       border-radius: 999px;
       border: 2px solid #030306;
     }
-  </style>
+  
+    /* Mod detail description: readable on narrow screens and long listings */
+    .mod-description {
+      color: #cbd5e1;
+      font-size: 0.94rem;
+      line-height: 1.85;
+      letter-spacing: 0.005em;
+      overflow-wrap: anywhere;
+      max-width: 72ch;
+    }
+    .mod-description p {
+      margin: 0 0 0.9rem;
+    }
+    .mod-description p:last-child { margin-bottom: 0; }
+    @media (max-width: 640px) {
+      #modal-box { max-width: 100%; border-radius: 1.35rem; }
+      #modal-title { font-size: 1.45rem; line-height: 1.25; }
+      #modal-hero-banner { height: 11rem; }
+      #modal-box > .p-6 { padding: 1.1rem; }
+      .mod-description { font-size: 0.91rem; line-height: 1.82; }
+    }
+</style>
 </head>
 <body class="font-sans antialiased selection:bg-[var(--accent)] selection:text-white cyber-grid">
 
@@ -932,7 +953,7 @@
 
   <!-- Interactive Mod Modal -->
   <div id="mod-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300">
-    <div class="glass-strong rounded-3xl max-w-md w-full overflow-hidden relative transform scale-95 transition-transform duration-300 max-h-[92vh] overflow-y-auto" id="modal-box">
+    <div class="glass-strong rounded-3xl w-full max-w-2xl overflow-hidden relative transform scale-95 transition-transform duration-300 max-h-[92vh] overflow-y-auto" id="modal-box">
       <div id="modal-hero-banner" onclick="openLightboxFromModal()" title="Click to zoom preview" class="h-44 bg-gradient-to-br from-orange-950 via-dark-850 to-black relative flex items-end justify-between cursor-zoom-in group select-none">
         <img id="modal-after-img" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover" />
         <div id="modal-before-clip" class="hidden absolute inset-0 overflow-hidden" style="clip-path: inset(0 50% 0 0);">
@@ -972,7 +993,7 @@
         <h3 id="modal-title" class="text-2xl font-black text-white mt-3">Mod Title</h3>
         <p id="modal-author" class="text-xs text-slate-400 mt-1">by Author</p>
 
-        <p id="modal-desc" class="text-sm text-slate-300 leading-relaxed mt-4">Description details.</p>
+        <div id="modal-desc" class="mod-description mt-5 text-slate-300" aria-label="Mod description">Description details.</div>
 
         <div class="mt-5 p-4 rounded-xl glass border border-white/5 flex items-center justify-between text-xs num-tabular">
           <div><span class="text-slate-400">Size:</span> <span id="modal-size" class="text-white font-bold">0 MB</span></div>
@@ -2659,6 +2680,33 @@
       });
     }
 
+    function renderModDescription(value) {
+      const container = document.getElementById('modal-desc');
+      if (!container) return;
+      const raw = String(value || '').replace(/\r\n?/g, '\n').trim();
+      container.replaceChildren();
+      if (!raw) {
+        const p = document.createElement('p');
+        p.textContent = 'No description has been added for this mod yet.';
+        container.appendChild(p);
+        return;
+      }
+
+      // Respect authored paragraphs/line breaks. For legacy one-line descriptions,
+      // split at sentence boundaries and common feature headings without changing wording.
+      let blocks = raw.split(/\n\s*\n/).map(part => part.trim()).filter(Boolean);
+      if (blocks.length === 1) {
+        let text = blocks[0].replace(/\n/g, ' ');
+        text = text.replace(/\s+(?=(?:Models|Engines|Engine|Features|Screens|Working|Since|Long-term|Driver profiles|Navigation|Voice guidance|Pick a destination|Audio|Compatibility|Installation|Includes)\b)/g, '\n');
+        blocks = text.split(/\n+/).map(part => part.trim()).filter(Boolean);
+      }
+      blocks.forEach(block => {
+        const p = document.createElement('p');
+        p.textContent = block;
+        container.appendChild(p);
+      });
+    }
+
     function openModById(id) {
       const data = getBeamModsData();
       const mod = data.mods.find(m => m.id === id);
@@ -2677,7 +2725,7 @@
       document.getElementById('modal-author').textContent = 'by ' + mod.author;
       document.getElementById('modal-size').textContent = mod.size;
       document.getElementById('modal-version').textContent = mod.version;
-      document.getElementById('modal-desc').textContent = mod.desc;
+      renderModDescription(mod.desc);
       syncModalFavButton();
       updateModalRatingUI(mod);
       renderModalMedia(mod);
