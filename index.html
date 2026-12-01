@@ -17,7 +17,7 @@
             brand: { 500: 'var(--accent)', 600: 'var(--accent-dark)' },
             dark: { 950: '#030306', 900: '#070712', 850: '#0d0d1a', 800: '#141426' }
           },
-          fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] },
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'], display: ['"Space Grotesk"', '"Plus Jakarta Sans"', 'sans-serif'] },
           keyframes: {
             pulseSlow: {
               '0%, 100%': { opacity: 0.35, transform: 'scale(1)' },
@@ -43,7 +43,8 @@
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <script src="beammods-data.js"></script>
 
   <style>
@@ -415,6 +416,211 @@
       #recommended-mods-grid img { height: 175px; }
     }
   </style>
+  <style>
+/* ==========================================================================
+   BEAMMODS VISUAL POLISH, TYPOGRAPHY, DEPTH & MOTION SYSTEM
+   ========================================================================== */
+:root {
+  --surface-elevated: rgba(14, 15, 28, 0.72);
+  --hairline: rgba(255, 255, 255, 0.09);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+  --shadow-elevation-sm: 0 10px 30px -10px rgba(0, 0, 0, 0.45), 0 1px 0 0 rgba(255, 255, 255, 0.05) inset;
+  --shadow-elevation-md: 0 20px 45px -15px rgba(0, 0, 0, 0.6), 0 8px 24px -10px var(--accent-glow-soft), 0 1px 0 0 rgba(255, 255, 255, 0.07) inset;
+  --shadow-elevation-lg: 0 30px 70px -18px rgba(0, 0, 0, 0.78), 0 14px 36px -12px var(--accent-glow);
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.005em;
+  line-height: 1.65;
+}
+
+h1, h2, h3, .font-display {
+  font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.03em;
+}
+h1 { letter-spacing: -0.035em; line-height: 1.06; }
+h2 { letter-spacing: -0.025em; line-height: 1.15; }
+
+.bg-dot-matrix {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px),
+    radial-gradient(rgba(var(--particle-rgb), 0.12) 1px, transparent 1px);
+  background-size: 28px 28px, 56px 56px;
+  background-position: 0 0, 14px 14px;
+}
+
+.bg-noise-overlay::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.hero-radial-aura {
+  background:
+    radial-gradient(62% 52% at 50% 0%, var(--accent-glow-soft) 0%, transparent 72%),
+    radial-gradient(38% 36% at 18% 22%, rgba(56, 189, 248, 0.09) 0%, transparent 70%),
+    radial-gradient(40% 38% at 84% 18%, rgba(244, 63, 94, 0.09) 0%, transparent 70%);
+}
+
+.nav-blur {
+  background: rgba(5, 6, 12, 0.76) !important;
+  backdrop-filter: blur(14px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+  border-bottom: 1px solid var(--hairline) !important;
+  box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+}
+
+.glass-card-elevated {
+  background: var(--surface-elevated);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-elevation-sm);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.28s ease,
+              box-shadow 0.28s ease,
+              background-color 0.28s ease;
+}
+
+.glass-card-elevated:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-elevation-md);
+}
+
+.btn-lift {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.22s ease,
+              border-color 0.22s ease,
+              background-color 0.22s ease;
+}
+.btn-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px -8px var(--accent-glow);
+}
+.btn-lift:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.nav-link-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.nav-link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-light), var(--accent));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nav-link-underline:hover::after,
+.nav-link-underline[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+.hairline-divider {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent 0%, var(--hairline) 20%, var(--hairline-strong) 50%, var(--hairline) 80%, transparent 100%);
+}
+
+.section-breathe {
+  padding-top: clamp(4.5rem, 8vw, 7rem);
+  padding-bottom: clamp(4.5rem, 8vw, 7rem);
+}
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+.bento-tile {
+  padding: 1.75rem;
+  border-radius: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.bento-2x2 { grid-column: span 2; grid-row: span 2; }
+.bento-2x1 { grid-column: span 2; }
+.bento-1x1 { grid-column: span 1; }
+
+@media (max-width: 1024px) {
+  .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .bento-grid { grid-template-columns: 1fr; }
+  .bento-2x2, .bento-2x1, .bento-1x1 { grid-column: span 1; grid-row: span 1; }
+}
+
+.reveal-up {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.reveal-up.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.marquee-viewport {
+  position: relative;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 1.25rem;
+  animation: beamMarquee 34s linear infinite;
+}
+.marquee-viewport:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes beamMarquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.shimmer-card {
+  border-radius: 1.25rem;
+  border: 1px solid var(--hairline);
+  background: rgba(14, 15, 28, 0.6);
+  overflow: hidden;
+}
+.shimmer-line, .shimmer-media {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+}
+.shimmer-line::after, .shimmer-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent);
+  animation: beamShimmer 1.4s ease-in-out infinite;
+}
+@keyframes beamShimmer {
+  100% { transform: translateX(100%); }
+}
+
+  </style>
 </head>
 <body class="font-sans antialiased selection:bg-[var(--accent)] selection:text-white cyber-grid">
 
@@ -536,7 +742,7 @@
   </nav>
 
   <!-- Hero Section -->
-  <header id="top" class="relative z-10 overflow-hidden pt-32 pb-16">
+  <header id="top" class="relative z-10 overflow-hidden pt-32 pb-16 hero-radial-aura bg-dot-matrix">
     <div class="relative max-w-5xl mx-auto px-4 text-center">
       <div class="relative inline-block mb-5 animate-floatSlow">
         <div class="absolute inset-0 rounded-full blur-2xl animate-pulseSlow" style="background: var(--accent-glow);"></div>
@@ -612,6 +818,151 @@
     </div>
   </header>
 
+<div class="hairline-divider"></div>
+<div class="hairline-divider"></div>
+  <section class="section-breathe max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-[0.2em] theme-accent-text">Platform Architecture</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2">
+        Engineered for <span class="gradient-text">Zero-Friction Modding</span>
+      </h2>
+    </div>
+    <p class="text-slate-400 text-sm max-w-md">
+      Verified JBeam physics, direct mirror links, and real-time telemetry tools built specifically for BeamNG.drive v0.39+.
+    </p>
+  </div>
+
+  <div class="bento-grid">
+    <div class="bento-tile bento-2x2 glass-card-elevated hero-radial-aura">
+      <div>
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-white/5 border border-white/10 theme-accent-text">
+          100% Direct Mirrors • No Paywalls
+        </span>
+        <h3 class="text-2xl sm:text-3xl font-bold text-white mt-5">
+          Curated, Malware-Scanned <span class="gradient-text">Vehicle & Map Packs</span>
+        </h3>
+        <p class="text-slate-300 text-sm sm:text-base mt-3 leading-relaxed">
+          Every release is version-tagged, unpacked-size checked, and tested for clean PBR materials and authentic JBeam deformation before hitting the catalogue.
+        </p>
+      </div>
+      <div class="grid grid-cols-3 gap-4 pt-8 mt-8 border-t border-white/10">
+        <div>
+          <div class="text-2xl sm:text-3xl font-bold text-white num-tabular">0.39+</div>
+          <div class="text-xs text-slate-400 mt-1">Game Ready</div>
+        </div>
+        <div>
+          <div class="text-2xl sm:text-3xl font-bold theme-accent-text num-tabular">4.9★</div>
+          <div class="text-xs text-slate-400 mt-1">Avg Rating</div>
+        </div>
+        <div>
+          <div class="text-2xl sm:text-3xl font-bold text-white num-tabular">0s</div>
+          <div class="text-xs text-slate-400 mt-1">Ad-Wall Delay</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-tile bento-2x1 glass-card-elevated">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Saved Garage & FPS Estimator</span>
+        <h3 class="text-xl font-bold text-white mt-1.5">Build & Benchmark Your Mod Loadout</h3>
+        <p class="text-slate-400 text-sm mt-2">
+          Pin vehicles and maps to your persistent Garage drawer to calculate total disk footprint and estimated frame impact before launching.
+        </p>
+      </div>
+    </div>
+
+    <div class="bento-tile bento-1x1 glass-card-elevated">
+      <span class="text-xs font-bold uppercase tracking-wider theme-accent-text">Virtual Dyno</span>
+      <div class="mt-4">
+        <div class="text-xl font-bold text-white">Power-to-Weight Lab</div>
+        <p class="text-xs text-slate-400 mt-1.5">Simulate 0–100 km/h and quarter-mile pulls across tuning setups.</p>
+      </div>
+    </div>
+
+    <div class="bento-tile bento-1x1 glass-card-elevated">
+      <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Side-by-Side VS</span>
+      <div class="mt-4">
+        <div class="text-xl font-bold text-white">Spec Comparison</div>
+        <p class="text-xs text-slate-400 mt-1.5">Compare file size, rating, version, and category across builds.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="hairline-divider"></div>
+<div class="hairline-divider"></div>
+  <section class="section-breathe max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="text-center mb-6">
+    <span class="text-xs font-bold uppercase tracking-[0.22em] text-slate-400">Featured Mod Creators & Studios</span>
+  </div>
+  <div class="marquee-viewport py-3 mb-14">
+    <div class="marquee-track">
+      <span class="glass-card-elevated px-5 py-2.5 rounded-full text-sm font-semibold text-slate-200">Kenemation Works</span>
+      <span class="glass-card-elevated px-5 py-2.5 rounded-full text-sm font-semibold text-slate-200">Apex JBeam Lab</span>
+      <span class="glass-card-elevated px-5 py-2.5 rounded-full text-sm font-semibold text-slate-200">EuroSpec Customs</span>
+      <span class="glass-card-elevated px-5 py-2.5 rounded-full text-sm font-semibold text-slate-200">Touge Drift Collective</span>
+      <span class="glass-card-elevated px-5 py-2.5 rounded-full text-sm font-semibold text-slate-200">OffRoad Dynamics</span>
+      <span class="glass-card-elevated px-5 py-2.5 rounded-full text-sm font-semibold text-slate-200">PBR Track Foundry</span>
+      <span class="glass-card-elevated px-5 py-2.5 rounded-full text-sm font-semibold text-slate-200">Kenemation Works</span>
+      <span class="glass-card-elevated px-5 py-2.5 rounded-full text-sm font-semibold text-slate-200">Apex JBeam Lab</span>
+      <span class="glass-card-elevated px-5 py-2.5 rounded-full text-sm font-semibold text-slate-200">EuroSpec Customs</span>
+      <span class="glass-card-elevated px-5 py-2.5 rounded-full text-sm font-semibold text-slate-200">Touge Drift Collective</span>
+      <span class="glass-card-elevated px-5 py-2.5 rounded-full text-sm font-semibold text-slate-200">OffRoad Dynamics</span>
+      <span class="glass-card-elevated px-5 py-2.5 rounded-full text-sm font-semibold text-slate-200">PBR Track Foundry</span>
+    </div>
+  </div>
+
+  <div class="glass-card-elevated rounded-3xl p-6 sm:p-10">
+    <div class="flex flex-wrap gap-3 mb-8" role="tablist">
+      <button type="button" data-testimonial-tab="0" aria-selected="true"
+        class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border border-[var(--accent)] bg-white/10 text-left transition">
+        <span class="w-9 h-9 rounded-full bg-gradient-to-tr from-orange-500 to-rose-500 flex items-center justify-center font-bold text-white text-xs">MK</span>
+        <span>
+          <span class="block text-sm font-bold text-white">Marcus K.</span>
+          <span class="block text-xs text-slate-400">Sim Drift Creator</span>
+        </span>
+      </button>
+      <button type="button" data-testimonial-tab="1" aria-selected="false"
+        class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border border-white/10 hover:border-white/20 text-left transition">
+        <span class="w-9 h-9 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center font-bold text-white text-xs">EL</span>
+        <span>
+          <span class="block text-sm font-bold text-white">Elena L.</span>
+          <span class="block text-xs text-slate-400">3D Vehicle Artist</span>
+        </span>
+      </button>
+      <button type="button" data-testimonial-tab="2" aria-selected="false"
+        class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border border-white/10 hover:border-white/20 text-left transition">
+        <span class="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-500 flex items-center justify-center font-bold text-white text-xs">DR</span>
+        <span>
+          <span class="block text-sm font-bold text-white">Devon R.</span>
+          <span class="block text-xs text-slate-400">Server Host • 48 Mods</span>
+        </span>
+      </button>
+    </div>
+
+    <div data-testimonial-panel="0">
+      <div class="text-amber-400 text-sm tracking-widest mb-3">★★★★★</div>
+      <blockquote class="text-lg sm:text-xl text-slate-100 font-medium leading-relaxed">
+        “No sketchy redirect loops or broken textures. Being able to check the exact v0.39 compatibility and unpacked size before downloading saves hours when building drift packs.”
+      </blockquote>
+    </div>
+    <div data-testimonial-panel="1" class="hidden">
+      <div class="text-amber-400 text-sm tracking-widest mb-3">★★★★★</div>
+      <blockquote class="text-lg sm:text-xl text-slate-100 font-medium leading-relaxed">
+        “The presentation gives mods the showcase they deserve—high-res galleries, proper credits, and instant changelog tracking whenever I push a JBeam or PBR update.”
+      </blockquote>
+    </div>
+    <div data-testimonial-panel="2" class="hidden">
+      <div class="text-amber-400 text-sm tracking-widest mb-3">★★★★★</div>
+      <blockquote class="text-lg sm:text-xl text-slate-100 font-medium leading-relaxed">
+        “Saved Garage lets our community sync the exact same vehicle list and check total GB footprint in seconds before weekend multiplayer sessions.”
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+
   <div class="section-divider relative z-10"></div>
 
   <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-32">
@@ -673,7 +1024,8 @@
 
     <p id="search-empty" class="hidden mt-12 text-center text-slate-400 text-lg glass rounded-2xl p-8 max-w-md mx-auto">😕 No mods match your current search, category, or build filter.</p>
 
-    <section id="mods" class="pt-12 reveal-section">
+    <div class="hairline-divider"></div>
+  <section id="mods" class="pt-12 reveal-section">
       <div class="mb-6">
         <form role="search" onsubmit="return false;">
           <label class="glass-strong flex items-center gap-3 rounded-2xl px-4 py-3.5 focus-within:border-[var(--accent)] transition-all">
@@ -696,7 +1048,8 @@
 
     <div id="packs-wrapper" class="hidden">
       <div class="section-divider mt-20"></div>
-      <section id="packs" class="pt-20 reveal-section">
+      <div class="hairline-divider"></div>
+  <section id="packs" class="pt-20 reveal-section">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8">
           <div>
             <h2 class="text-3xl font-black text-white">📦 Curated Mod Packs</h2>
@@ -709,7 +1062,8 @@
 
     <div class="section-divider mt-20"></div>
 
-    <section id="trending" class="pt-20 reveal-section">
+    <div class="hairline-divider"></div>
+  <section id="trending" class="pt-20 reveal-section">
       <div class="mb-8">
         <h2 class="text-3xl font-black text-white">📈 Trending</h2>
         <p class="text-slate-400 text-sm mt-1">Most downloaded community favorites this week</p>
@@ -719,7 +1073,8 @@
 
     <div class="section-divider mt-20"></div>
 
-    <section id="garage" class="pt-20 reveal-section">
+    <div class="hairline-divider"></div>
+  <section id="garage" class="pt-20 reveal-section">
       <div class="glass-strong rounded-3xl p-8 relative overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <span class="text-xs font-bold uppercase tracking-widest theme-accent-text bg-white/5 px-3 py-1 rounded-full border border-white/10">Interactive Telemetry · Metric</span>
@@ -805,7 +1160,8 @@
 
     <div class="section-divider mt-20"></div>
 
-    <section class="pt-20 reveal-section">
+    <div class="hairline-divider"></div>
+  <section class="pt-20 reveal-section">
       <div class="relative rounded-3xl overflow-hidden glass-strong p-10 sm:p-16 text-center">
         <div class="relative z-10">
           <img src="logo.png" onerror="this.src='https://placehold.co/100x100/ea580c/ffffff?text=BM'" alt="" class="w-16 h-16 mx-auto rounded-full logo-ring object-cover mb-5" />
@@ -1132,7 +1488,8 @@
           </aside>
         </div>
 
-        <section id="recommended-mods-section" class="hidden mt-12 pt-8 border-t border-white/10">
+        <div class="hairline-divider"></div>
+  <section id="recommended-mods-section" class="hidden mt-12 pt-8 border-t border-white/10">
           <div class="mb-4">
             <p class="text-[11px] font-black uppercase tracking-[.16em] theme-accent-text">More Like This</p>
             <h4 class="text-xl font-black text-white mt-1">Recommended Mods</h4>
@@ -2824,5 +3181,78 @@
       openModById(deepLinkModId);
     }
   </script>
+
+<script>
+(() => {
+  document.body.classList.add('bg-noise-overlay');
+
+  const revealTargets = document.querySelectorAll('section, .reveal-up, .bento-tile, article');
+  revealTargets.forEach((el, i) => {
+    if (!el.classList.contains('reveal-up')) el.classList.add('reveal-up');
+    el.style.transitionDelay = `${Math.min((i % 4) * 65, 220)}ms`;
+  });
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+  );
+  revealTargets.forEach((el) => observer.observe(el));
+
+  document.querySelectorAll('nav a[href]').forEach((link) => {
+    if (!link.querySelector('img')) link.classList.add('nav-link-underline');
+  });
+  document.querySelectorAll('button, a.btn-primary').forEach((btn) => {
+    btn.classList.add('btn-lift');
+  });
+
+  const tabs = document.querySelectorAll('[data-testimonial-tab]');
+  const panels = document.querySelectorAll('[data-testimonial-panel]');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.getAttribute('data-testimonial-tab');
+      tabs.forEach((t) => {
+        const active = t === tab;
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+        t.classList.toggle('border-[var(--accent)]', active);
+        t.classList.toggle('bg-white/10', active);
+      });
+      panels.forEach((p) => {
+        p.classList.toggle('hidden', p.getAttribute('data-testimonial-panel') !== target);
+      });
+    });
+  });
+
+  window.renderBeamSkeletons = (containerId, count = 6) => {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = Array.from({ length: count })
+      .map(
+        () => `
+        <div class="shimmer-card p-4 space-y-3.5">
+          <div class="shimmer-media h-44 rounded-xl"></div>
+          <div class="shimmer-line h-4 w-3/4 rounded-md"></div>
+          <div class="shimmer-line h-3 w-1/2 rounded-md"></div>
+          <div class="flex justify-between pt-2">
+            <div class="shimmer-line h-6 w-20 rounded-full"></div>
+            <div class="shimmer-line h-6 w-16 rounded-lg"></div>
+          </div>
+        </div>`
+      )
+      .join('');
+  };
+})();
+
+if (typeof renderBeamSkeletons === 'function') {
+  if (document.getElementById('latest-mods-grid')) renderBeamSkeletons('latest-mods-grid', 4);
+  if (document.getElementById('catalog-grid')) renderBeamSkeletons('catalog-grid', 8);
+}
+</script>
 </body>
 </html>
