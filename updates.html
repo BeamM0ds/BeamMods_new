@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Updates & Changelog — BeamMods</title>
-  <meta name="description" content="Website updates and changelog for BeamMods." />
+  <title>BeamMods — Website Updates & Changelog</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <meta name="description" content="Latest improvements, features, and fixes shipped to BeamMods." />
   <meta name="theme-color" content="#030306" />
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -16,14 +17,24 @@
             brand: { 500: 'var(--accent)', 600: 'var(--accent-dark)' },
             dark: { 950: '#030306', 900: '#070712', 850: '#0d0d1a', 800: '#141426' }
           },
-          fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] }
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'], display: ['"Space Grotesk"', '"Plus Jakarta Sans"', 'sans-serif'] },
+          keyframes: {
+            pulseSlow: {
+              '0%, 100%': { opacity: 0.35, transform: 'scale(1)' },
+              '50%': { opacity: 0.75, transform: 'scale(1.08)' }
+            }
+          },
+          animation: {
+            pulseSlow: 'pulseSlow 6s ease-in-out infinite'
+          }
         }
       }
     };
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <script src="beammods-data.js"></script>
 
   <style>
@@ -36,10 +47,40 @@
       --accent-glow: rgba(249, 115, 22, 0.45);
       --accent-glow-soft: rgba(249, 115, 22, 0.16);
       --accent-border: rgba(249, 115, 22, 0.25);
+      --particle-rgb: 249, 115, 22;
+      --cursor-x: -999px;
+      --cursor-y: -999px;
     }
 
-    body { background: #030306; color: #e2e8f0; overflow-x: hidden; }
+    body {
+      background: #030306;
+      color: #e2e8f0;
+      overflow-x: hidden;
+      transition: background-color 0.4s ease;
+    }
+    body.showroom-active { background: #010103; }
+    body.showroom-active .cyber-grid { background-image: none; }
+
     .num-tabular { font-variant-numeric: tabular-nums; }
+
+    #cursor-spotlight {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(520px circle at var(--cursor-x) var(--cursor-y), var(--accent-glow-soft), transparent 72%);
+    }
+
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 60;
+      background: linear-gradient(90deg, var(--accent-light), var(--accent), var(--accent-secondary));
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
 
     .cyber-grid {
       background-size: 44px 44px;
@@ -47,59 +88,76 @@
         linear-gradient(to right, var(--accent-glow-soft) 1px, transparent 1px),
         linear-gradient(to bottom, var(--accent-glow-soft) 1px, transparent 1px);
     }
+
+    #custom-cursor {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.08s ease-out, background-color 0.25s ease, border-color 0.25s ease;
+      box-shadow: 0 0 15px var(--accent);
+    }
+    @media (hover: none) and (pointer: coarse) {
+      #custom-cursor, #cursor-spotlight { display: none; }
+    }
+
     .glass {
       background: rgba(13, 13, 26, 0.72);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--accent-border);
-      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
     }
-    .glass:hover {
-      transform: translateY(-3px);
-      border-color: var(--accent);
-      box-shadow: 0 18px 36px -12px var(--accent-glow);
+    .glass-strong {
+      background: rgba(7, 7, 18, 0.94);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--accent-border);
     }
-    .section-divider {
-      height: 1px;
-      width: 100%;
-      background: linear-gradient(90deg, transparent, var(--accent-border), rgba(255, 255, 255, 0.08), var(--accent-border), transparent);
+    .nav-blur {
+      background: rgba(3, 3, 6, 0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--accent-border);
     }
     .gradient-text {
-      background: linear-gradient(120deg, var(--accent-soft), var(--accent-light) 50%, var(--accent-secondary));
+      background: linear-gradient(135deg, var(--accent-soft) 0%, var(--accent-light) 40%, var(--accent) 70%, var(--accent-secondary) 100%);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .theme-accent-text {
-      color: var(--accent-light);
-    }
-    .nav-blur {
-      background: rgba(3, 3, 6, 0.88);
-      backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--accent-border);
-    }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent-light), var(--accent-dark));
-      transition: transform 0.22s ease, filter 0.22s ease, box-shadow 0.22s ease;
+      box-shadow: 0 0 25px -4px var(--accent-glow);
+      transition: all 0.25s ease;
     }
     .btn-primary:hover {
-      transform: translateY(-2px) scale(1.02);
       filter: brightness(1.15);
-      box-shadow: 0 0 22px var(--accent-glow);
+      transform: translateY(-2px);
+      box-shadow: 0 0 35px 4px var(--accent-glow);
     }
-    .logo-ring {
-      box-shadow: 0 0 0 2px var(--accent), 0 0 20px var(--accent-glow);
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-    .brand-pop:hover .logo-ring {
-      transform: scale(1.06) rotate(-3deg);
-    }
-    .filter-pill-active {
+    .theme-accent-text { color: var(--accent-light); }
+    .theme-pill-active {
       background: var(--accent);
       color: #ffffff;
+      box-shadow: 0 10px 22px -6px var(--accent-glow);
       border-color: transparent;
-      box-shadow: 0 10px 20px -6px var(--accent-glow);
     }
+    .logo-ring { box-shadow: 0 0 0 2px var(--accent), 0 0 28px var(--accent-glow); }
+
+    .showroom-floor {
+      box-shadow: 0 28px 65px -12px var(--accent-glow);
+      border-bottom: 2px solid var(--accent);
+    }
+
+    @keyframes entryFade {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .update-entry-in { animation: entryFade 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
     ::-webkit-scrollbar { width: 9px; height: 9px; }
     ::-webkit-scrollbar-track { background: #030306; }
     ::-webkit-scrollbar-thumb {
@@ -108,151 +166,1044 @@
       border: 2px solid #030306;
     }
   </style>
+  <style>
+/* ==========================================================================
+   BEAMMODS VISUAL POLISH, TYPOGRAPHY, DEPTH & MOTION SYSTEM
+   ========================================================================== */
+:root {
+  --surface-elevated: rgba(14, 15, 28, 0.72);
+  --hairline: rgba(255, 255, 255, 0.09);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+  --shadow-elevation-sm: 0 10px 30px -10px rgba(0, 0, 0, 0.45), 0 1px 0 0 rgba(255, 255, 255, 0.05) inset;
+  --shadow-elevation-md: 0 20px 45px -15px rgba(0, 0, 0, 0.6), 0 8px 24px -10px var(--accent-glow-soft), 0 1px 0 0 rgba(255, 255, 255, 0.07) inset;
+  --shadow-elevation-lg: 0 30px 70px -18px rgba(0, 0, 0, 0.78), 0 14px 36px -12px var(--accent-glow);
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.005em;
+  line-height: 1.65;
+}
+
+h1, h2, h3, .font-display {
+  font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.03em;
+}
+h1 { letter-spacing: -0.035em; line-height: 1.06; }
+h2 { letter-spacing: -0.025em; line-height: 1.15; }
+
+.bg-dot-matrix {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px),
+    radial-gradient(rgba(var(--particle-rgb), 0.12) 1px, transparent 1px);
+  background-size: 28px 28px, 56px 56px;
+  background-position: 0 0, 14px 14px;
+}
+
+.bg-noise-overlay::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.hero-radial-aura {
+  background:
+    radial-gradient(62% 52% at 50% 0%, var(--accent-glow-soft) 0%, transparent 72%),
+    radial-gradient(38% 36% at 18% 22%, rgba(56, 189, 248, 0.09) 0%, transparent 70%),
+    radial-gradient(40% 38% at 84% 18%, rgba(244, 63, 94, 0.09) 0%, transparent 70%);
+}
+
+.nav-blur {
+  background: rgba(5, 6, 12, 0.76) !important;
+  backdrop-filter: blur(14px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+  border-bottom: 1px solid var(--hairline) !important;
+  box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+}
+
+.glass-card-elevated {
+  background: var(--surface-elevated);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-elevation-sm);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.28s ease,
+              box-shadow 0.28s ease,
+              background-color 0.28s ease;
+}
+
+.glass-card-elevated:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-elevation-md);
+}
+
+.btn-lift {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.22s ease,
+              border-color 0.22s ease,
+              background-color 0.22s ease;
+}
+.btn-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px -8px var(--accent-glow);
+}
+.btn-lift:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.nav-link-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.nav-link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-light), var(--accent));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nav-link-underline:hover::after,
+.nav-link-underline[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+.hairline-divider {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent 0%, var(--hairline) 20%, var(--hairline-strong) 50%, var(--hairline) 80%, transparent 100%);
+}
+
+.section-breathe {
+  padding-top: clamp(4.5rem, 8vw, 7rem);
+  padding-bottom: clamp(4.5rem, 8vw, 7rem);
+}
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+.bento-tile {
+  padding: 1.75rem;
+  border-radius: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.bento-2x2 { grid-column: span 2; grid-row: span 2; }
+.bento-2x1 { grid-column: span 2; }
+.bento-1x1 { grid-column: span 1; }
+
+@media (max-width: 1024px) {
+  .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .bento-grid { grid-template-columns: 1fr; }
+  .bento-2x2, .bento-2x1, .bento-1x1 { grid-column: span 1; grid-row: span 1; }
+}
+
+.reveal-up {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.reveal-up.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.marquee-viewport {
+  position: relative;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 1.25rem;
+  animation: beamMarquee 34s linear infinite;
+}
+.marquee-viewport:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes beamMarquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.shimmer-card {
+  border-radius: 1.25rem;
+  border: 1px solid var(--hairline);
+  background: rgba(14, 15, 28, 0.6);
+  overflow: hidden;
+}
+.shimmer-line, .shimmer-media {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+}
+.shimmer-line::after, .shimmer-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent);
+  animation: beamShimmer 1.4s ease-in-out infinite;
+}
+@keyframes beamShimmer {
+  100% { transform: translateX(100%); }
+}
+
+  </style>
 </head>
-<body class="font-sans antialiased cyber-grid min-h-screen flex flex-col">
+<body class="font-sans antialiased selection:bg-[var(--accent)] selection:text-white cyber-grid min-h-screen flex flex-col">
+
+  <div id="cursor-spotlight"></div>
+  <div id="scroll-progress"></div>
+  <div id="custom-cursor"></div>
+  <canvas id="cyber-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
 
   <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-    <div class="absolute -top-32 -left-32 w-[30rem] h-[30rem] rounded-full blur-[130px]" style="background: var(--accent-glow-soft);"></div>
-    <div class="absolute bottom-10 -right-32 w-[28rem] h-[28rem] bg-rose-600/10 rounded-full blur-[130px]"></div>
+    <div class="absolute -top-32 -left-32 w-[34rem] h-[34rem] rounded-full blur-[140px] animate-pulseSlow" style="background: var(--accent-glow-soft);"></div>
+    <div class="absolute bottom-10 -right-32 w-[30rem] h-[30rem] rounded-full blur-[140px] animate-pulseSlow" style="background: rgba(244, 63, 94, 0.1);"></div>
   </div>
 
-  <nav class="nav-blur sticky top-0 z-50">
-    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-      <a href="index.html" class="brand-pop flex items-center gap-3 font-extrabold text-xl">
-        <img src="logo.png" onerror="this.src='https://placehold.co/100x100/ea580c/ffffff?text=BM'" alt="" class="w-9 h-9 rounded-full logo-ring object-cover" />
-        <span class="brand-title text-white">Beam<span class="gradient-text">Mods</span></span>
-      </a>
-      <div class="flex items-center gap-3 sm:gap-5 text-sm font-semibold">
-        <a href="index.html" class="text-slate-300 hover:text-white transition-colors">Home</a>
-        <a href="index.html#mods" class="text-slate-300 hover:text-white hidden sm:inline transition-colors">Mods</a>
-        <a href="index.html" class="theme-accent-text hover:brightness-125 transition-colors">Sign In</a>
-        <a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="px-3.5 py-1.5 text-white font-bold btn-primary rounded-lg">Join Discord</a>
+  <!-- Navigation -->
+  <nav class="fixed top-0 inset-x-0 z-50 nav-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3 h-16 justify-between">
+        <a href="index.html" onclick="playAudio('click')" class="flex items-center gap-2.5 shrink-0 group whitespace-nowrap">
+          <div class="relative shrink-0">
+            <div class="absolute inset-0 rounded-full blur-md group-hover:blur-lg transition-all" style="background: var(--accent-glow);"></div>
+            <img src="logo.png" onerror="this.src='https://placehold.co/100x100/ea580c/ffffff?text=BM'" alt="BeamMods logo" class="relative w-10 h-10 rounded-full logo-ring object-cover" />
+          </div>
+          <span class="text-xl sm:text-2xl font-black tracking-tight text-white">Beam<span class="gradient-text">Mods</span></span>
+        </a>
+
+        <div class="hidden md:flex items-center gap-1 text-sm font-semibold shrink-0">
+          <a href="index.html" onclick="playAudio('click')" class="px-3 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Home</a>
+          <a href="mods.html" onclick="playAudio('click')" class="px-3 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Mods</a>
+          <a href="index.html#packs" onclick="playAudio('click')" class="px-3 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Packs</a>
+          <a href="index.html#garage" onclick="playAudio('click')" class="px-3 py-2 theme-accent-text hover:brightness-125 rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Dyno ⚡</a>
+          <a href="updates.html" onclick="playAudio('click')" class="px-3 py-2 text-white rounded-xl bg-white/10 whitespace-nowrap">Updates</a>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="playAudio('click'); openSavedGarage()" class="px-2.5 py-2 text-xs font-bold glass text-rose-300 hover:text-white rounded-xl flex items-center gap-1 whitespace-nowrap num-tabular" title="Saved Garage">
+            <span>♥</span>
+            <span id="garage-count-badge" class="px-1.5 py-0.2 rounded-full bg-rose-500/25 text-rose-200 text-[10px]">0</span>
+          </button>
+
+          <button id="showroom-btn" type="button" onclick="toggleShowroomMode()" class="hidden sm:flex px-2.5 py-2 text-xs font-bold glass text-slate-300 hover:text-white rounded-xl items-center gap-1 whitespace-nowrap" title="Toggle Dimmed Showroom Lighting">
+            <span>🏛️</span>
+            <span class="hidden xl:inline">Showroom</span>
+          </button>
+
+          <!-- Theme Selector -->
+          <div class="relative">
+            <button id="theme-dropdown-btn" type="button" onclick="toggleThemeMenu(event)" class="px-2.5 py-2 text-xs font-bold glass text-white hover:border-[var(--accent)] rounded-xl flex items-center gap-1.5 whitespace-nowrap" title="Switch Visual Theme">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--accent);"></span>
+              <span class="hidden sm:inline">Theme</span>
+              <span class="text-[10px] opacity-75">▾</span>
+            </button>
+            <div id="theme-dropdown-menu" class="hidden absolute right-0 mt-2 w-48 glass-strong rounded-2xl p-1.5 shadow-2xl border border-white/10 z-50">
+              <button type="button" onclick="selectCustomTheme('orange')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between">
+                <span>🔥 Cyber Orange</span><span class="w-3 h-3 rounded-full bg-orange-500"></span>
+              </button>
+              <button type="button" onclick="selectCustomTheme('neon')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between">
+                <span>⚡ Midnight Neon</span><span class="w-3 h-3 rounded-full bg-cyan-400"></span>
+              </button>
+              <button type="button" onclick="selectCustomTheme('brembo')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between">
+                <span>🏎️ Brembo Red</span><span class="w-3 h-3 rounded-full bg-red-500"></span>
+              </button>
+              <button type="button" onclick="selectCustomTheme('nurburgring')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between">
+                <span>🌿 Nürburgring Green</span><span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              </button>
+              <button type="button" onclick="selectCustomTheme('stealth')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between">
+                <span>🖤 Stealth Mono</span><span class="w-3 h-3 rounded-full bg-slate-300"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Audio FX Toggle + Sound Style -->
+          <div class="relative flex items-center">
+            <button id="sound-btn" onclick="toggleAudio()" class="px-2.5 py-2 text-xs font-bold glass text-slate-300 hover:text-white rounded-l-xl border border-white/10 whitespace-nowrap">🔊 FX</button>
+            <button id="sound-style-btn" type="button" onclick="toggleSoundMenu(event)" title="Audio & Click Sound Profile" class="px-1.5 py-2 text-xs font-bold glass text-slate-300 hover:text-white rounded-r-xl border-y border-r border-white/10 whitespace-nowrap">▾</button>
+            <div id="sound-style-menu" class="hidden absolute right-0 top-full mt-2 w-52 glass-strong rounded-2xl p-1.5 shadow-2xl border border-white/10 z-50">
+              <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Click Sound</div>
+              <button type="button" data-sound="glass" onclick="selectClickSound('glass')" class="sound-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-white bg-white/10 flex items-center justify-between">
+                <span>✨ Soft Glass Tap</span><span class="text-[10px] theme-accent-text">Default</span>
+              </button>
+              <button type="button" data-sound="paddle" onclick="selectClickSound('paddle')" class="sound-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between">
+                <span>🏁 Carbon Paddle Shift</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sign In / Account Button -->
+          <button id="auth-nav-btn" type="button" onclick="playAudio('click'); openAuthModal()" class="px-3 py-2 text-xs font-bold glass theme-accent-text hover:text-white rounded-xl transition-all whitespace-nowrap">
+            Sign In
+          </button>
+
+          <a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" onclick="playAudio('click')" class="px-3.5 py-2 text-xs sm:text-sm font-bold text-white btn-primary rounded-xl whitespace-nowrap">Discord</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Telemetry Ticker Strip -->
+    <div class="border-t border-white/5 bg-black/50 px-4 py-1.5 text-[11px] font-semibold text-slate-300 overflow-x-auto whitespace-nowrap">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-6">
+        <span class="flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-slate-400 uppercase tracking-wider text-[10px] font-bold">Changelog Stream:</span>
+          <span id="ticker-latest" class="text-white font-bold num-tabular">Loading...</span>
+        </span>
+        <span id="active-theme-label" class="text-[11px] font-bold uppercase tracking-wider theme-accent-text">Theme: Cyber Orange</span>
       </div>
     </div>
   </nav>
 
-  <main class="relative z-10 max-w-4xl mx-auto px-4 py-14 flex-1 w-full">
+  <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-24 flex-1 w-full">
+    <!-- Header Row -->
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
       <div>
-        <p class="theme-accent-text text-xs font-bold uppercase tracking-wider mb-2">🛠️ Platform Changelog</p>
-        <h1 class="text-4xl sm:text-5xl font-black text-white">Website <span class="gradient-text">Updates</span></h1>
-        <p class="text-slate-400 mt-2">Latest improvements, features, and fixes shipped to BeamMods.</p>
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider theme-accent-text mb-1.5">
+          <span>⚡</span>
+          <span>PLATFORM CHANGELOG</span>
+        </div>
+        <h1 class="text-4xl sm:text-5xl font-black text-white tracking-tight">Website <span class="gradient-text">Updates</span></h1>
+        <p class="text-slate-400 text-sm mt-1.5">Latest improvements, features, and fixes shipped to BeamMods.</p>
       </div>
-      <div class="glass px-4 py-2.5 rounded-xl text-xs text-slate-300 font-semibold self-start sm:self-auto num-tabular">
-        Showing: <span id="updates-count" class="theme-accent-text font-black">0</span>
+
+      <div class="glass px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300 self-start sm:self-auto num-tabular border border-white/10">
+        Showing: <span id="updates-showing-count" class="text-white font-black">0</span>
       </div>
     </div>
 
-    <div id="changelog-filters" class="flex items-center gap-2 flex-wrap mb-10">
-      <button type="button" data-tag="ALL" onclick="filterUpdates('ALL')" class="upd-pill filter-pill-active px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all">All</button>
-      <button type="button" data-tag="FEATURE" onclick="filterUpdates('FEATURE')" class="upd-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-orange-300 hover:text-white transition-all">FEATURE</button>
-      <button type="button" data-tag="DESIGN" onclick="filterUpdates('DESIGN')" class="upd-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-purple-300 hover:text-white transition-all">DESIGN</button>
-      <button type="button" data-tag="MODS" onclick="filterUpdates('MODS')" class="upd-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-sky-300 hover:text-white transition-all">MODS</button>
-      <button type="button" data-tag="FIX" onclick="filterUpdates('FIX')" class="upd-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-emerald-300 hover:text-white transition-all">FIX</button>
+    <!-- Filter Pills -->
+    <div class="flex items-center gap-2 flex-wrap mb-10">
+      <button data-tag="all" onclick="setUpdateTag('all')" class="upd-tag-btn theme-pill-active px-3.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider transition-all">ALL</button>
+      <button data-tag="feature" onclick="setUpdateTag('feature')" class="upd-tag-btn glass px-3.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider text-slate-300 hover:text-white transition-all">FEATURE</button>
+      <button data-tag="design" onclick="setUpdateTag('design')" class="upd-tag-btn glass px-3.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider text-slate-300 hover:text-white transition-all">DESIGN</button>
+      <button data-tag="mods" onclick="setUpdateTag('mods')" class="upd-tag-btn glass px-3.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider text-slate-300 hover:text-white transition-all">MODS</button>
+      <button data-tag="fix" onclick="setUpdateTag('fix')" class="upd-tag-btn glass px-3.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider text-slate-300 hover:text-white transition-all">FIX</button>
     </div>
 
-    <div id="updates-timeline" class="relative border-l-2 pl-6 sm:pl-8 space-y-6 ml-2" style="border-color: var(--accent-border);"></div>
+    <!-- Timeline Container -->
+    <div id="updates-timeline" class="relative pl-7 sm:pl-9 space-y-6 before:content-[''] before:absolute before:left-2.5 sm:before:left-3.5 before:top-2 before:bottom-2 before:w-px before:bg-white/10"></div>
   </main>
 
-  <div class="section-divider relative z-10"></div>
+  <!-- Account / Profile Modal -->
+  <div id="auth-modal" onclick="closeAuthModal()" class="fixed inset-0 z-[75] bg-black/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-200 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="glass-strong rounded-3xl max-w-sm w-full p-6 sm:p-7 relative border border-[var(--accent-border)] max-h-[90vh] overflow-y-auto">
+      <button type="button" onclick="playAudio('click'); closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-bold">✕</button>
 
-  <footer class="relative z-10 py-8 text-center text-sm text-slate-500">
-    <a href="index.html" class="theme-accent-text hover:brightness-125 font-semibold transition-colors">← Back to BeamMods</a>
-    <p class="mt-3">© 2026 BeamMods. Not affiliated with BeamNG GmbH.</p>
+      <div id="auth-signed-out-view">
+        <div class="flex gap-2 mb-5 p-1 rounded-xl glass">
+          <button id="auth-mode-signin" type="button" onclick="playAudio('click'); setAuthMode('signin')" class="flex-1 py-2 rounded-lg text-xs font-extrabold theme-pill-active transition-all">Sign In</button>
+          <button id="auth-mode-signup" type="button" onclick="playAudio('click'); setAuthMode('signup')" class="flex-1 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all">Sign Up</button>
+        </div>
+
+        <h3 id="auth-heading" class="text-xl font-black text-white">Welcome back</h3>
+        <p id="auth-sub" class="text-xs text-slate-400 mt-1 mb-4">Your account, Saved Garage & PC spec profile are remembered in this browser.</p>
+
+        <form onsubmit="submitAuthForm(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Username</label>
+            <input id="auth-username" type="text" required placeholder="e.g. DriftDriver99" class="w-full bg-dark-950/80 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-[var(--accent)]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Password / Access Key</label>
+            <input id="auth-password" type="password" required placeholder="••••••••" class="w-full bg-dark-950/80 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-[var(--accent)]" />
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer pt-0.5">
+            <input id="auth-remember" type="checkbox" checked class="w-4 h-4 rounded" style="accent-color: var(--accent);" />
+            <span>Remember me on this browser</span>
+          </label>
+          <p id="auth-error" class="hidden text-xs text-rose-400 font-semibold"></p>
+          <button id="auth-submit-btn" type="submit" onclick="playAudio('click')" class="w-full py-3 btn-primary text-white font-extrabold rounded-xl text-xs uppercase tracking-wider">Sign In</button>
+        </form>
+      </div>
+
+      <div id="auth-signed-in-view" class="hidden space-y-4">
+        <div class="text-center">
+          <div id="auth-avatar-display" class="w-14 h-14 rounded-2xl glass mx-auto flex items-center justify-center text-2xl">🏎️</div>
+          <div class="text-[10px] font-bold uppercase tracking-widest theme-accent-text mt-2">Remembered Driver Profile</div>
+          <h3 id="auth-active-user" class="text-xl font-black text-white mt-0.5">Driver</h3>
+        </div>
+
+        <div class="space-y-3 pt-1">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">Driver Avatar Badge</label>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" onclick="playAudio('click'); saveProfileField('avatar', '🏎️')" class="py-2 rounded-xl glass text-lg hover:border-[var(--accent)]">🏎️</button>
+              <button type="button" onclick="playAudio('click'); saveProfileField('avatar', '🛻')" class="py-2 rounded-xl glass text-lg hover:border-[var(--accent)]">🛻</button>
+              <button type="button" onclick="playAudio('click'); saveProfileField('avatar', '🏁')" class="py-2 rounded-xl glass text-lg hover:border-[var(--accent)]">🏁</button>
+              <button type="button" onclick="playAudio('click'); saveProfileField('avatar', '🔥')" class="py-2 rounded-xl glass text-lg hover:border-[var(--accent)]">🔥</button>
+              <button type="button" onclick="playAudio('click'); saveProfileField('avatar', '⚡')" class="py-2 rounded-xl glass text-lg hover:border-[var(--accent)]">⚡</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">Favorite BeamNG Map</label>
+            <select id="profile-fav-map" onchange="playAudio('click'); saveProfileField('favMap', this.value)" class="w-full bg-dark-950/80 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none">
+              <option value="West Coast, USA">West Coast, USA</option>
+              <option value="Hirochi Raceway">Hirochi Raceway</option>
+              <option value="Italy">Italy</option>
+              <option value="Johnson Valley">Johnson Valley</option>
+              <option value="East Coast, USA">East Coast, USA</option>
+              <option value="Utah, USA">Utah, USA</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">PC Spec Tier (FPS Estimator)</label>
+            <select id="profile-pc-tier" onchange="playAudio('click'); saveProfileField('pcTier', this.value)" class="w-full bg-dark-950/80 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none">
+              <option value="low">Low-End / Laptop (8-16GB RAM)</option>
+              <option value="mid" selected>Mid-Range Gaming PC</option>
+              <option value="high">High-End Rig (32GB+ RAM / RTX)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2 pt-2">
+          <button type="button" onclick="playAudio('click'); closeAuthModal(); openSavedGarage();" class="w-full py-2.5 btn-primary text-white text-xs font-bold rounded-xl">Open My Saved Garage</button>
+          <a id="staff-console-link" href="admin.html" onclick="playAudio('click')" class="hidden w-full py-2.5 glass theme-accent-text text-xs font-bold rounded-xl hover:bg-white/5 text-center">Open Staff Console</a>
+          <button type="button" onclick="playAudio('click'); signOutUser()" class="w-full py-2.5 glass text-rose-300 hover:text-white text-xs font-bold rounded-xl">Sign Out & Forget</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Garage Drawer Modal -->
+  <div id="garage-drawer" onclick="closeSavedGarage()" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-250 flex justify-end">
+    <div onclick="event.stopPropagation()" class="w-full max-w-md bg-dark-900 border-l border-[var(--accent-border)] h-full p-6 flex flex-col justify-between overflow-y-auto">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-white/10">
+          <div>
+            <h3 id="garage-owner-title" class="text-xl font-black text-white">♥ Saved Garage</h3>
+            <p class="text-xs text-slate-400 mt-0.5 num-tabular">Combined size: <span id="garage-total-size" class="theme-accent-text font-bold">0 MB</span></p>
+          </div>
+          <button type="button" onclick="playAudio('click'); closeSavedGarage()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
+        </div>
+        <div id="garage-items-list" class="mt-4 space-y-3"></div>
+      </div>
+      <div class="pt-4 border-t border-white/10 flex flex-col gap-2">
+        <button type="button" onclick="downloadAllGarageLinks()" class="w-full py-3 btn-primary text-white text-xs font-extrabold uppercase tracking-wider rounded-xl">📦 Copy & Open Saved Links</button>
+        <button type="button" onclick="playAudio('click'); closeSavedGarage()" class="w-full py-2.5 glass text-slate-200 hover:text-white text-xs font-bold rounded-xl">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-toast" class="fixed bottom-6 right-6 z-[60] glass-strong text-white px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300">
+    Saved!
+  </div>
+
+  <footer class="relative z-10 py-10 border-t border-white/10 text-center text-xs text-slate-500">
+    <a href="index.html" class="theme-accent-text hover:underline font-bold">← Return to Home</a>
+    <p class="mt-2">© 2026 BeamMods</p>
   </footer>
 
   <script>
-    const THEME_MAP = {
-      orange: { accent: '#f97316', dark: '#ea580c', light: '#fb923c', soft: '#fed7aa', sec: '#f43f5e', glow: 'rgba(249, 115, 22, 0.45)', glowSoft: 'rgba(249, 115, 22, 0.16)', border: 'rgba(249, 115, 22, 0.25)' },
-      neon: { accent: '#06b6d4', dark: '#0891b2', light: '#22d3ee', soft: '#cffafe', sec: '#818cf8', glow: 'rgba(6, 182, 212, 0.45)', glowSoft: 'rgba(6, 182, 212, 0.16)', border: 'rgba(6, 182, 212, 0.28)' },
-      brembo: { accent: '#ef4444', dark: '#dc2626', light: '#f87171', soft: '#fecaca', sec: '#fb923c', glow: 'rgba(239, 68, 68, 0.45)', glowSoft: 'rgba(239, 68, 68, 0.16)', border: 'rgba(239, 68, 68, 0.28)' },
-      nurburgring: { accent: '#10b981', dark: '#059669', light: '#34d399', soft: '#a7f3d0', sec: '#14b8a6', glow: 'rgba(16, 185, 129, 0.45)', glowSoft: 'rgba(16, 185, 129, 0.16)', border: 'rgba(16, 185, 129, 0.28)' },
-      stealth: { accent: '#cbd5e1', dark: '#64748b', light: '#f1f5f9', soft: '#ffffff', sec: '#94a3b8', glow: 'rgba(203, 213, 225, 0.35)', glowSoft: 'rgba(203, 213, 225, 0.12)', border: 'rgba(203, 213, 225, 0.22)' }
+    const GARAGE_STORAGE_KEY = 'beammods_saved_garage_v1';
+    const USER_ACCOUNT_KEY = 'beammods_user_account_v1';
+    const USER_PROFILES_KEY = 'beammods_user_profiles_v1';
+    const THEME_STORAGE_KEY = 'beammods_active_theme_v1';
+    const SOUND_STYLE_KEY = 'beammods_click_sound_v1';
+
+    const PRESET_THEMES = {
+      orange: { name: 'Cyber Orange', accent: '#f97316', accentDark: '#ea580c', accentLight: '#fb923c', accentSoft: '#fed7aa', accentSecondary: '#f43f5e', glow: 'rgba(249, 115, 22, 0.45)', glowSoft: 'rgba(249, 115, 22, 0.16)', border: 'rgba(249, 115, 22, 0.25)', particleRgb: '249, 115, 22' },
+      neon: { name: 'Midnight Neon', accent: '#06b6d4', accentDark: '#0891b2', accentLight: '#22d3ee', accentSoft: '#cffafe', accentSecondary: '#818cf8', glow: 'rgba(6, 182, 212, 0.45)', glowSoft: 'rgba(6, 182, 212, 0.16)', border: 'rgba(6, 182, 212, 0.28)', particleRgb: '34, 211, 238' },
+      brembo: { name: 'Brembo Red', accent: '#ef4444', accentDark: '#dc2626', accentLight: '#f87171', accentSoft: '#fecaca', accentSecondary: '#fb923c', glow: 'rgba(239, 68, 68, 0.45)', glowSoft: 'rgba(239, 68, 68, 0.16)', border: 'rgba(239, 68, 68, 0.28)', particleRgb: '239, 68, 68' },
+      nurburgring: { name: 'Nürburgring Green', accent: '#10b981', accentDark: '#059669', accentLight: '#34d399', accentSoft: '#a7f3d0', accentSecondary: '#14b8a6', glow: 'rgba(16, 185, 129, 0.45)', glowSoft: 'rgba(16, 185, 129, 0.16)', border: 'rgba(16, 185, 129, 0.28)', particleRgb: '16, 185, 129' },
+      stealth: { name: 'Stealth Mono', accent: '#cbd5e1', accentDark: '#64748b', accentLight: '#f1f5f9', accentSoft: '#ffffff', accentSecondary: '#94a3b8', glow: 'rgba(203, 213, 225, 0.35)', glowSoft: 'rgba(203, 213, 225, 0.12)', border: 'rgba(203, 213, 225, 0.22)', particleRgb: '203, 213, 225' }
     };
 
-    function syncSavedTheme() {
-      const key = localStorage.getItem('beammods_active_theme_v1') || 'orange';
-      const t = THEME_MAP[key] || THEME_MAP.orange;
-      const r = document.documentElement;
-      r.style.setProperty('--accent', t.accent);
-      r.style.setProperty('--accent-dark', t.dark);
-      r.style.setProperty('--accent-light', t.light);
-      r.style.setProperty('--accent-soft', t.soft);
-      r.style.setProperty('--accent-secondary', t.sec);
-      r.style.setProperty('--accent-glow', t.glow);
-      r.style.setProperty('--accent-glow-soft', t.glowSoft);
-      r.style.setProperty('--accent-border', t.border);
+    const DEFAULT_UPDATES = [
+      {
+        id: 'upd-1',
+        icon: '🚀',
+        title: 'New Mod Pages, Recommendations & Image Watermarks',
+        tag: 'feature',
+        date: '01 Dec 2026',
+        items: [
+          'Added dedicated full-page views for individual mods.',
+          'Added shareable links that open directly to a selected mod.',
+          'Added a Recommended Mods section at the bottom of mod pages.',
+          'Added automatic centred BEAMMODS.ORG watermarks to newly uploaded images.',
+          'Improved mod detail layouts and image presentation.',
+          'Improved the browsing experience on desktop and mobile.',
+          'Existing mod catalogue and uploaded content preserved.'
+        ]
+      },
+      {
+        id: 'upd-2',
+        icon: '🛠️',
+        title: 'Website Improvements & Description Formatting',
+        tag: 'fix',
+        date: '01 Dec 2026',
+        items: [
+          'Fixed the RPM gauge needle positioning so it follows the correct semicircle scale.',
+          'Improved the RPM gauge animation when hovering over the homepage buttons.',
+          'Redesigned mod descriptions to support section headings, subheadings and bullet-point lists.',
+          'Improved mod detail readability with better spacing, typography and mobile formatting.',
+          'Improved the Request a Mod and Report a Bug popup styling.'
+        ]
+      }
+    ];
+
+    let activeTag = 'all';
+    let showroomMode = false;
+    let authMode = 'signin';
+    let particleRgb = PRESET_THEMES.orange.particleRgb;
+    let audioEnabled = true;
+    let activeClickSound = localStorage.getItem(SOUND_STYLE_KEY) || 'glass';
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function showToast(msg) {
+      const el = document.getElementById('site-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      setTimeout(() => el.classList.add('opacity-0'), 2500);
     }
 
-    let activeTagFilter = 'ALL';
-
-    function getTagBadge(tag) {
-      switch((tag || '').toUpperCase()) {
-        case 'DESIGN': return 'bg-purple-500/20 text-purple-300 border-purple-500/30';
-        case 'FIX': return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
-        case 'MODS': return 'bg-sky-500/20 text-sky-300 border-sky-500/30';
-        default: return 'bg-orange-500/20 text-orange-300 border-orange-500/30';
+    function playAudio(type) {
+      if (!audioEnabled || !audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      if (type === 'hover') {
+        osc.frequency.setValueAtTime(500, now);
+        osc.frequency.exponentialRampToValueAtTime(840, now + 0.035);
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0, now + 0.035);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.036);
+      } else {
+        osc.type = activeClickSound === 'paddle' ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(activeClickSound === 'paddle' ? 1600 : 1240, now);
+        osc.frequency.exponentialRampToValueAtTime(380, now + 0.045);
+        gain.gain.setValueAtTime(0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.052);
       }
     }
 
-    function filterUpdates(tag) {
-      activeTagFilter = tag;
-      document.querySelectorAll('.upd-pill').forEach(btn => {
-        const isSelected = btn.getAttribute('data-tag') === tag;
-        if (isSelected) {
-          btn.className = 'upd-pill filter-pill-active px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all';
-        } else {
-          const t = btn.getAttribute('data-tag');
-          const colorClass = t === 'FEATURE'
-            ? 'text-orange-300'
-            : t === 'DESIGN'
-              ? 'text-purple-300'
-              : t === 'MODS'
-                ? 'text-sky-300'
-                : t === 'FIX'
-                  ? 'text-emerald-300'
-                  : 'text-slate-300';
-          btn.className = `upd-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider ${colorClass} hover:text-white transition-all`;
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      document.getElementById('sound-btn').textContent = audioEnabled ? '🔊 FX' : '🔇 Off';
+    }
+
+    function toggleSoundMenu(e) {
+      e.stopPropagation();
+      document.getElementById('theme-dropdown-menu')?.classList.add('hidden');
+      document.getElementById('sound-style-menu')?.classList.toggle('hidden');
+      playAudio('click');
+    }
+
+    function selectClickSound(style) {
+      activeClickSound = style;
+      try { localStorage.setItem(SOUND_STYLE_KEY, style); } catch (e) {}
+      document.getElementById('sound-style-menu')?.classList.add('hidden');
+      playAudio('click');
+    }
+
+    function toggleThemeMenu(e) {
+      e.stopPropagation();
+      playAudio('click');
+      document.getElementById('sound-style-menu')?.classList.add('hidden');
+      document.getElementById('theme-dropdown-menu')?.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', () => {
+      document.getElementById('theme-dropdown-menu')?.classList.add('hidden');
+      document.getElementById('sound-style-menu')?.classList.add('hidden');
+    });
+
+    function getSignedInUser() {
+      try {
+        const raw = localStorage.getItem(USER_ACCOUNT_KEY) || sessionStorage.getItem(USER_ACCOUNT_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function getUserProfilesStore() {
+      try { return JSON.parse(localStorage.getItem(USER_PROFILES_KEY) || '{}'); } catch (e) { return {}; }
+    }
+
+    function getActiveUserProfile() {
+      const user = getSignedInUser();
+      const store = getUserProfilesStore();
+      const key = user ? user.username.toLowerCase() : '_guest';
+      let legacy = [];
+      try { legacy = JSON.parse(localStorage.getItem(GARAGE_STORAGE_KEY) || '[]'); } catch (e) {}
+      return store[key] || { avatar: '🏎️', favMap: 'West Coast, USA', pcTier: 'mid', garageIds: Array.isArray(legacy) ? legacy : [] };
+    }
+
+    function saveProfileField(field, value, silent = false) {
+      const user = getSignedInUser();
+      const key = user ? user.username.toLowerCase() : '_guest';
+      const store = getUserProfilesStore();
+      const current = getActiveUserProfile();
+      current[field] = value;
+      store[key] = current;
+      try { localStorage.setItem(USER_PROFILES_KEY, JSON.stringify(store)); } catch (e) {}
+      syncAuthNavButton();
+      if (!silent) {
+        const av = document.getElementById('auth-avatar-display');
+        if (av) av.textContent = current.avatar || '🏎️';
+        showToast('💾 Driver profile updated');
+      }
+    }
+
+    function applyThemeConfig(theme, key = 'orange') {
+      const r = document.documentElement;
+      r.style.setProperty('--accent', theme.accent);
+      r.style.setProperty('--accent-dark', theme.accentDark);
+      r.style.setProperty('--accent-light', theme.accentLight);
+      r.style.setProperty('--accent-soft', theme.accentSoft);
+      r.style.setProperty('--accent-secondary', theme.accentSecondary);
+      r.style.setProperty('--accent-glow', theme.glow);
+      r.style.setProperty('--accent-glow-soft', theme.glowSoft);
+      r.style.setProperty('--accent-border', theme.border);
+      particleRgb = theme.particleRgb;
+      try { localStorage.setItem(THEME_STORAGE_KEY, key); } catch (e) {}
+      saveProfileField('theme', key, true);
+      const lbl = document.getElementById('active-theme-label');
+      if (lbl) lbl.textContent = `Theme: ${theme.name}`;
+    }
+
+    function selectCustomTheme(key) {
+      playAudio('click');
+      const theme = PRESET_THEMES[key] || PRESET_THEMES.orange;
+      applyThemeConfig(theme, key);
+      document.getElementById('theme-dropdown-menu')?.classList.add('hidden');
+      showToast(`🎨 Switched to ${theme.name}`);
+    }
+
+    function toggleShowroomMode() {
+      playAudio('click');
+      showroomMode = !showroomMode;
+      document.body.classList.toggle('showroom-active', showroomMode);
+      renderUpdates();
+    }
+
+    function syncAuthNavButton() {
+      const btn = document.getElementById('auth-nav-btn');
+      const user = getSignedInUser();
+      const prof = getActiveUserProfile();
+      if (!btn) return;
+      btn.textContent = user ? `${prof.avatar || '👤'} ${user.username}` : 'Sign In';
+    }
+
+    function openAuthModal() {
+      const user = getSignedInUser();
+      const outView = document.getElementById('auth-signed-out-view');
+      const inView = document.getElementById('auth-signed-in-view');
+      document.getElementById('auth-error').classList.add('hidden');
+
+      if (user) {
+        const prof = getActiveUserProfile();
+        outView.classList.add('hidden');
+        inView.classList.remove('hidden');
+        document.getElementById('auth-active-user').textContent = user.username;
+        document.getElementById('auth-avatar-display').textContent = prof.avatar || '🏎️';
+        document.getElementById('profile-fav-map').value = prof.favMap || 'West Coast, USA';
+        document.getElementById('profile-pc-tier').value = prof.pcTier || 'mid';
+        document.getElementById('staff-console-link').classList.toggle('hidden', !user.isStaff);
+      } else {
+        inView.classList.add('hidden');
+        outView.classList.remove('hidden');
+        setAuthMode('signin');
+      }
+      document.getElementById('auth-modal').classList.remove('opacity-0', 'pointer-events-none');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isSignUp = mode === 'signup';
+      document.getElementById('auth-mode-signup').className = isSignUp ? 'flex-1 py-2 rounded-lg text-xs font-extrabold theme-pill-active' : 'flex-1 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white';
+      document.getElementById('auth-mode-signin').className = !isSignUp ? 'flex-1 py-2 rounded-lg text-xs font-extrabold theme-pill-active' : 'flex-1 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white';
+      document.getElementById('auth-heading').textContent = isSignUp ? 'Create driver account' : 'Welcome back';
+      document.getElementById('auth-submit-btn').textContent = isSignUp ? 'Create Account' : 'Sign In';
+    }
+
+    async function hashSecret(val) {
+      const enc = new TextEncoder().encode(String(val));
+      const buf = await crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function submitAuthForm(e) {
+      e.preventDefault();
+      const username = document.getElementById('auth-username').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const remember = document.getElementById('auth-remember')?.checked !== false;
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+
+      if (username.length < 2 || password.length < 4) {
+        errEl.textContent = 'Enter a username (2+ chars) and password (4+ chars).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      let accounts = {};
+      try { accounts = JSON.parse(localStorage.getItem('beammods_accounts_v1') || '{}'); } catch (err) {}
+      const pwHash = await hashSecret(password);
+      const staffHash = localStorage.getItem('beammods_pin_hash_v1') || await hashSecret('beam2026');
+      const isStaff = pwHash === staffHash;
+
+      if (authMode === 'signup') {
+        if (accounts[username.toLowerCase()]) {
+          errEl.textContent = 'That username already exists. Switch to Sign In.';
+          errEl.classList.remove('hidden');
+          return;
         }
+        accounts[username.toLowerCase()] = { username, pwHash };
+        localStorage.setItem('beammods_accounts_v1', JSON.stringify(accounts));
+      } else {
+        const existing = accounts[username.toLowerCase()];
+        if (existing && existing.pwHash !== pwHash && !isStaff) {
+          errEl.textContent = 'Invalid password for this account.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+      }
+
+      const sessionObj = { username, isStaff, remembered: remember };
+      if (remember) localStorage.setItem(USER_ACCOUNT_KEY, JSON.stringify(sessionObj));
+      else localStorage.removeItem(USER_ACCOUNT_KEY);
+      sessionStorage.setItem(USER_ACCOUNT_KEY, JSON.stringify(sessionObj));
+
+      const prof = getActiveUserProfile();
+      if (prof.theme && PRESET_THEMES[prof.theme]) applyThemeConfig(PRESET_THEMES[prof.theme], prof.theme);
+      syncAuthNavButton();
+      updateGarageBadge();
+      closeAuthModal();
+      showToast(`👋 Welcome back, ${username}`);
+    }
+
+    function signOutUser() {
+      localStorage.removeItem(USER_ACCOUNT_KEY);
+      sessionStorage.removeItem(USER_ACCOUNT_KEY);
+      syncAuthNavButton();
+      updateGarageBadge();
+      closeAuthModal();
+      showToast('Signed out.');
+    }
+
+    function getUpdatesList() {
+      const data = typeof getBeamModsData === 'function' ? getBeamModsData() : {};
+      if (Array.isArray(data.updates) && data.updates.length > 0) {
+        return data.updates;
+      }
+      return DEFAULT_UPDATES;
+    }
+
+    function getTagBadgeStyle(tag) {
+      const t = String(tag || 'feature').toLowerCase();
+      if (t === 'fix') return 'bg-rose-500/15 text-rose-300 border-rose-500/25';
+      if (t === 'design') return 'bg-violet-500/15 text-violet-300 border-violet-500/25';
+      if (t === 'mods') return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25';
+      return 'bg-amber-500/15 text-amber-300 border-amber-500/25';
+    }
+
+    function setUpdateTag(tag) {
+      playAudio('click');
+      activeTag = tag;
+      document.querySelectorAll('.upd-tag-btn').forEach(btn => {
+        btn.className = btn.getAttribute('data-tag') === tag
+          ? 'upd-tag-btn theme-pill-active px-3.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider transition-all'
+          : 'upd-tag-btn glass px-3.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider text-slate-300 hover:text-white transition-all';
       });
       renderUpdates();
     }
 
     function renderUpdates() {
-      const data = getBeamModsData();
-      const allUpdates = data.updates || [];
-      const filtered = activeTagFilter === 'ALL'
+      const allUpdates = getUpdatesList();
+      const filtered = activeTag === 'all'
         ? allUpdates
-        : allUpdates.filter(u => (u.tag || 'FEATURE').toUpperCase() === activeTagFilter);
+        : allUpdates.filter(u => String(u.tag || 'feature').toLowerCase() === activeTag);
 
-      document.getElementById('updates-count').textContent =
-        activeTagFilter === 'ALL' ? `${filtered.length}` : `${filtered.length} / ${allUpdates.length}`;
+      document.getElementById('updates-showing-count').textContent = String(filtered.length);
+      document.getElementById('ticker-latest').textContent = allUpdates[0]
+        ? `${allUpdates[0].title} (${allUpdates[0].date})`
+        : 'All systems operational';
 
       const container = document.getElementById('updates-timeline');
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="glass rounded-2xl p-6 text-slate-400">No changelog entries match the <strong class="text-white">${activeTagFilter}</strong> tag yet.</div>`;
+        container.innerHTML = `<div class="glass rounded-2xl p-8 text-center text-sm text-slate-400">No changelog entries found for <strong class="text-white uppercase">${activeTag}</strong>.</div>`;
         return;
       }
 
-      container.innerHTML = filtered.map(upd => `
-        <article class="glass rounded-2xl p-6 relative">
-          <span class="absolute -left-[33px] sm:-left-[41px] top-7 w-4 h-4 rounded-full border-4 border-dark-950" style="background: var(--accent); box-shadow: 0 0 12px var(--accent);"></span>
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <h2 class="font-extrabold text-lg sm:text-xl text-white">${upd.title}</h2>
-              <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase rounded-full border ${getTagBadge(upd.tag)}">${upd.tag || 'UPDATE'}</span>
+      container.innerHTML = filtered.map((entry, idx) => {
+        const tagText = String(entry.tag || 'feature').toUpperCase();
+        const badgeCls = getTagBadgeStyle(entry.tag);
+        const bullets = Array.isArray(entry.items)
+          ? entry.items
+          : String(entry.desc || '').split('\n').map(s => s.trim()).filter(Boolean);
+
+        return `
+          <article style="animation-delay: ${Math.min(idx * 55, 280)}ms;" class="update-entry-in relative">
+            <span class="absolute -left-[25px] sm:-left-[31px] top-6 w-3 h-3 rounded-full border-2 border-[var(--accent)] bg-dark-950 shadow-[0_0_12px_var(--accent-glow)]"></span>
+
+            <div class="glass ${showroomMode ? 'showroom-floor' : ''} rounded-2xl p-5 sm:p-6 border border-white/10 space-y-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                    <span>${entry.icon || '⚡'}</span>
+                    <span>${entry.title}</span>
+                  </h2>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider border ${badgeCls}">${tagText}</span>
+                </div>
+
+                <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-300 self-start sm:self-auto num-tabular">
+                  ${entry.date || 'Recent'}
+                </span>
+              </div>
+
+              <ul class="space-y-2 text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">
+                ${bullets.map(b => `
+                  <li class="flex items-start gap-2.5">
+                    <span class="theme-accent-text font-black leading-5 shrink-0">•</span>
+                    <span>${b}</span>
+                  </li>
+                `).join('')}
+              </ul>
             </div>
-            <time class="text-xs font-semibold text-slate-400 bg-white/5 px-3 py-1 rounded-lg border border-white/5 num-tabular">${upd.date}</time>
-          </div>
-          <ul class="text-sm text-slate-300 list-disc pl-5 space-y-2 leading-relaxed">
-            ${upd.items.map(line => `<li>${line}</li>`).join('')}
-          </ul>
-        </article>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function parseSizeToMb(sizeStr) {
+      if (!sizeStr) return 0;
+      const clean = String(sizeStr).trim().toUpperCase();
+      const num = parseFloat(clean);
+      if (!Number.isFinite(num)) return 0;
+      return clean.includes('GB') ? num * 1024 : num;
+    }
+
+    function formatMbTotal(mb) {
+      return mb >= 1024 ? (mb / 1024).toFixed(2) + ' GB' : Math.round(mb) + ' MB';
+    }
+
+    function getSavedGarageIds() {
+      const prof = getActiveUserProfile();
+      return Array.isArray(prof.garageIds) ? prof.garageIds : [];
+    }
+
+    function toggleSaveGarage(modId) {
+      playAudio('click');
+      let ids = [...getSavedGarageIds()];
+      ids = ids.filter(id => id !== modId);
+      saveProfileField('garageIds', ids, true);
+      try { localStorage.setItem(GARAGE_STORAGE_KEY, JSON.stringify(ids)); } catch (e) {}
+      updateGarageBadge();
+      renderGarageDrawerItems();
+    }
+
+    function updateGarageBadge() {
+      const ids = getSavedGarageIds();
+      const badge = document.getElementById('garage-count-badge');
+      if (badge) badge.textContent = String(ids.length);
+    }
+
+    function openSavedGarage() {
+      playAudio('click');
+      renderGarageDrawerItems();
+      document.getElementById('garage-drawer').classList.remove('opacity-0', 'pointer-events-none');
+    }
+
+    function closeSavedGarage() {
+      playAudio('click');
+      document.getElementById('garage-drawer').classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    function renderGarageDrawerItems() {
+      const ids = getSavedGarageIds();
+      const user = getSignedInUser();
+      const prof = getActiveUserProfile();
+      const data = typeof getBeamModsData === 'function' ? getBeamModsData() : { mods: [] };
+      const savedMods = (data.mods || []).filter(m => ids.includes(m.id));
+      const totalMb = savedMods.reduce((sum, m) => sum + parseSizeToMb(m.size), 0);
+
+      document.getElementById('garage-owner-title').textContent = user ? `${prof.avatar || '♥'} ${user.username}'s Garage` : '♥ Saved Garage';
+      document.getElementById('garage-total-size').textContent = formatMbTotal(totalMb);
+
+      const container = document.getElementById('garage-items-list');
+      if (savedMods.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">Your garage is empty.</p>`;
+        return;
+      }
+
+      container.innerHTML = savedMods.map(m => `
+        <div class="glass p-3 rounded-xl flex items-center justify-between gap-3">
+          <a href="mods.html?mod=${m.id}" class="flex items-center gap-3 overflow-hidden">
+            <div class="w-12 h-10 rounded-lg bg-cover bg-center shrink-0" style="background-image: url('${m.image || ''}');"></div>
+            <div class="truncate">
+              <h4 class="text-xs font-bold text-white truncate">${m.title}</h4>
+              <p class="text-[10px] text-slate-400">${m.size}</p>
+            </div>
+          </a>
+          <button onclick="toggleSaveGarage('${m.id}')" class="text-slate-400 hover:text-rose-400 text-xs px-2 py-1">✕</button>
+        </div>
       `).join('');
     }
 
-    syncSavedTheme();
+    function downloadAllGarageLinks() {
+      const ids = getSavedGarageIds();
+      if (ids.length === 0) { showToast('Your Saved Garage is empty!'); return; }
+      const data = typeof getBeamModsData === 'function' ? getBeamModsData() : { mods: [] };
+      const savedMods = (data.mods || []).filter(m => ids.includes(m.id));
+      const linksText = savedMods.map((m, i) => `${i + 1}. ${m.title} — ${m.downloadUrl || 'https://discord.gg/whUdZ2gTTe'}`).join('\n');
+      savedMods.forEach((m, i) => setTimeout(() => window.open(m.downloadUrl || 'https://discord.gg/whUdZ2gTTe', '_blank'), i * 300));
+      navigator.clipboard?.writeText(linksText);
+      showToast(`📦 Opened ${savedMods.length} links & copied list!`);
+    }
+
+    // Cursor, Scroll Progress & Particles
+    const cursor = document.getElementById('custom-cursor');
+    document.addEventListener('mousemove', (e) => {
+      if (cursor) { cursor.style.left = e.clientX - 10 + 'px'; cursor.style.top = e.clientY - 10 + 'px'; }
+      document.documentElement.style.setProperty('--cursor-x', e.clientX + 'px');
+      document.documentElement.style.setProperty('--cursor-y', e.clientY + 'px');
+    });
+
+    window.addEventListener('scroll', () => {
+      const top = window.scrollY || 0;
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      const bar = document.getElementById('scroll-progress');
+      if (bar) bar.style.width = (h > 0 ? Math.min(100, (top / h) * 100) : 0) + '%';
+    }, { passive: true });
+
+    const canvas = document.getElementById('cyber-canvas');
+    const ctx = canvas.getContext('2d');
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    const pts = Array.from({ length: 35 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 2 + 0.5,
+      vy: Math.random() * -0.45 - 0.15,
+      a: Math.random() * 0.35 + 0.1
+    }));
+    (function loopPts() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pts.forEach(p => {
+        p.y += p.vy;
+        if (p.y < 0) { p.y = canvas.height; p.x = Math.random() * canvas.width; }
+        ctx.fillStyle = `rgba(${particleRgb}, ${p.a})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      });
+      requestAnimationFrame(loopPts);
+    })();
+
+    // Boot
+    const profBoot = getActiveUserProfile();
+    const savedThemeKey = profBoot.theme || localStorage.getItem(THEME_STORAGE_KEY) || 'orange';
+    applyThemeConfig(PRESET_THEMES[savedThemeKey] || PRESET_THEMES.orange, savedThemeKey);
+    syncAuthNavButton();
+    updateGarageBadge();
     renderUpdates();
   </script>
+
+<script>
+(() => {
+  document.body.classList.add('bg-noise-overlay');
+
+  const revealTargets = document.querySelectorAll('section, .reveal-up, .bento-tile, article');
+  revealTargets.forEach((el, i) => {
+    if (!el.classList.contains('reveal-up')) el.classList.add('reveal-up');
+    el.style.transitionDelay = `${Math.min((i % 4) * 65, 220)}ms`;
+  });
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+  );
+  revealTargets.forEach((el) => observer.observe(el));
+
+  document.querySelectorAll('nav a[href]').forEach((link) => {
+    if (!link.querySelector('img')) link.classList.add('nav-link-underline');
+  });
+  document.querySelectorAll('button, a.btn-primary').forEach((btn) => {
+    btn.classList.add('btn-lift');
+  });
+
+  const tabs = document.querySelectorAll('[data-testimonial-tab]');
+  const panels = document.querySelectorAll('[data-testimonial-panel]');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.getAttribute('data-testimonial-tab');
+      tabs.forEach((t) => {
+        const active = t === tab;
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+        t.classList.toggle('border-[var(--accent)]', active);
+        t.classList.toggle('bg-white/10', active);
+      });
+      panels.forEach((p) => {
+        p.classList.toggle('hidden', p.getAttribute('data-testimonial-panel') !== target);
+      });
+    });
+  });
+
+  window.renderBeamSkeletons = (containerId, count = 6) => {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = Array.from({ length: count })
+      .map(
+        () => `
+        <div class="shimmer-card p-4 space-y-3.5">
+          <div class="shimmer-media h-44 rounded-xl"></div>
+          <div class="shimmer-line h-4 w-3/4 rounded-md"></div>
+          <div class="shimmer-line h-3 w-1/2 rounded-md"></div>
+          <div class="flex justify-between pt-2">
+            <div class="shimmer-line h-6 w-20 rounded-full"></div>
+            <div class="shimmer-line h-6 w-16 rounded-lg"></div>
+          </div>
+        </div>`
+      )
+      .join('');
+  };
+})();
+
+if (typeof renderBeamSkeletons === 'function') {
+  if (document.getElementById('latest-mods-grid')) renderBeamSkeletons('latest-mods-grid', 4);
+  if (document.getElementById('catalog-grid')) renderBeamSkeletons('catalog-grid', 8);
+}
+</script>
 </body>
 </html>
