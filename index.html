@@ -1,13 +1,50 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BeamMods — Free BeamNG.drive Mods, Mod Packs & Telemetry Lab</title>
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeamMods — Free BeamNG.drive Mods Hub</title>
+  <meta name="description" content="BeamMods is the free BeamNG.drive mod hub. Download vehicles, maps and parts." />
+  <meta name="theme-color" content="#030306" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 500: 'var(--accent)', 600: 'var(--accent-dark)' },
+            dark: { 950: '#030306', 900: '#070712', 850: '#0d0d1a', 800: '#141426' }
+          },
+          fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] },
+          keyframes: {
+            pulseSlow: {
+              '0%, 100%': { opacity: 0.35, transform: 'scale(1)' },
+              '50%': { opacity: 0.75, transform: 'scale(1.08)' }
+            },
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' }
+            },
+            shimmer: {
+              '0%': { transform: 'translateX(-100%)' },
+              '100%': { transform: 'translateX(100%)' }
+            }
+          },
+          animation: {
+            pulseSlow: 'pulseSlow 6s ease-in-out infinite',
+            floatSlow: 'floatSlow 4.5s ease-in-out infinite',
+            shimmer: 'shimmer 1.25s infinite'
+          }
+        }
+      }
+    };
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="beammods-data.js"></script>
+
   <style>
     :root {
       --accent: #f97316;
@@ -18,745 +55,652 @@
       --accent-glow: rgba(249, 115, 22, 0.45);
       --accent-glow-soft: rgba(249, 115, 22, 0.16);
       --accent-border: rgba(249, 115, 22, 0.25);
+      --particle-rgb: 249, 115, 22;
+      --cursor-x: -999px;
+      --cursor-y: -999px;
     }
+
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #070712;
-      color: #f8fafc;
+      background: #030306;
+      color: #e2e8f0;
       overflow-x: hidden;
       cursor: default;
+      transition: background-color 0.4s ease;
     }
+
+    body.showroom-active {
+      background: #010103;
+    }
+    body.showroom-active .cyber-grid {
+      background-image: none;
+    }
+
     .num-tabular {
       font-variant-numeric: tabular-nums;
     }
-    /* Custom Futuristic Glassmorphism */
+
+    #cursor-spotlight {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(520px circle at var(--cursor-x) var(--cursor-y), var(--accent-glow-soft), transparent 72%);
+      transition: background 0.2s ease;
+    }
+
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 60;
+      background: linear-gradient(90deg, var(--accent-light), var(--accent), var(--accent-secondary));
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: width 0.08s linear, background 0.35s ease;
+    }
+
+    .cyber-grid {
+      background-size: 44px 44px;
+      background-image:
+        linear-gradient(to right, var(--accent-glow-soft) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--accent-glow-soft) 1px, transparent 1px);
+    }
+
+    #custom-cursor {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.08s ease-out, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: 0 0 15px var(--accent);
+    }
+    @media (hover: none) and (pointer: coarse) {
+      #custom-cursor, #cursor-spotlight { display: none; }
+    }
+
     .glass {
-      background: rgba(18, 18, 32, 0.65);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(13, 13, 26, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--accent-border);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
     }
     .glass-strong {
-      background: rgba(13, 13, 26, 0.85);
+      background: rgba(7, 7, 18, 0.94);
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      border: 1px solid var(--accent-border);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
     }
-    .holo-rim {
-      position: relative;
+    .nav-blur {
+      background: rgba(3, 3, 6, 0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--accent-border);
+      transition: border-color 0.3s ease;
     }
-    .holo-rim::after {
-      content: '';
-      position: absolute;
-      inset: -1px;
-      border-radius: inherit;
-      background: linear-gradient(135deg, var(--accent), transparent 50%, var(--accent-secondary));
-      z-index: -1;
-      opacity: 0.35;
-      transition: opacity 0.3s ease;
+
+    .section-divider {
+      height: 1px;
+      width: 100%;
+      background: linear-gradient(90deg, transparent, var(--accent-border), rgba(255, 255, 255, 0.08), var(--accent-border), transparent);
     }
-    .holo-rim:hover::after {
-      opacity: 0.85;
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent-soft) 0%, var(--accent-light) 40%, var(--accent) 70%, var(--accent-secondary) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      transition: all 0.35s ease;
     }
+
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
-      box-shadow: 0 0 25px var(--accent-glow);
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      background: linear-gradient(135deg, var(--accent-light), var(--accent-dark));
+      box-shadow: 0 0 25px -4px var(--accent-glow);
+      transition: all 0.25s ease;
     }
     .btn-primary:hover {
-      box-shadow: 0 0 35px var(--accent);
+      filter: brightness(1.15);
       transform: translateY(-2px);
+      box-shadow: 0 0 35px 4px var(--accent-glow);
     }
-    /* Holographic Card Glare */
-    .tilt-card {
-      transform-style: preserve-3d;
-      perspective: 1000px;
-      transition: transform 0.1s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+
+    .theme-accent-text {
+      color: var(--accent-light);
+      transition: color 0.3s ease;
     }
-    .tilt-card:hover {
+
+    .theme-pill-active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 10px 22px -6px var(--accent-glow);
+      border-color: transparent;
+    }
+
+    .ver-pill-active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
       border-color: var(--accent);
-      box-shadow: 0 15px 35px var(--accent-glow-soft);
     }
-    .card-glare {
+
+    .logo-ring {
+      box-shadow: 0 0 0 2px var(--accent), 0 0 28px var(--accent-glow);
+      transition: box-shadow 0.35s ease;
+    }
+
+    .holo-rim {
+      position: relative;
+      z-index: 1;
+    }
+    .holo-rim::before {
+      content: "";
+      position: absolute;
+      inset: -1.5px;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: conic-gradient(from 0deg, var(--accent-light), var(--accent-secondary), #38bdf8, var(--accent), var(--accent-light));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0.5;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .holo-rim:hover::before {
+      opacity: 0.95;
+    }
+
+    .tilt-card {
+      position: relative;
+      transform-style: preserve-3d;
+      --glare-x: 50%;
+      --glare-y: 50%;
+      transition: transform 0.18s cubic-bezier(0.2, 0, 0.2, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .tilt-card .card-glare {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(255,255,255,0.12) 0%, transparent 65%);
       pointer-events: none;
+      z-index: 5;
       opacity: 0;
-      transition: opacity 0.2s;
-      border-radius: inherit;
+      background: radial-gradient(240px circle at var(--glare-x) var(--glare-y), rgba(255, 255, 255, 0.16), transparent 70%);
+      transition: opacity 0.25s ease;
     }
     .tilt-card:hover .card-glare {
       opacity: 1;
     }
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
+    .tilt-card .card-cover-img {
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    ::-webkit-scrollbar-track {
-      background: #070712;
+    .tilt-card:hover .card-cover-img {
+      transform: scale(1.06);
     }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.15);
-      border-radius: 4px;
+    .tilt-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 20px 40px -16px var(--accent-glow), 0 0 24px var(--accent-glow-soft);
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--accent);
+
+    /* Animated Grid <-> List card entrance */
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 0.4; }
-      50% { opacity: 0.8; }
+    .card-animate-in {
+      animation: cardEnter 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
-    .animate-pulse-glow {
-      animation: pulseGlow 3s infinite ease-in-out;
-    }
-    .section-divider {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
-    }
-    /* Theme Active Pill */
-    .theme-pill-active {
-      background: var(--accent);
-      color: #ffffff;
-      box-shadow: 0 0 15px var(--accent-glow);
-    }
-    .theme-accent-text {
-      color: var(--accent-light);
-    }
-    /* Star Rating */
-    .star-btn {
-      font-size: 1.25rem;
-      transition: transform 0.15s ease, color 0.15s ease;
-      background: none;
-      border: none;
-      cursor: pointer;
-    }
-    .star-btn:hover {
-      transform: scale(1.2);
-    }
-    /* Custom Animated Sort Dropdown */
-    .sort-menu {
+
+    /* Custom Sort Dropdown Menu Animation */
+    .custom-dropdown-menu {
       opacity: 0;
-      transform: translateY(-8px) scale(0.98);
+      transform: translateY(-8px) scale(0.96);
+      transform-origin: top right;
       pointer-events: none;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .sort-menu.is-open {
+    .custom-dropdown-menu.is-open {
       opacity: 1;
       transform: translateY(0) scale(1);
       pointer-events: auto;
     }
-    /* Showroom Studio Dim Mode */
-    body.showroom-active .mod-card:not(:hover) {
-      filter: brightness(0.55) contrast(1.1);
-      opacity: 0.65;
+
+    .showroom-floor {
+      box-shadow: 0 28px 65px -12px var(--accent-glow);
+      border-bottom: 2px solid var(--accent);
     }
-    body.showroom-active .showroom-floor {
-      box-shadow: 0 0 70px var(--accent-glow);
+
+    .skeleton-box {
+      position: relative;
+      overflow: hidden;
+      background: rgba(20, 20, 38, 0.65);
     }
-    /* Card Entry Animation */
-    @keyframes cardFadeIn {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
+    .skeleton-box::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+      animation: shimmer 1.2s infinite;
     }
-    .card-animate-in {
-      animation: cardFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .star-btn {
+      font-size: 1.35rem;
+      line-height: 1;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .star-btn:hover {
+      transform: scale(1.18);
+    }
+
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
+    ::-webkit-scrollbar-track { background: #030306; }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--accent-light), var(--accent-dark));
+      border-radius: 999px;
+      border: 2px solid #030306;
     }
   </style>
-  <script>
-    function getBeamModsData() {
-      return {
-        "mods": [
-          {
-            "id": "m1",
-            "title": "2025 Hirochi CCF GT3 Race Spec",
-            "author": "BeamMods Studio & DriftKing",
-            "category": "cars",
-            "version": "v1.4",
-            "size": "340 MB",
-            "gameVersion": "0.40",
-            "downloads": "42,850",
-            "rating": "4.9",
-            "isSpotlight": true,
-            "isTrending": true,
-            "isNew": true,
-            "perfImpact": "Medium",
-            "desc": "Official GT3 endurance aero kit with custom carbon fiber splitter, active rear wing downforce simulation, telemetry HUD compatibility, and 650 HP high-revving V8 engine swap.",
-            "image": "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80",
-            "beforeImage": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80",
-            "downloadUrl": "https://discord.gg/whUdZ2gTTe",
-            "gallery": [
-              "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80",
-              "https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?auto=format&fit=crop&w=1200&q=80",
-              "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80"
-            ]
-          },
-          {
-            "id": "m2",
-            "title": "Johnson Valley Extreme Rock Crawler Pack",
-            "author": "OffroadCustoms",
-            "category": "trucks",
-            "version": "v2.1",
-            "size": "580 MB",
-            "gameVersion": "0.40",
-            "downloads": "31,200",
-            "rating": "4.8",
-            "isSpotlight": false,
-            "isTrending": true,
-            "isNew": false,
-            "perfImpact": "Heavy",
-            "desc": "Solid axle articulation physics, custom beadlock tires with variable soft compound pressures, winch rope simulation, and heavy-duty exo-cages built for steep desert canyons.",
-            "image": "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
-            "downloadUrl": "https://discord.gg/whUdZ2gTTe",
-            "gallery": [
-              "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
-              "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1200&q=80"
-            ]
-          },
-          {
-            "id": "m3",
-            "title": "Nürburgring Nordschleife 2026 Remaster",
-            "author": "SimTrack Builders",
-            "category": "maps",
-            "version": "v3.0",
-            "size": "1.8 GB",
-            "gameVersion": "0.40+",
-            "downloads": "89,400",
-            "rating": "5.0",
-            "isSpotlight": false,
-            "isTrending": true,
-            "isNew": true,
-            "perfImpact": "Heavy",
-            "desc": "Laser-scanned elevation data, full dynamic lighting & PBR asphalt textures, 154 legendary corners, 3 pitlane configurations, and optimized AI traffic support.",
-            "image": "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80",
-            "downloadUrl": "https://discord.gg/whUdZ2gTTe",
-            "gallery": [
-              "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80",
-              "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1200&q=80"
-            ]
-          },
-          {
-            "id": "m4",
-            "title": "Gavril D-Series 8.0L V10 Monster Swap",
-            "author": "V8Addict",
-            "category": "cars",
-            "version": "v1.1",
-            "size": "180 MB",
-            "gameVersion": "0.39",
-            "downloads": "24,100",
-            "rating": "4.7",
-            "isSpotlight": false,
-            "isTrending": false,
-            "isNew": false,
-            "perfImpact": "Light",
-            "desc": "Custom engine bay model with twin-turbochargers, side-exit exhaust flame effects, reinforced transmission ratios, and custom supercharged whine audio samples.",
-            "image": "https://images.unsplash.com/photo-1553440569-bcc63803a83d?auto=format&fit=crop&w=1200&q=80",
-            "downloadUrl": "https://discord.gg/whUdZ2gTTe",
-            "gallery": [
-              "https://images.unsplash.com/photo-1553440569-bcc63803a83d?auto=format&fit=crop&w=1200&q=80"
-            ]
-          },
-          {
-            "id": "m5",
-            "title": "Realistic Tyre Physics & Surface Friction Overhaul",
-            "author": "TireLab",
-            "category": "other",
-            "version": "v2.5",
-            "size": "45 MB",
-            "gameVersion": "0.40",
-            "downloads": "67,300",
-            "rating": "4.9",
-            "isSpotlight": false,
-            "isTrending": true,
-            "isNew": false,
-            "perfImpact": "Light",
-            "desc": "Advanced compound temperature modeling, progressive slip angles, realistic wet road hydroplaning physics, and enhanced gravel feedback.",
-            "image": "https://images.unsplash.com/photo-1578844251758-2f71da64c96f?auto=format&fit=crop&w=1200&q=80",
-            "downloadUrl": "https://discord.gg/whUdZ2gTTe",
-            "gallery": [
-              "https://images.unsplash.com/photo-1578844251758-2f71da64c96f?auto=format&fit=crop&w=1200&q=80"
-            ]
-          },
-          {
-            "id": "m6",
-            "title": "Ibishu Pessima MK2 Wagon & Drift Spec",
-            "author": "TokyoDriftModders",
-            "category": "cars",
-            "version": "v1.8",
-            "size": "290 MB",
-            "gameVersion": "0.39",
-            "downloads": "39,900",
-            "rating": "4.8",
-            "isSpotlight": false,
-            "isTrending": false,
-            "isNew": true,
-            "perfImpact": "Medium",
-            "desc": "Estate/wagon body variant, angle kit steering knuckles with 65-degree steering lock, hydraulic handbrake config, and custom roll cage interior.",
-            "image": "https://images.unsplash.com/photo-1525609004556-c46c7d6cf023?auto=format&fit=crop&w=1200&q=80",
-            "downloadUrl": "https://discord.gg/whUdZ2gTTe",
-            "gallery": [
-              "https://images.unsplash.com/photo-1525609004556-c46c7d6cf023?auto=format&fit=crop&w=1200&q=80"
-            ]
-          }
-        ],
-        "packs": [
-          {
-            "id": "pack-drift",
-            "title": "🔥 Ultimate Drift Bundle v0.40",
-            "tag": "CURATED MOD PACK",
-            "desc": "Hand-picked angle kits, high-horsepower engine swaps, and sticky semi-slick tires tuned specifically for tandem drifting on West Coast and Hirochi Raceway.",
-            "modIds": ["m1", "m4", "m6"]
-          },
-          {
-            "id": "pack-track",
-            "title": "🏎️ Pro Endurance & Track Day Pack",
-            "tag": "TIME ATTACK",
-            "desc": "The complete racing setup including laser-scanned Nürburgring Nordschleife, GT3 aero packages, and advanced tire physics.",
-            "modIds": ["m1", "m3", "m5"]
-          }
-        ],
-        "requests": []
-      };
-    }
-    function saveBeamModsData(data) {
-      try { localStorage.setItem('beammods_custom_data_v1', JSON.stringify(data)); } catch (e) {}
-    }
-  </script>
 </head>
-<body class="selection:bg-orange-500 selection:text-white relative">
+<body class="font-sans antialiased selection:bg-[var(--accent)] selection:text-white cyber-grid">
 
-  <!-- Interactive Cyber Canvas Background -->
-  <canvas id="cyber-canvas" class="fixed inset-0 pointer-events-none z-0 opacity-40"></canvas>
+  <div id="cursor-spotlight"></div>
+  <div id="scroll-progress"></div>
+  <div id="custom-cursor"></div>
+  <canvas id="cyber-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
 
-  <!-- Custom Cursor Glow follower -->
-  <div id="custom-cursor" class="fixed w-6 h-6 rounded-full pointer-events-none z-50 transition-transform duration-75 hidden md:block" style="background: radial-gradient(circle, var(--accent) 0%, transparent 70%); filter: blur(4px);"></div>
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div id="orb-primary" class="absolute -top-32 -left-32 w-[34rem] h-[34rem] rounded-full blur-[140px] animate-pulseSlow transition-colors duration-500" style="background: var(--accent-glow-soft);"></div>
+    <div id="orb-secondary" class="absolute bottom-10 -right-32 w-[30rem] h-[30rem] rounded-full blur-[140px] animate-pulseSlow transition-colors duration-500" style="background: rgba(244, 63, 94, 0.1);"></div>
+  </div>
 
-  <!-- Top Announcement Ticker -->
-  <aside aria-label="Announcement" class="relative z-20 bg-dark-900 border-b border-white/10 text-xs py-2 px-4 text-center text-slate-300 flex items-center justify-center gap-3 flex-wrap">
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider text-white" style="background: var(--accent);">
-      <span>🔥 0.40 READY</span>
-    </span>
-    <span>Latest Update: <strong id="ticker-latest" class="text-white">2025 Hirochi CCF GT3 (v1.4)</strong></span>
-    <span class="text-slate-600 hidden sm:inline">•</span>
-    <span class="hidden sm:inline">Mod of the Day: <strong id="ticker-spotlight" class="theme-accent-text">Nürburgring Nordschleife</strong></span>
-  </aside>
+  <!-- Navigation -->
+  <nav class="fixed top-0 inset-x-0 z-50 nav-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3 h-16 justify-between">
 
-  <!-- Sticky Navigation Header -->
-  <header class="sticky top-0 z-40 glass-strong border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-      
-      <!-- Logo & Brand -->
-      <a href="#" onclick="playAudio('click'); scrollToTopNitro()" class="flex items-center gap-3 group">
-        <div class="relative w-11 h-11 rounded-2xl p-0.5 bg-gradient-to-br from-orange-500 to-rose-600 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
-          <img src="logo.png" onerror="this.src='https://placehold.co/80x80/ea580c/ffffff?text=BM'" alt="BeamMods Logo" class="w-full h-full object-cover rounded-[14px]" />
+        <a href="#top" class="flex items-center gap-2.5 shrink-0 group whitespace-nowrap">
+          <div class="relative shrink-0">
+            <div class="absolute inset-0 rounded-full blur-md group-hover:blur-lg transition-all" style="background: var(--accent-glow);"></div>
+            <img src="logo.png" onerror="this.src='https://placehold.co/100x100/ea580c/ffffff?text=BM'" alt="BeamMods logo" class="relative w-10 h-10 rounded-full logo-ring object-cover" />
+          </div>
+          <span class="text-xl sm:text-2xl font-black tracking-tight text-white">Beam<span class="gradient-text">Mods</span></span>
+        </a>
+
+        <!-- Primary Nav Links -->
+        <div class="hidden md:flex items-center gap-1 text-sm font-semibold shrink-0">
+          <a href="#mods" onclick="playAudio('click')" class="px-3 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Mods</a>
+          <a href="#packs" onclick="playAudio('click')" class="px-3 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Packs</a>
+          <a href="#spotlight" onclick="playAudio('click')" class="px-3 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Spotlight</a>
+          <a href="#garage" onclick="playAudio('click')" class="px-3 py-2 theme-accent-text hover:brightness-125 rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Dyno ⚡</a>
+          <a href="updates.html" onclick="playAudio('click')" class="px-3 py-2 text-slate-300 hover:text-white rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap">Updates</a>
         </div>
-        <div>
-          <span class="text-lg font-black tracking-wider text-white">Beam<span class="theme-accent-text">Mods</span></span>
-          <span class="block text-[10px] font-bold uppercase tracking-widest text-slate-400">BeamNG.drive Hub</span>
-        </div>
-      </a>
 
-      <!-- Center Quick Search Bar -->
-      <div class="hidden md:flex items-center flex-1 max-w-md mx-4">
-        <div class="relative w-full">
-          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">🔍</span>
-          <input id="mod-search" type="text" placeholder="Search 2,400+ mods, cars, maps (Ctrl+K)..." class="w-full bg-dark-950/80 border border-white/10 rounded-2xl pl-10 pr-10 py-2.5 text-xs text-white placeholder:text-slate-500 outline-none focus:border-[var(--accent)] transition-all shadow-inner" />
-          <button type="button" onclick="clearModSearch()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-white text-xs">✕</button>
+        <!-- Right Controls -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="openCommandPalette()" title="Command Palette (Ctrl+K)" class="hidden sm:inline-flex px-2.5 py-2 text-xs font-bold glass text-slate-300 hover:text-white rounded-xl whitespace-nowrap">⌘K</button>
+
+          <button type="button" onclick="openSavedGarage()" class="px-2.5 py-2 text-xs font-bold glass text-rose-300 hover:text-white rounded-xl flex items-center gap-1 whitespace-nowrap num-tabular" title="Saved Garage & FPS Estimator">
+            <span>♥</span>
+            <span id="garage-count-badge" class="px-1.5 py-0.2 rounded-full bg-rose-500/25 text-rose-200 text-[10px]">0</span>
+          </button>
+
+          <!-- Showroom Lighting Toggle -->
+          <button id="showroom-btn" type="button" onclick="toggleShowroomMode()" class="hidden sm:flex px-2.5 py-2 text-xs font-bold glass text-slate-300 hover:text-white rounded-xl items-center gap-1 whitespace-nowrap" title="Toggle Dimmed Showroom Lighting">
+            <span>🏛️</span>
+            <span class="hidden xl:inline">Showroom</span>
+          </button>
+
+          <!-- Theme Selector -->
+          <div class="relative">
+            <button id="theme-dropdown-btn" type="button" onclick="toggleThemeMenu(event)" class="px-2.5 py-2 text-xs font-bold glass text-white hover:border-[var(--accent)] rounded-xl flex items-center gap-1.5 whitespace-nowrap" title="Switch Visual Theme">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--accent);"></span>
+              <span class="hidden sm:inline">Theme</span>
+              <span class="text-[10px] opacity-75">▾</span>
+            </button>
+            <div id="theme-dropdown-menu" class="hidden absolute right-0 mt-2 w-48 glass-strong rounded-2xl p-1.5 shadow-2xl border border-white/10 z-50">
+              <button type="button" onclick="selectCustomTheme('orange')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between">
+                <span>🔥 Cyber Orange</span><span class="w-3 h-3 rounded-full bg-orange-500"></span>
+              </button>
+              <button type="button" onclick="selectCustomTheme('neon')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between">
+                <span>⚡ Midnight Neon</span><span class="w-3 h-3 rounded-full bg-cyan-400"></span>
+              </button>
+              <button type="button" onclick="selectCustomTheme('brembo')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between">
+                <span>🏎️ Brembo Red</span><span class="w-3 h-3 rounded-full bg-red-500"></span>
+              </button>
+              <button type="button" onclick="selectCustomTheme('nurburgring')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between">
+                <span>🌿 Nürburgring Green</span><span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              </button>
+              <button type="button" onclick="selectCustomTheme('stealth')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between">
+                <span>🖤 Stealth Mono</span><span class="w-3 h-3 rounded-full bg-slate-300"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Audio FX Toggle + Sound Style & Ambient Pit-Lane -->
+          <div class="relative flex items-center">
+            <button id="sound-btn" onclick="toggleAudio()" class="px-2.5 py-2 text-xs font-bold glass text-slate-300 hover:text-white rounded-l-xl border border-white/10 whitespace-nowrap">🔊 FX</button>
+            <button id="sound-style-btn" type="button" onclick="toggleSoundMenu(event)" title="Audio & Click Sound Profile" class="px-1.5 py-2 text-xs font-bold glass text-slate-300 hover:text-white rounded-r-xl border-y border-r border-white/10 whitespace-nowrap">▾</button>
+            <div id="sound-style-menu" class="hidden absolute right-0 top-full mt-2 w-56 glass-strong rounded-2xl p-1.5 shadow-2xl border border-white/10 z-50">
+              <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Click Sound</div>
+              <button type="button" data-sound="paddle" onclick="selectClickSound('paddle')" class="sound-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-white bg-white/10 flex items-center justify-between">
+                <span>🏁 Carbon Paddle Shift</span><span class="text-[10px] theme-accent-text">Default</span>
+              </button>
+              <button type="button" data-sound="mechanical" onclick="selectClickSound('mechanical')" class="sound-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between">
+                <span>⌨️ Mechanical Switch</span>
+              </button>
+              <button type="button" data-sound="telemetry" onclick="selectClickSound('telemetry')" class="sound-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between">
+                <span>📡 Telemetry Blip</span>
+              </button>
+              <button type="button" data-sound="glass" onclick="selectClickSound('glass')" class="sound-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between">
+                <span>✨ Soft Glass Tap</span>
+              </button>
+              <div class="border-t border-white/10 my-1"></div>
+              <button id="pit-ambient-btn" type="button" onclick="togglePitLaneAmbient()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between">
+                <span>🎧 Pit-Lane Idle Hum</span><span id="pit-ambient-state" class="text-[10px] text-slate-400">OFF</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sign In / Account Button -->
+          <button id="auth-nav-btn" type="button" onclick="openAuthModal()" class="px-3 py-2 text-xs font-bold glass theme-accent-text hover:text-white rounded-xl transition-all whitespace-nowrap">
+            Sign In
+          </button>
+
+          <a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" onclick="playAudio('click')" class="px-3.5 py-2 text-xs sm:text-sm font-bold text-white btn-primary rounded-xl whitespace-nowrap">Discord</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Telemetry Ticker Strip -->
+    <div id="telemetry-ticker" class="border-t border-white/5 bg-black/50 px-4 py-1.5 text-[11px] font-semibold text-slate-300 overflow-x-auto whitespace-nowrap">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-6">
+        <span class="flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-slate-400 uppercase tracking-wider text-[10px] font-bold">Live Feed:</span>
+          <span id="ticker-latest" class="text-white font-bold num-tabular">Loading...</span>
+        </span>
+        <span class="hidden sm:inline text-slate-400">Spotlight: <strong id="ticker-spotlight" class="theme-accent-text num-tabular">—</strong></span>
+        <button type="button" onclick="openRequestModal('Broken Link')" class="text-slate-300 hover:text-white underline text-[11px]">🐞 Report Bug</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header id="top" class="relative z-10 overflow-hidden pt-32 pb-16">
+    <div class="relative max-w-5xl mx-auto px-4 text-center">
+      <div class="relative inline-block mb-5 animate-floatSlow">
+        <div class="absolute inset-0 rounded-full blur-2xl animate-pulseSlow" style="background: var(--accent-glow);"></div>
+        <img src="logo.png" onerror="this.src='https://placehold.co/150x150/ea580c/ffffff?text=BM'" alt="" class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full logo-ring object-cover" />
+      </div>
+
+      <div>
+        <p class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass theme-accent-text text-xs font-bold uppercase tracking-wider mb-5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          100% free · v0.40 &amp; v0.39 mods
+        </p>
+      </div>
+
+      <h1 class="text-5xl sm:text-7xl lg:text-8xl font-black leading-[1.04] tracking-tight">
+        Free mods for<br><span class="gradient-text">BeamNG.drive</span>
+      </h1>
+
+      <p class="mt-5 text-base sm:text-xl text-slate-400 max-w-xl mx-auto leading-relaxed">
+        High-detail vehicles, custom engines, maps, and parts. Load curated Mod Packs, check PC FPS impact, or tune drivetrains in the Dyno Lab.
+      </p>
+
+      <!-- Primary CTAs with Tiered Tachometer Revving -->
+      <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+        <a href="#mods"
+           onmouseenter="revTachometer('high')"
+           onmouseleave="revTachometer('idle')"
+           onclick="playTurboBoost(); playAudio('click')"
+           class="w-full sm:w-auto px-8 py-4 btn-primary text-white font-extrabold rounded-2xl text-base">Browse Catalogue</a>
+        <button type="button"
+           onmouseenter="revTachometer('light-install')"
+           onmouseleave="revTachometer('idle')"
+           onclick="openInstallModal()"
+           class="w-full sm:w-auto px-8 py-4 glass theme-accent-text font-bold rounded-2xl hover:bg-white/5 transition-all text-base">📥 How to Install</button>
+        <button type="button"
+           onmouseenter="revTachometer('light-request')"
+           onmouseleave="revTachometer('idle')"
+           onclick="openRequestModal('Mod Request')"
+           class="w-full sm:w-auto px-6 py-4 glass text-slate-200 font-bold rounded-2xl hover:bg-white/5 transition-all text-base">📝 Request a Mod</button>
+      </div>
+
+      <!-- Compact Live Telemetry Strip -->
+      <div class="mt-7 max-w-md mx-auto glass rounded-2xl px-4 py-2.5 border border-white/10 flex items-center justify-between gap-4">
+        <svg viewBox="0 0 140 64" class="w-28 h-12 shrink-0 overflow-visible">
+          <path d="M 14 54 A 56 56 0 0 1 126 54" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="7" stroke-linecap="round" />
+          <path id="tach-arc" d="M 14 54 A 56 56 0 0 1 126 54" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="176" stroke-dashoffset="174" style="transition: stroke-dashoffset 0.35s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;" />
+          <g id="tach-needle" transform="translate(70, 54) rotate(-113)" style="transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);">
+            <line x1="0" y1="4" x2="0" y2="-42" stroke="var(--accent-secondary)" stroke-width="2.8" stroke-linecap="round" />
+            <circle cx="0" cy="0" r="4.5" fill="#ffffff" />
+          </g>
+        </svg>
+        <div class="text-right leading-tight">
+          <div id="hud-mode-label" class="text-[10px] font-bold uppercase tracking-widest theme-accent-text">IDLE</div>
+          <div class="mt-0.5 flex items-baseline justify-end gap-1.5 num-tabular">
+            <span id="hud-rpm-readout" class="text-lg font-black text-white">880</span>
+            <span class="text-[10px] font-bold uppercase text-slate-400">RPM</span>
+          </div>
         </div>
       </div>
 
-      <!-- Right Navigation Actions -->
-      <div class="flex items-center gap-2.5">
-        
-        <!-- Showroom Studio Mode Toggle -->
-        <button id="showroom-btn" type="button" onclick="toggleShowroomMode()" class="hidden sm:flex px-2.5 py-2 text-xs font-bold glass text-slate-300 hover:text-white rounded-xl items-center gap-1 whitespace-nowrap transition-colors" title="Toggle Studio Showroom Lighting">
-          <span>🏛️</span>
-          <span class="hidden xl:inline">Showroom</span>
-        </button>
-
-        <!-- Command Palette Trigger -->
-        <button type="button" onclick="openCommandPalette()" class="hidden sm:flex px-3 py-2 text-xs font-bold glass text-slate-300 hover:text-white rounded-xl items-center gap-1.5 whitespace-nowrap transition-colors">
-          <span>⌘K</span>
-          <span class="hidden xl:inline">Quick Jump</span>
-        </button>
-
-        <!-- Audio FX Toggle -->
-        <button id="sound-btn" type="button" onclick="toggleAudio()" class="px-3 py-2 text-xs font-bold glass text-slate-300 hover:text-white rounded-xl flex items-center gap-1.5 whitespace-nowrap transition-colors">
-          🔊 FX
-        </button>
-
-        <!-- Settings / Theme Dropdown Menu -->
-        <div class="relative">
-          <button type="button" onclick="toggleThemeMenu(event)" class="px-3 py-2 text-xs font-bold glass text-slate-300 hover:text-white rounded-xl flex items-center gap-1 whitespace-nowrap transition-colors" title="Customise Accent & Sound">
-            <span>⚙️</span>
-          </button>
-          <div id="theme-dropdown-menu" class="hidden absolute right-0 mt-2 w-64 glass-strong rounded-2xl p-4 shadow-2xl border border-white/15 z-50 num-tabular">
-            <div class="text-[10px] font-black uppercase tracking-wider theme-accent-text mb-2.5">🎨 Accent Theme</div>
-            <div class="grid grid-cols-1 gap-1.5 mb-4">
-              <button onclick="selectCustomTheme('orange')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-white hover:bg-white/10 flex items-center justify-between"><span>🔥 Cyber Orange</span><span class="w-3 h-3 rounded-full bg-orange-500"></span></button>
-              <button onclick="selectCustomTheme('neon')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-white hover:bg-white/10 flex items-center justify-between"><span>⚡ Midnight Neon</span><span class="w-3 h-3 rounded-full bg-cyan-400"></span></button>
-              <button onclick="selectCustomTheme('brembo')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-white hover:bg-white/10 flex items-center justify-between"><span>🛑 Brembo Red</span><span class="w-3 h-3 rounded-full bg-rose-500"></span></button>
-              <button onclick="selectCustomTheme('nurburgring')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-white hover:bg-white/10 flex items-center justify-between"><span>🟢 Nürburgring Green</span><span class="w-3 h-3 rounded-full bg-emerald-500"></span></button>
-              <button onclick="selectCustomTheme('stealth')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-white hover:bg-white/10 flex items-center justify-between"><span>🕶️ Stealth Mono</span><span class="w-3 h-3 rounded-full bg-slate-300"></span></button>
-            </div>
-
-            <div class="border-t border-white/10 pt-3">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-[10px] font-black uppercase tracking-wider theme-accent-text">🎧 Pit-Lane Idle Hum</span>
-                <button type="button" onclick="togglePitLaneAmbient()" class="px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold text-white hover:bg-white/2nd">Toggle</button>
-              </div>
-              <div class="text-[11px] text-slate-400 flex items-center justify-between">
-                <span>Ambient Status:</span>
-                <span id="pit-ambient-state" class="text-[10px] text-slate-400">OFF</span>
-              </div>
-            </div>
-
-            <div class="border-t border-white/10 pt-3 mt-3">
-              <div class="text-[10px] font-black uppercase tracking-wider theme-accent-text mb-2">🔊 Click Sound FX</div>
-              <div class="space-y-1">
-                <button onclick="selectClickSound('glass')" class="sound-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between" data-sound="glass"><span>Glass Tap</span><span>✓</span></button>
-                <button onclick="selectClickSound('paddle')" class="sound-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center justify-between" data-sound="paddle"><span>Paddle Shifter</span><span>✓</span></button>
-              </div>
-            </div>
-          </div>
+      <!-- Live Stats Cards -->
+      <div class="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto text-left sm:text-center num-tabular">
+        <div class="glass rounded-2xl p-6 hover:-translate-y-1 transition-transform duration-300">
+          <div id="mod-count" class="text-4xl font-black gradient-text">0</div>
+          <div class="text-sm font-semibold text-slate-300 mt-1">🧩 Mods in catalogue</div>
         </div>
-
-        <!-- Saved Garage Drawer Trigger -->
-        <button type="button" onclick="openSavedGarage()" class="px-3.5 py-2 text-xs font-bold glass text-slate-200 hover:text-white rounded-xl flex items-center gap-1.5 whitespace-nowrap transition-colors">
-          <span>♥ Garage</span>
-          <span id="garage-count-badge" class="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-white/15 text-white">0</span>
-        </button>
-
-        <!-- Driver Account / Sign In Button -->
-        <button id="auth-nav-btn" type="button" onclick="openAuthModal()" class="px-4 py-2 text-xs font-black uppercase tracking-wider btn-primary text-white rounded-xl whitespace-nowrap shadow-lg">
-          Sign In
-        </button>
-
+        <div class="glass rounded-2xl p-6 hover:-translate-y-1 transition-transform duration-300">
+          <div class="text-4xl font-black gradient-text">95k+</div>
+          <div class="text-sm font-semibold text-slate-300 mt-1">⬇️ Total Downloads</div>
+        </div>
+        <div class="glass rounded-2xl p-6 hover:-translate-y-1 transition-transform duration-300">
+          <div id="discord-users" class="text-4xl font-black gradient-text">—</div>
+          <div class="text-sm font-semibold text-slate-300 mt-1">👥 Discord Members</div>
+          <p class="text-[11px] text-slate-500 mt-2 leading-snug">Live Discord count. A dash means rate-limiting.</p>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- Main Content Wrapper -->
-  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+  <div class="section-divider relative z-10"></div>
 
-    <!-- Hero Section with Live Tachometer & Telemetry -->
-    <section class="pt-10 sm:pt-16 pb-12 reveal-section">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        
-        <!-- Left Hero Copy -->
-        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass border border-[var(--accent-border)] text-xs font-bold">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-            <span class="theme-accent-text">BeamNG.drive v0.40 Verified Hub</span>
-          </div>
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-32">
 
-          <h1 class="text-4xl sm:text-6xl font-black text-white tracking-tight leading-none">
-            High-Performance <br/>
-            <span class="theme-accent-text underline decoration-wavy decoration-2 underline-offset-8">BeamNG Mods</span> & Physics
-          </h1>
-
-          <p class="text-base sm:text-lg text-slate-300 max-w-xl mx-auto lg:mx-0 leading-relaxed">
-            Download verified car mods, offroad rock crawlers, laser-scanned tracks, and custom physics configs. Tested for v0.40 compatibility with zero broken textures.
-          </p>
-
-          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-2">
-            <a href="#mods" onclick="playAudio('click'); revTachometer('high')" class="px-8 py-4 btn-primary text-white font-extrabold rounded-2xl text-sm uppercase tracking-wider flex items-center gap-2">
-              <span>Browse 2,400+ Mods</span>
-              <span>↓</span>
-            </a>
-            <button type="button" onclick="playAudio('click'); openInstallModal()" class="px-7 py-4 glass text-white font-extrabold rounded-2xl text-sm hover:bg-white/10 transition-all flex items-center gap-2">
-              <span>📖 Installation Guide</span>
-            </button>
-          </div>
-
-          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/10 max-w-md mx-auto lg:mx-0 num-tabular">
-            <div>
-              <div id="hero-stat-mods" class="text-2xl font-black text-white">2,410+</div>
-              <div class="text-xs text-slate-400 font-semibold mt-0.5">Verified Mods</div>
-            </div>
-            <div>
-              <div class="text-2xl font-black theme-accent-text">1.8M+</div>
-              <div class="text-xs text-slate-400 font-semibold mt-0.5">Downloads</div>
-            </div>
-            <div>
-              <div id="discord-users" class="text-2xl font-black text-white">14,250</div>
-              <div class="text-xs text-slate-400 font-semibold mt-0.5">Discord Racers</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Live Tachometer Telemetry Widget -->
-        <div class="lg:col-span-5">
-          <div class="glass-strong holo-rim rounded-3xl p-6 sm:p-8 relative overflow-hidden num-tabular">
-            <div class="card-glare"></div>
-            
-            <div class="flex items-center justify-between mb-4">
-              <div>
-                <span class="text-[10px] font-black uppercase tracking-widest theme-accent-text">LIVE TELEMETRY HUD</span>
-                <h3 class="text-lg font-black text-white">Hirochi CCF GT3 Powertrain</h3>
-              </div>
-              <span id="hud-mode-label" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 font-bold text-xs border border-emerald-500/30">IDLE</span>
-            </div>
-
-            <!-- SVG Tachometer Gauge -->
-            <div class="relative w-64 h-40 mx-auto my-4 flex flex-col items-center justify-center">
-              <svg viewBox="0 0 140 90" class="w-full h-full overflow-visible">
-                <defs>
-                  <linearGradient id="tachGrad" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="var(--accent)" />
-                    <stop offset="100%" stop-color="var(--accent-secondary)" />
-                  </linearGradient>
-                </defs>
-                <!-- Gauge Background Arc -->
-                <path d="M 15 75 A 55 55 0 1 1 125 75" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="10" stroke-linecap="round" />
-                <!-- Gauge Active Arc -->
-                <path id="tach-arc" d="M 15 75 A 55 55 0 1 1 125 75" fill="none" stroke="url(#tachGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="176" stroke-dashoffset="140" class="transition-all duration-100" />
-                <!-- Tach Needle Pivot -->
-                <circle cx="70" cy="70" r="5" fill="#ffffff" />
-                <polygon id="tach-needle" points="70,70 67,25 73,25" fill="#ffffff" transform="translate(70, 70) rotate(-90) translate(-70, -70)" class="transition-transform duration-100" />
-              </svg>
-
-              <!-- Center RPM Readout -->
-              <div class="absolute bottom-1 text-center">
-                <div id="hud-rpm-readout" class="text-3xl font-black text-white tracking-tight">885</div>
-                <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400">RPM</div>
-              </div>
-            </div>
-
-            <!-- Interactive Rev / Blip Buttons -->
-            <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-white/10">
-              <button type="button" onclick="revTachometer('idle')" class="py-2.5 rounded-xl glass text-xs font-bold text-slate-300 hover:text-white transition-all">Idle (800)</button>
-              <button type="button" onclick="revTachometer('light-install')" class="py-2.5 rounded-xl glass text-xs font-bold text-amber-300 hover:text-white transition-all">Blip (4,500)</button>
-              <button type="button" onclick="revTachometer('high')" class="py-2.5 rounded-xl btn-primary text-white text-xs font-black uppercase tracking-wider">🔥 Redline</button>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <div class="section-divider my-10"></div>
-
-    <!-- Mod Packs Showcase Section -->
-    <section id="packs" class="py-8 reveal-section">
-      <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
-        <div>
-          <span class="text-xs font-black uppercase tracking-widest theme-accent-text">Curated Bundles</span>
-          <h2 class="text-3xl font-black text-white tracking-tight mt-1">📦 Verified Mod Packs</h2>
-        </div>
-        <p class="text-xs text-slate-400">Load an entire bundle of compatible mods directly into your Saved Garage with 1 click.</p>
+    <!-- Filter Category Pills, View Toggle & Custom Animated Sort Dropdown -->
+    <div class="pt-10 flex flex-col md:flex-row items-center justify-between gap-4 relative z-30">
+      <div class="flex items-center justify-center gap-2 flex-wrap">
+        <button data-filter="all" onclick="filterCategory('all')" class="cat-pill theme-pill-active px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all">All Mods</button>
+        <button data-filter="cars" onclick="filterCategory('cars')" class="cat-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all">🚗 Cars</button>
+        <button data-filter="trucks" onclick="filterCategory('trucks')" class="cat-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all">🛻 Trucks</button>
+        <button data-filter="maps" onclick="filterCategory('maps')" class="cat-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all">🗺️ Maps</button>
+        <button data-filter="other" onclick="filterCategory('other')" class="cat-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all">⚙️ Parts / FX</button>
       </div>
 
-      <div id="packs-wrapper" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Injected via JS -->
-        <div id="mod-packs-grid" class="contents"></div>
-      </div>
-    </section>
-
-    <div class="section-divider my-10"></div>
-
-    <!-- Mod of the Day / Spotlight Section -->
-    <section id="spotlight" class="py-8 reveal-section">
-      <div id="spotlight-container">
-        <!-- Rendered via JS -->
-      </div>
-    </section>
-
-    <div class="section-divider my-10"></div>
-
-    <!-- Main Mods Catalogue Section -->
-    <section id="mods" class="py-8 reveal-section">
-      
-      <!-- Filter Bar Header -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
-        <div>
-          <span class="text-xs font-black uppercase tracking-widest theme-accent-text">Explore Database</span>
-          <h2 class="text-3xl font-black text-white tracking-tight mt-1">🚗 BeamNG Mod Catalogue (<span id="mod-count" class="theme-accent-text">6</span>)</h2>
+      <div class="flex items-center gap-2 flex-wrap justify-center">
+        <div class="glass rounded-xl p-1 flex items-center gap-1">
+          <button id="view-grid-btn" type="button" onclick="setViewMode('grid')" class="px-2.5 py-1 rounded-lg text-xs font-bold theme-pill-active transition-all duration-200" title="Grid View">⊞ Grid</button>
+          <button id="view-list-btn" type="button" onclick="setViewMode('list')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all duration-200" title="Compact List View">☰ List</button>
         </div>
 
-        <!-- Category Filter Pills -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="filterCategory('all')" class="cat-pill theme-pill-active px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all" data-filter="all">All Mods</button>
-          <button type="button" onclick="filterCategory('cars')" class="cat-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all" data-filter="cars">Cars</button>
-          <button type="button" onclick="filterCategory('trucks')" class="cat-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all" data-filter="trucks">Trucks & Offroad</button>
-          <button type="button" onclick="filterCategory('maps')" class="cat-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all" data-filter="maps">Maps & Tracks</button>
-          <button type="button" onclick="filterCategory('other')" class="cat-pill glass px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all" data-filter="other">Parts & Physics</button>
-        </div>
-      </div>
+        <span id="active-theme-label" class="text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-xl glass theme-accent-text">Theme: Cyber Orange</span>
 
-      <!-- Secondary Filters: Game Build, FPS Friendly, Sort, Grid/List Toggle -->
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-8 p-4 rounded-2xl glass border border-white/10 num-tabular">
-        
-        <!-- Game Build Filter -->
-        <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-xs font-bold text-slate-400">Game Build:</span>
-          <button type="button" onclick="filterVersion('all')" class="ver-pill ver-pill-active px-3.5 py-1.5 rounded-xl text-xs font-bold border text-white transition-all" data-ver="all">All Builds</button>
-          <button type="button" onclick="filterVersion('0.40')" class="ver-pill glass px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition-all" data-ver="0.40">v0.40 Ready</button>
-          <button type="button" onclick="filterVersion('0.39')" class="ver-pill glass px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition-all" data-ver="0.39">v0.39</button>
-          <button type="button" onclick="filterVersion('0.40+')" class="ver-pill glass px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition-all" data-ver="0.40+">v0.40+</button>
-        </div>
-
-        <div class="flex items-center gap-3 flex-wrap">
-          <!-- FPS Friendly Filter Toggle -->
-          <button type="button" id="fps-friendly-toggle" onclick="toggleFpsFriendlyOnly()" class="glass px-3.5 py-1.5 rounded-xl text-xs font-bold text-emerald-300 hover:text-white transition-all">
-            ⚡ FPS Friendly Only
+        <!-- Custom Animated Sort Dropdown -->
+        <div class="relative" id="custom-sort-wrapper">
+          <button id="sort-dropdown-btn" type="button" onclick="toggleSortMenu(event)" class="glass hover:border-[var(--accent)] text-xs font-bold text-white px-3.5 py-2 rounded-xl flex items-center gap-2.5 transition-all">
+            <span id="sort-label-text">Featured Order</span>
+            <svg id="sort-chevron" class="w-3.5 h-3.5 theme-accent-text transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+            </svg>
           </button>
-
-          <!-- Custom Animated Sort Dropdown -->
-          <div class="relative">
-            <button type="button" onclick="toggleSortMenu(event)" class="glass px-3.5 py-2 rounded-xl text-xs font-bold text-white flex items-center gap-2 hover:bg-white/10 transition-colors">
-              <span>Sort: <strong id="sort-label-text" class="theme-accent-text">Default</strong></span>
-              <span id="sort-chevron" class="text-slate-400 transition-transform duration-200">▼</span>
+          <div id="sort-dropdown-menu" class="custom-dropdown-menu absolute right-0 mt-2 w-48 glass-strong rounded-2xl p-1.5 shadow-2xl border border-white/10 z-50">
+            <button type="button" data-sort="default" onclick="selectSortOption('default', 'Featured Order')" class="sort-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-white bg-white/10 flex items-center justify-between transition-colors">
+              <span>✨ Featured Order</span>
+              <span class="sort-check theme-accent-text text-[11px]">✓</span>
             </button>
-            <div id="sort-dropdown-menu" class="sort-menu absolute right-0 mt-2 w-48 glass-strong rounded-2xl p-2 shadow-2xl border border-white/15 z-50">
-              <button onclick="selectSortOption('default', 'Default')" class="sort-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-white bg-white/10 flex items-center justify-between transition-colors" data-sort="default"><span>Default Order</span><span class="sort-check">✓</span></button>
-              <button onclick="selectSortOption('rating', 'Highest Rated')" class="sort-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white flex items-center justify-between transition-colors" data-sort="rating"><span>Highest Rated</span><span class="sort-check hidden">✓</span></button>
-              <button onclick="selectSortOption('name', 'Alphabetical')" class="sort-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white flex items-center justify-between transition-colors" data-sort="name"><span>Alphabetical (A-Z)</span><span class="sort-check hidden">✓</span></button>
-            </div>
-          </div>
-
-          <!-- View Mode Toggle (Grid / List) -->
-          <div class="relative flex items-center bg-dark-950/80 p-1 rounded-xl border border-white/10">
-            <div id="view-pill-slider" class="absolute w-[64px] h-[30px] rounded-lg transition-transform duration-200" style="background: var(--accent);"></div>
-            <button id="view-grid-btn" type="button" onclick="setViewMode('grid')" class="relative z-10 flex-1 py-1 px-3 rounded-lg text-xs font-bold text-white transition-colors text-center">Grid</button>
-            <button id="view-list-btn" type="button" onclick="setViewMode('list')" class="relative z-10 flex-1 py-1 px-3 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-colors text-center">List</button>
+            <button type="button" data-sort="rating" onclick="selectSortOption('rating', 'Highest Rated ★')" class="sort-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white flex items-center justify-between transition-colors">
+              <span>⭐ Highest Rated ★</span>
+              <span class="sort-check hidden theme-accent-text text-[11px]">✓</span>
+            </button>
+            <button type="button" data-sort="name" onclick="selectSortOption('name', 'Alphabetical (A-Z)')" class="sort-opt w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white flex items-center justify-between transition-colors">
+              <span>🔤 Alphabetical (A-Z)</span>
+              <span class="sort-check hidden theme-accent-text text-[11px]">✓</span>
+            </button>
           </div>
         </div>
+      </div>
+    </div>
 
+    <!-- BeamNG Game Version & Performance Filter Pills -->
+    <div class="pt-4 flex items-center justify-center md:justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Build:</span>
+        <button data-ver="all" onclick="filterVersion('all')" class="ver-pill ver-pill-active px-3.5 py-1.5 rounded-xl text-xs font-bold border border-white/10 text-slate-200 transition-all">All Builds</button>
+        <button data-ver="0.40" onclick="filterVersion('0.40')" class="ver-pill glass px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition-all">0.40 Ready</button>
+        <button data-ver="0.39" onclick="filterVersion('0.39')" class="ver-pill glass px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition-all">0.39 Ready</button>
+        <button data-ver="0.38+" onclick="filterVersion('0.38+')" class="ver-pill glass px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition-all">0.38+</button>
+        <button id="fps-friendly-toggle" type="button" onclick="toggleFpsFriendlyOnly()" class="glass px-3.5 py-1.5 rounded-xl text-xs font-bold text-emerald-300 hover:text-white transition-all">⚡ FPS Friendly Only</button>
+      </div>
+      <span class="text-[11px] text-slate-400">Select up to <strong class="text-white">2 VS</strong> boxes on cards to compare specs.</span>
+    </div>
+
+    <p id="search-empty" class="hidden mt-12 text-center text-slate-400 text-lg glass rounded-2xl p-8 max-w-md mx-auto">😕 No mods match your current search, category, or build filter.</p>
+
+    <!-- Latest Mods Section (with spacious search bar right above heading) -->
+    <section id="mods" class="pt-12 reveal-section">
+      <div class="mb-6">
+        <form role="search" onsubmit="return false;">
+          <label class="glass-strong flex items-center gap-3 rounded-2xl px-4 py-3.5 focus-within:border-[var(--accent)] transition-all">
+            <span aria-hidden="true" class="theme-accent-text text-base shrink-0">🔍</span>
+            <input id="mod-search" type="search" autocomplete="off" placeholder="Search mods by name, creator, map, or feature (press '/' to focus)..." class="w-full bg-transparent outline-none text-sm sm:text-base text-white placeholder:text-slate-500" />
+            <button type="button" onclick="clearModSearch()" class="text-xs font-bold text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-white/5 shrink-0">Clear</button>
+          </label>
+        </form>
       </div>
 
-      <!-- Catalogue Mods Grid -->
-      <div id="latest-mods-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
-        <!-- Rendered via JS -->
-      </div>
-
-      <!-- Empty Search State -->
-      <div id="search-empty" class="hidden glass rounded-3xl p-12 text-center mt-6">
-        <div class="text-4xl mb-3">🔍</div>
-        <h3 class="text-xl font-black text-white">No matching mods found</h3>
-        <p class="text-xs text-slate-400 mt-1 mb-6">Try searching for another keyword or reset filters.</p>
-        <button type="button" onclick="clearModSearch(); filterCategory('all'); filterVersion('all')" class="px-6 py-3 btn-primary text-white text-xs font-bold rounded-xl uppercase tracking-wider">Reset All Filters</button>
-      </div>
-
-    </section>
-
-    <div class="section-divider my-10"></div>
-
-    <!-- Trending Community Mods Section -->
-    <section class="py-8 reveal-section">
-      <div class="flex items-center justify-between mb-6">
+      <div class="flex items-end justify-between mb-8">
         <div>
-          <span class="text-xs font-black uppercase tracking-widest theme-accent-text">Community Favorites</span>
-          <h2 class="text-3xl font-black text-white tracking-tight mt-1">📈 Trending This Week</h2>
+          <h2 class="text-3xl font-black text-white">🏎️ Latest mods</h2>
+          <p class="text-slate-400 text-sm mt-1">Click any mod card to inspect specs, check PC FPS impact, rate it, or download.</p>
         </div>
       </div>
-      <div id="trending-mods-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <!-- Rendered via JS -->
-      </div>
+
+      <div id="latest-mods-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 transition-all duration-300"></div>
     </section>
 
-    <div class="section-divider my-10"></div>
-
-    <!-- Virtual Dyno & Gearing Lab (Metric / European Units) -->
-    <section id="garage" class="py-12 reveal-section">
-      <div class="glass-strong holo-rim rounded-3xl p-6 sm:p-10 relative overflow-hidden num-tabular">
-        <div class="card-glare"></div>
-
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
+    <!-- Curated Mod Packs Section (only shown when packs exist) -->
+    <div id="packs-wrapper" class="hidden">
+      <div class="section-divider mt-20"></div>
+      <section id="packs" class="pt-20 reveal-section">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8">
           <div>
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass border border-white/10 text-xs font-bold theme-accent-text mb-2">
-              <span>⚙️ Interactive Virtual Dyno</span>
-            </div>
-            <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight">Virtual Dyno & Gearing Lab</h2>
-            <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-xl">Tune horsepower, turbo BAR boost, final drive gear ratios, and drivetrain layouts to calculate estimated KM/H top speed and 0-100 km/h acceleration.</p>
-          </div>
-
-          <!-- Drivetrain Layout Switcher -->
-          <div class="flex items-center gap-1.5 bg-dark-950/80 p-1.5 rounded-2xl border border-white/10 self-start lg:self-auto">
-            <button type="button" onclick="setDynoDrivetrain('RWD')" class="dt-pill theme-pill-active px-3 py-1 rounded-lg text-xs font-extrabold" data-dt="RWD">RWD</button>
-            <button type="button" onclick="setDynoDrivetrain('AWD')" class="dt-pill glass px-3 py-1 rounded-lg text-xs font-bold text-slate-300" data-dt="AWD">AWD</button>
-            <button type="button" onclick="setDynoDrivetrain('FWD')" class="dt-pill glass px-3 py-1 rounded-lg text-xs font-bold text-slate-300" data-dt="FWD">FWD</button>
+            <h2 class="text-3xl font-black text-white">📦 Curated Mod Packs</h2>
+            <p class="text-slate-400 text-sm mt-1">One-click loadouts that add matching mods straight into your Saved Garage.</p>
           </div>
         </div>
+        <div id="mod-packs-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+      </section>
+    </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          
-          <!-- Sliders Form -->
-          <div class="lg:col-span-6 space-y-6">
-            
-            <!-- Horsepower Slider -->
-            <div class="glass rounded-2xl p-5 border border-white/10">
-              <div class="flex justify-between items-center mb-2">
-                <span class="text-xs font-bold text-slate-300">Engine Power Output</span>
-                <span id="hp-val" class="text-sm font-black theme-accent-text">650 HP</span>
+    <div class="section-divider mt-20"></div>
+
+    <!-- Rotating Spotlight Carousel Section -->
+    <section id="spotlight" class="pt-20 reveal-section">
+      <div id="spotlight-container"></div>
+    </section>
+
+    <div class="section-divider mt-20"></div>
+
+    <!-- Trending Section -->
+    <section id="trending" class="pt-20 reveal-section">
+      <div class="mb-8">
+        <h2 class="text-3xl font-black text-white">📈 Trending</h2>
+        <p class="text-slate-400 text-sm mt-1">Most downloaded community favorites this week</p>
+      </div>
+      <div id="trending-mods-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+    </section>
+
+    <div class="section-divider mt-20"></div>
+
+    <!-- Interactive Vehicle Dyno, Drivetrain & Gear Ratio Lab (Metric / European Units) -->
+    <section id="garage" class="pt-20 reveal-section">
+      <div class="glass-strong rounded-3xl p-8 relative overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold uppercase tracking-widest theme-accent-text bg-white/5 px-3 py-1 rounded-full border border-white/10">Interactive Telemetry · Metric</span>
+          <div class="flex gap-2">
+            <button onclick="applyDynoPreset(320, 0.55, 'RWD', 3.7)" class="px-3 py-1 rounded-lg glass text-[11px] font-bold text-slate-300 hover:text-white">Street</button>
+            <button onclick="applyDynoPreset(680, 1.52, 'AWD', 4.1)" class="px-3 py-1 rounded-lg glass text-[11px] font-bold text-slate-300 hover:text-white">Track</button>
+            <button onclick="applyDynoPreset(1150, 2.90, 'AWD', 3.1)" class="px-3 py-1 rounded-lg glass text-[11px] font-bold text-rose-400 hover:bg-rose-500/10">Drag Strip 🔥</button>
+          </div>
+        </div>
+        <h2 class="text-3xl font-black text-white">⚡ BeamNG Virtual Dyno &amp; Gearing Lab</h2>
+        <p class="text-slate-400 text-sm mt-1">Tune engine power, turbo boost (BAR), drivetrain layout, and final drive ratio.</p>
+
+        <div class="grid lg:grid-cols-3 gap-8 mt-8 items-center num-tabular">
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-xs font-bold uppercase text-slate-300">
+                <span>Crank Horsepower</span>
+                <span id="hp-val" class="theme-accent-text">450 HP</span>
               </div>
-              <input id="hp-slider" type="range" min="150" max="1400" step="25" value="650" oninput="updateDyno()" class="w-full cursor-pointer" style="accent-color: var(--accent);" />
-              <div class="flex justify-between text-[10px] text-slate-500 mt-1.5">
-                <span>150 HP (Stock)</span>
-                <span>700 HP (Tuned)</span>
-                <span>1400 HP (Monster)</span>
-              </div>
+              <input id="hp-slider" type="range" min="150" max="1400" value="450" class="w-full mt-1.5 cursor-pointer" style="accent-color: var(--accent);" oninput="updateDyno()" />
             </div>
 
-            <!-- Turbo Boost Slider -->
-            <div class="glass rounded-2xl p-5 border border-white/10">
-              <div class="flex justify-between items-center mb-2">
-                <span class="text-xs font-bold text-slate-300">Turbocharger Boost Pressure</span>
-                <span id="bar-val" class="text-sm font-black text-cyan-400">1.50 BAR</span>
+            <div>
+              <div class="flex justify-between text-xs font-bold uppercase text-slate-300">
+                <span>Turbo Boost Pressure</span>
+                <span id="bar-val" class="theme-accent-text">0.97 BAR</span>
               </div>
-              <input id="bar-slider" type="range" min="50" max="350" step="10" value="150" oninput="updateDyno()" class="w-full cursor-pointer" style="accent-color: var(--accent);" />
-              <div class="flex justify-between text-[10px] text-slate-500 mt-1.5">
-                <span>0.5 BAR (Low)</span>
-                <span>2.0 BAR (High)</span>
-                <span>3.5 BAR (Overboost)</span>
-              </div>
+              <input id="bar-slider" type="range" min="0" max="310" value="97" class="w-full mt-1.5 cursor-pointer" style="accent-color: var(--accent);" oninput="updateDyno()" />
             </div>
 
-            <!-- Gear Ratio Slider -->
-            <div class="glass rounded-2xl p-5 border border-white/10">
-              <div class="flex justify-between items-center mb-2">
-                <span class="text-xs font-bold text-slate-300">Final Drive Ratio</span>
-                <span id="gear-val" class="text-sm font-black text-emerald-400">3.73 : 1 (Balanced)</span>
+            <div>
+              <div class="flex justify-between text-xs font-bold uppercase text-slate-300">
+                <span>Final Drive Ratio</span>
+                <span id="gear-val" class="theme-accent-text">3.73 : 1 (Balanced)</span>
               </div>
-              <input id="gear-slider" type="range" min="250" max="480" step="5" value="373" oninput="updateDyno()" class="w-full cursor-pointer" style="accent-color: var(--accent);" />
-              <div class="flex justify-between text-[10px] text-slate-500 mt-1.5">
-                <span>2.50 (Top Speed)</span>
-                <span>3.73 (Balanced)</span>
-                <span>4.80 (Short Drift)</span>
-              </div>
+              <input id="gear-slider" type="range" min="260" max="490" value="373" class="w-full mt-1.5 cursor-pointer" style="accent-color: var(--accent);" oninput="updateDyno()" />
             </div>
 
-            <!-- Quick Tune Presets -->
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[11px] font-bold text-slate-400">Quick Presets:</span>
-              <button type="button" onclick="applyDynoPreset(450, 1.1, 'RWD', 3.73)" class="px-3 py-1.5 glass rounded-xl text-xs font-bold text-white hover:border-[var(--accent)]">Stock Street</button>
-              <button type="button" onclick="applyDynoPreset(850, 2.2, 'AWD', 3.42)" class="px-3 py-1.5 glass rounded-xl text-xs font-bold text-white hover:border-[var(--accent)]">Time Attack AWD</button>
-              <button type="button" onclick="applyDynoPreset(1100, 2.8, 'RWD', 4.10)" class="px-3 py-1.5 glass rounded-xl text-xs font-bold text-white hover:border-[var(--accent)]">Drift King</button>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span class="text-xs font-bold uppercase text-slate-400">Drivetrain:</span>
+              <div class="flex gap-1.5">
+                <button type="button" data-dt="RWD" onclick="setDynoDrivetrain('RWD')" class="dt-pill theme-pill-active px-3 py-1 rounded-lg text-xs font-extrabold">RWD</button>
+                <button type="button" data-dt="AWD" onclick="setDynoDrivetrain('AWD')" class="dt-pill glass px-3 py-1 rounded-lg text-xs font-bold text-slate-300">AWD</button>
+                <button type="button" data-dt="FWD" onclick="setDynoDrivetrain('FWD')" class="dt-pill glass px-3 py-1 rounded-lg text-xs font-bold text-slate-300">FWD</button>
+              </div>
             </div>
-
           </div>
 
-          <!-- Dyno Telemetry Output Card -->
-          <div class="lg:col-span-6 space-y-4">
-            <div class="grid grid-cols-2 gap-4">
-              <div class="glass rounded-2xl p-6 text-center border border-white/10">
-                <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Est. Top Speed</div>
-                <div id="top-speed" class="text-3xl sm:text-4xl font-black text-white">312 KM/H</div>
-                <div class="text-[11px] text-slate-500 mt-1">Autobahn Simulation</div>
-              </div>
-              <div class="glass rounded-2xl p-6 text-center border border-white/10">
-                <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">0 - 100 KM/H</div>
-                <div id="zero-hundred" class="text-3xl sm:text-4xl font-black theme-accent-text">3.1s</div>
-                <div class="text-[11px] text-slate-500 mt-1">Launch Traction Model</div>
-              </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 border border-white/5 flex flex-col justify-center text-center">
+              <div class="text-[11px] text-slate-400 uppercase font-bold">Top Speed</div>
+              <div id="top-speed" class="text-2xl sm:text-3xl font-black gradient-text mt-1">286 KM/H</div>
+              <div class="text-xs text-slate-500 mt-2">0–100 km/h: <span id="zero-hundred" class="text-slate-200 font-bold">3.9s</span></div>
             </div>
 
-            <div class="glass rounded-2xl p-6 flex items-center justify-between border border-white/10">
-              <div>
-                <span class="text-xs font-bold text-slate-400">Engine Tuning Status</span>
-                <div id="dyno-status" class="text-emerald-400 font-black text-base mt-2">STABLE TUNE</div>
-              </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 flex flex-col justify-center text-center">
+              <div class="text-[11px] text-slate-400 uppercase font-bold">Block &amp; Grip</div>
+              <div id="dyno-status" class="text-emerald-400 font-black text-base mt-2">STABLE TUNE</div>
               <p id="dyno-sub" class="text-[11px] text-slate-500 mt-2">Torque: <span id="torque-val" class="text-slate-200 font-bold">558 Nm</span></p>
             </div>
           </div>
@@ -793,7 +737,7 @@
           <p class="text-slate-300 max-w-lg mx-auto mt-4 mb-8 text-lg">Mod requests, support, and exclusive previews live in our Discord server.</p>
           <div class="flex flex-wrap items-center justify-center gap-3">
             <a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" onclick="playAudio('click')" class="inline-flex px-10 py-4 bg-white text-slate-900 font-extrabold rounded-2xl hover:bg-orange-50 transition-all text-base shadow-xl">Join the Discord</a>
-            <button type="button" onclick="playAudio('click'); openRequestModal('Mod Request')" class="inline-flex px-8 py-4 glass text-white font-extrabold rounded-2xl hover:bg-white/10 transition-all text-base">📝 Request a Mod</button>
+            <button type="button" onclick="openRequestModal('Mod Request')" class="inline-flex px-8 py-4 glass text-white font-extrabold rounded-2xl hover:bg-white/10 transition-all text-base">📝 Request a Mod</button>
           </div>
         </div>
       </div>
@@ -804,16 +748,16 @@
   <!-- Sign In / Sign Up & Per-Account Profile Modal -->
   <div id="auth-modal" onclick="closeAuthModal()" class="fixed inset-0 z-[75] bg-black/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-200 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="glass-strong rounded-3xl max-w-sm w-full p-6 sm:p-7 relative border border-[var(--accent-border)] max-h-[90vh] overflow-y-auto">
-      <button type="button" onclick="playAudio('click'); closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-bold">✕</button>
+      <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-bold">✕</button>
 
       <div id="auth-signed-out-view">
         <div class="flex gap-2 mb-5 p-1 rounded-xl glass">
-          <button id="auth-mode-signin" type="button" onclick="playAudio('click'); setAuthMode('signin')" class="flex-1 py-2 rounded-lg text-xs font-extrabold theme-pill-active transition-all">Sign In</button>
-          <button id="auth-mode-signup" type="button" onclick="playAudio('click'); setAuthMode('signup')" class="flex-1 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all">Sign Up</button>
+          <button id="auth-mode-signin" type="button" onclick="setAuthMode('signin')" class="flex-1 py-2 rounded-lg text-xs font-extrabold theme-pill-active transition-all">Sign In</button>
+          <button id="auth-mode-signup" type="button" onclick="setAuthMode('signup')" class="flex-1 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all">Sign Up</button>
         </div>
 
         <h3 id="auth-heading" class="text-xl font-black text-white">Welcome back</h3>
-        <p id="auth-sub" class="text-xs text-slate-400 mt-1 mb-4">Your account, Saved Garage & PC spec profile are remembered in this browser.</p>
+        <p id="auth-sub" class="text-xs text-slate-400 mt-1 mb-4">Your account, Saved Garage &amp; PC spec profile are remembered in this browser.</p>
 
         <form onsubmit="submitAuthForm(event)" class="space-y-3.5">
           <div>
@@ -829,7 +773,7 @@
             <span>Remember me on this browser</span>
           </label>
           <p id="auth-error" class="hidden text-xs text-rose-400 font-semibold"></p>
-          <button id="auth-submit-btn" type="submit" onclick="playAudio('click')" class="w-full py-3 btn-primary text-white font-extrabold rounded-xl text-xs uppercase tracking-wider">Sign In</button>
+          <button id="auth-submit-btn" type="submit" class="w-full py-3 btn-primary text-white font-extrabold rounded-xl text-xs uppercase tracking-wider">Sign In</button>
         </form>
       </div>
 
@@ -844,17 +788,17 @@
           <div>
             <label class="block text-[11px] font-bold text-slate-400 mb-1">Driver Avatar Badge</label>
             <div class="grid grid-cols-5 gap-1.5" id="avatar-picker">
-              <button type="button" onclick="playAudio('click'); saveProfileField('avatar', '🏎️')" class="py-2 rounded-xl glass text-lg hover:border-[var(--accent)]">🏎️</button>
-              <button type="button" onclick="playAudio('click'); saveProfileField('avatar', '🛻')" class="py-2 rounded-xl glass text-lg hover:border-[var(--accent)]">🛻</button>
-              <button type="button" onclick="playAudio('click'); saveProfileField('avatar', '🏁')" class="py-2 rounded-xl glass text-lg hover:border-[var(--accent)]">🏁</button>
-              <button type="button" onclick="playAudio('click'); saveProfileField('avatar', '🔥')" class="py-2 rounded-xl glass text-lg hover:border-[var(--accent)]">🔥</button>
-              <button type="button" onclick="playAudio('click'); saveProfileField('avatar', '⚡')" class="py-2 rounded-xl glass text-lg hover:border-[var(--accent)]">⚡</button>
+              <button type="button" onclick="saveProfileField('avatar', '🏎️')" class="py-2 rounded-xl glass text-lg hover:border-[var(--accent)]">🏎️</button>
+              <button type="button" onclick="saveProfileField('avatar', '🛻')" class="py-2 rounded-xl glass text-lg hover:border-[var(--accent)]">🛻</button>
+              <button type="button" onclick="saveProfileField('avatar', '🏁')" class="py-2 rounded-xl glass text-lg hover:border-[var(--accent)]">🏁</button>
+              <button type="button" onclick="saveProfileField('avatar', '🔥')" class="py-2 rounded-xl glass text-lg hover:border-[var(--accent)]">🔥</button>
+              <button type="button" onclick="saveProfileField('avatar', '⚡')" class="py-2 rounded-xl glass text-lg hover:border-[var(--accent)]">⚡</button>
             </div>
           </div>
 
           <div>
             <label class="block text-[11px] font-bold text-slate-400 mb-1">Favorite BeamNG Map</label>
-            <select id="profile-fav-map" onchange="playAudio('click'); saveProfileField('favMap', this.value)" class="w-full bg-dark-950/80 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none">
+            <select id="profile-fav-map" onchange="saveProfileField('favMap', this.value)" class="w-full bg-dark-950/80 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none">
               <option value="West Coast, USA">West Coast, USA</option>
               <option value="Hirochi Raceway">Hirochi Raceway</option>
               <option value="Italy">Italy</option>
@@ -866,7 +810,7 @@
 
           <div>
             <label class="block text-[11px] font-bold text-slate-400 mb-1">PC Spec Tier (FPS Estimator)</label>
-            <select id="profile-pc-tier" onchange="playAudio('click'); saveProfileField('pcTier', this.value)" class="w-full bg-dark-950/80 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none">
+            <select id="profile-pc-tier" onchange="saveProfileField('pcTier', this.value)" class="w-full bg-dark-950/80 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none">
               <option value="low">Low-End / Laptop (8-16GB RAM)</option>
               <option value="mid" selected>Mid-Range Gaming PC</option>
               <option value="high">High-End Rig (32GB+ RAM / RTX)</option>
@@ -875,9 +819,9 @@
         </div>
 
         <div class="flex flex-col gap-2 pt-2">
-          <button type="button" onclick="playAudio('click'); closeAuthModal(); openSavedGarage();" class="w-full py-2.5 btn-primary text-white text-xs font-bold rounded-xl">Open My Saved Garage</button>
-          <a id="staff-console-link" href="admin.html" onclick="playAudio('click')" class="hidden w-full py-2.5 glass theme-accent-text text-xs font-bold rounded-xl hover:bg-white/5 text-center">Open Staff Console</a>
-          <button type="button" onclick="playAudio('click'); signOutUser()" class="w-full py-2.5 glass text-rose-300 hover:text-white text-xs font-bold rounded-xl">Sign Out & Forget</button>
+          <button type="button" onclick="closeAuthModal(); openSavedGarage();" class="w-full py-2.5 btn-primary text-white text-xs font-bold rounded-xl">Open My Saved Garage</button>
+          <a id="staff-console-link" href="admin.html" class="hidden w-full py-2.5 glass theme-accent-text text-xs font-bold rounded-xl hover:bg-white/5 text-center">Open Staff Console</a>
+          <button type="button" onclick="signOutUser()" class="w-full py-2.5 glass text-rose-300 hover:text-white text-xs font-bold rounded-xl">Sign Out &amp; Forget</button>
         </div>
       </div>
     </div>
@@ -886,7 +830,7 @@
   <!-- User Mod Request / Bug Report Modal -->
   <div id="request-modal" onclick="closeRequestModal()" class="fixed inset-0 z-[75] bg-black/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-200 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="glass-strong rounded-3xl max-w-md w-full p-6 sm:p-7 relative border border-[var(--accent-border)]">
-      <button type="button" onclick="playAudio('click'); closeRequestModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-bold">✕</button>
+      <button type="button" onclick="closeRequestModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-bold">✕</button>
       <span class="text-[10px] font-bold uppercase tracking-widest theme-accent-text bg-white/5 px-3 py-1 rounded-full border border-white/10">Staff Queue</span>
       <h3 id="req-modal-heading" class="text-xl font-black text-white mt-2">📝 Request a Mod / Report Bug</h3>
       <p class="text-xs text-slate-400 mt-1 mb-4">Submissions go straight into the Staff Panel's Requested Mods queue.</p>
@@ -919,8 +863,8 @@
           <textarea id="req-notes" rows="3" required placeholder="Describe features, config ideas, or the issue..." class="w-full bg-dark-950/80 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white outline-none focus:border-[var(--accent)]"></textarea>
         </div>
         <div class="flex gap-2 pt-2">
-          <button type="submit" onclick="playAudio('click')" class="flex-1 py-3 btn-primary text-white text-xs font-extrabold rounded-xl">Submit to Staff</button>
-          <button type="button" onclick="playAudio('click'); copyFormattedRequest()" class="px-4 py-3 glass text-slate-200 hover:text-white text-xs font-bold rounded-xl">📋 Copy</button>
+          <button type="submit" class="flex-1 py-3 btn-primary text-white text-xs font-extrabold rounded-xl">Submit to Staff</button>
+          <button type="button" onclick="copyFormattedRequest()" class="px-4 py-3 glass text-slate-200 hover:text-white text-xs font-bold rounded-xl">📋 Copy</button>
         </div>
       </form>
     </div>
@@ -930,7 +874,7 @@
   <div id="compare-drawer" class="fixed bottom-6 inset-x-4 z-50 max-w-3xl mx-auto glass-strong rounded-2xl p-4 shadow-2xl border border-[var(--accent)] hidden">
     <div class="flex items-center justify-between gap-2 mb-3">
       <span class="text-xs font-black uppercase tracking-wider theme-accent-text">⚔️ Mod Spec Comparison</span>
-      <button type="button" onclick="playAudio('click'); clearCompareList()" class="text-xs font-bold text-slate-400 hover:text-white">Clear VS ✕</button>
+      <button type="button" onclick="clearCompareList()" class="text-xs font-bold text-slate-400 hover:text-white">Clear VS ✕</button>
     </div>
     <div id="compare-slots" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs num-tabular"></div>
   </div>
@@ -944,14 +888,14 @@
             <h3 id="garage-owner-title" class="text-xl font-black text-white">♥ Saved Garage</h3>
             <p class="text-xs text-slate-400 mt-0.5 num-tabular">Combined size: <span id="garage-total-size" class="theme-accent-text font-bold">0 MB</span></p>
           </div>
-          <button type="button" onclick="playAudio('click'); closeSavedGarage()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
+          <button type="button" onclick="closeSavedGarage()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
         </div>
 
         <!-- PC Spec Tier & FPS Impact Estimator -->
         <div class="mt-4 p-3.5 rounded-2xl glass border border-white/10 space-y-2 num-tabular">
           <div class="flex items-center justify-between text-xs">
             <span class="font-bold text-slate-300">PC Spec Tier:</span>
-            <select id="garage-pc-select" onchange="playAudio('click'); saveProfileField('pcTier', this.value); renderSavedGarageList();" class="bg-dark-950 border border-white/10 rounded-lg px-2 py-1 text-xs font-bold text-white outline-none">
+            <select id="garage-pc-select" onchange="saveProfileField('pcTier', this.value); renderSavedGarageList();" class="bg-dark-950 border border-white/10 rounded-lg px-2 py-1 text-xs font-bold text-white outline-none">
               <option value="low">Low-End / Laptop</option>
               <option value="mid">Mid-Range PC</option>
               <option value="high">High-End Rig</option>
@@ -963,7 +907,7 @@
         <div id="garage-items-list" class="mt-4 space-y-3"></div>
       </div>
       <div class="pt-4 border-t border-white/10 flex justify-end">
-        <button type="button" onclick="playAudio('click'); closeSavedGarage()" class="w-full py-3 glass text-slate-200 hover:text-white text-xs font-bold rounded-xl">Close</button>
+        <button type="button" onclick="closeSavedGarage()" class="w-full py-3 glass text-slate-200 hover:text-white text-xs font-bold rounded-xl">Close</button>
       </div>
     </div>
   </div>
@@ -974,7 +918,7 @@
       <div class="flex items-center gap-2.5 pb-3 border-b border-white/10">
         <span class="theme-accent-text text-sm">⌘</span>
         <input id="cmd-input" type="text" oninput="renderCommandResults()" placeholder="Jump to a mod, load a Mod Pack, switch theme..." class="w-full bg-transparent outline-none text-sm text-white placeholder:text-slate-500" />
-        <button type="button" onclick="playAudio('click'); closeCommandPalette()" class="text-[11px] font-bold text-slate-400 hover:text-white px-2 py-0.5 rounded bg-white/5">ESC</button>
+        <button type="button" onclick="closeCommandPalette()" class="text-[11px] font-bold text-slate-400 hover:text-white px-2 py-0.5 rounded bg-white/5">ESC</button>
       </div>
       <div id="cmd-results" class="mt-3 max-h-72 overflow-y-auto space-y-1"></div>
     </div>
@@ -1003,7 +947,7 @@
             <span class="text-[10px] font-bold uppercase tracking-wider text-white/90 bg-black/60 backdrop-blur px-2.5 py-1 rounded-lg border border-white/10 group-hover:border-[var(--accent)] transition-colors">🔍 Zoom</span>
             <button id="modal-orbit-btn" type="button" onclick="event.stopPropagation(); toggleModalOrbit()" class="hidden text-[10px] font-bold uppercase tracking-wider text-white/90 bg-black/60 backdrop-blur px-2.5 py-1 rounded-lg border border-white/10 hover:border-[var(--accent)] transition-colors">🔄 Auto-Orbit</button>
           </div>
-          <button type="button" onclick="event.stopPropagation(); playAudio('click'); closeModModal()" class="w-8 h-8 rounded-full bg-black/65 hover:bg-black/90 text-slate-300 hover:text-white text-sm font-bold flex items-center justify-center">✕</button>
+          <button type="button" onclick="event.stopPropagation(); closeModModal()" class="w-8 h-8 rounded-full bg-black/65 hover:bg-black/90 text-slate-300 hover:text-white text-sm font-bold flex items-center justify-center">✕</button>
         </div>
       </div>
 
@@ -1022,13 +966,13 @@
             <span id="modal-game-ver" class="text-[10px] font-bold uppercase tracking-widest text-emerald-300 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/25">0.40 Ready</span>
             <span id="modal-perf-badge" class="text-[10px] font-bold uppercase tracking-widest text-sky-300 bg-sky-500/10 px-3 py-1 rounded-full border border-sky-500/25">⚡ FPS Friendly</span>
           </div>
-          <button id="modal-fav-btn" type="button" onclick="playAudio('click'); toggleSavedGarage(activeMod?.id)" class="px-3 py-1 rounded-full glass text-xs font-bold text-rose-300 hover:text-white">♡ Save</button>
+          <button id="modal-fav-btn" type="button" onclick="toggleSavedGarage(activeMod?.id)" class="px-3 py-1 rounded-full glass text-xs font-bold text-rose-300 hover:text-white">♡ Save</button>
         </div>
 
         <h3 id="modal-title" class="text-2xl font-black text-white mt-3">Mod Title</h3>
         <p id="modal-author" class="text-xs text-slate-400 mt-1">by Author</p>
 
-        <div id="modal-desc" class="text-sm text-slate-300 leading-relaxed mt-4">Description details.</div>
+        <p id="modal-desc" class="text-sm text-slate-300 leading-relaxed mt-4">Description details.</p>
 
         <div class="mt-5 p-4 rounded-xl glass border border-white/5 flex items-center justify-between text-xs num-tabular">
           <div><span class="text-slate-400">Size:</span> <span id="modal-size" class="text-white font-bold">0 MB</span></div>
@@ -1062,9 +1006,9 @@
         </div>
 
         <div class="mt-6 flex flex-wrap items-center gap-2.5">
-          <button id="modal-dl-btn" onclick="playAudio('click'); startSimulatedDownload()" class="flex-1 min-w-[140px] py-3.5 btn-primary text-white text-xs font-bold uppercase tracking-wider rounded-xl">Download Mod</button>
-          <button type="button" onclick="playAudio('click'); copyActiveModLink()" class="px-4 py-3.5 glass text-white text-xs font-bold rounded-xl hover:bg-white/10 transition-colors">🔗 Copy Link</button>
-          <button onclick="playAudio('click'); closeModModal()" class="px-4 py-3.5 glass text-slate-300 text-xs font-bold rounded-xl hover:bg-white/5">Close</button>
+          <button id="modal-dl-btn" onclick="startSimulatedDownload()" class="flex-1 min-w-[140px] py-3.5 btn-primary text-white text-xs font-bold uppercase tracking-wider rounded-xl">Download Mod</button>
+          <button type="button" onclick="copyActiveModLink()" class="px-4 py-3.5 glass text-white text-xs font-bold rounded-xl hover:bg-white/10 transition-colors">🔗 Copy Link</button>
+          <button onclick="closeModModal()" class="px-4 py-3.5 glass text-slate-300 text-xs font-bold rounded-xl hover:bg-white/5">Close</button>
         </div>
       </div>
     </div>
@@ -1075,7 +1019,7 @@
     <div onclick="event.stopPropagation()" class="glass-strong rounded-3xl max-w-3xl w-full p-4 sm:p-6 relative">
       <div class="flex items-center justify-between gap-3 mb-3">
         <span id="lightbox-caption" class="text-sm font-bold text-white truncate">Mod Preview</span>
-        <button type="button" onclick="playAudio('click'); closeLightbox()" class="px-3 py-1 rounded-xl glass text-xs font-bold text-slate-300 hover:text-white">✕ Close</button>
+        <button type="button" onclick="closeLightbox()" class="px-3 py-1 rounded-xl glass text-xs font-bold text-slate-300 hover:text-white">✕ Close</button>
       </div>
       <div id="lightbox-stage" class="aspect-video rounded-2xl bg-gradient-to-br from-orange-950 via-dark-850 to-black flex flex-col items-center justify-center p-6 text-center border border-white/10">
         <img id="lightbox-img" src="" alt="" class="hidden w-full h-full object-contain rounded-xl" />
@@ -1091,8 +1035,8 @@
   <!-- How to Install Modal -->
   <div id="install-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300">
     <div class="glass-strong rounded-3xl max-w-lg w-full p-6 sm:p-8 relative transform scale-95 transition-transform duration-300" id="install-box">
-      <button onclick="playAudio('click'); closeInstallModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl font-bold">✕</button>
-      <span class="text-[10px] font-bold uppercase tracking-widest theme-accent-text bg-white/5 px-3 py-1 rounded-full border border-white/10">Setup & Troubleshooting</span>
+      <button onclick="closeInstallModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl font-bold">✕</button>
+      <span class="text-[10px] font-bold uppercase tracking-widest theme-accent-text bg-white/5 px-3 py-1 rounded-full border border-white/10">Setup &amp; Troubleshooting</span>
       <h3 class="text-2xl font-black text-white mt-3">📥 How to Install BeamNG.drive Mods</h3>
       <p class="text-xs text-slate-400 mt-1">Follow these steps to install mods cleanly and fix broken textures or conflicts.</p>
 
@@ -1101,16 +1045,16 @@
           <strong class="text-white">Keep the <code class="text-orange-300">.zip</code> zipped:</strong> Place the downloaded <code class="text-orange-300">.zip</code> directly into your <code class="text-orange-300">Documents\BeamNG.drive\mods</code> folder without extracting unless instructed otherwise.
         </li>
         <li>
-          <strong class="text-white">Enable in Repository:</strong> Open BeamNG.drive, go to <strong class="text-white">Repository -> Mod Manager</strong>, and verify the mod is enabled for your game build.
+          <strong class="text-white">Enable in Repository:</strong> Open BeamNG.drive, go to <strong class="text-white">Repository -&gt; Mod Manager</strong>, and verify the mod is enabled for your game build.
         </li>
         <li>
-          <strong class="text-white">Clear Cache if needed:</strong> Close BeamNG.drive, open the <strong class="text-white">BeamNG Launcher</strong>, select <strong class="text-white">Support Tools -> Clear Cache</strong>, and launch the game.
+          <strong class="text-white">Clear Cache if needed:</strong> Close BeamNG.drive, open the <strong class="text-white">BeamNG Launcher</strong>, select <strong class="text-white">Support Tools -&gt; Clear Cache</strong>, and launch the game.
         </li>
       </ol>
 
       <div class="mt-6 flex items-center justify-between gap-3 pt-4 border-t border-white/10">
-        <a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" onclick="playAudio('click')" class="px-5 py-2.5 btn-primary text-white text-xs font-bold rounded-xl">Need Help? Ask on Discord</a>
-        <button onclick="playAudio('click'); closeInstallModal()" class="px-5 py-2.5 glass text-slate-300 text-xs font-bold rounded-xl hover:bg-white/5">Got It</button>
+        <a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="px-5 py-2.5 btn-primary text-white text-xs font-bold rounded-xl">Need Help? Ask on Discord</a>
+        <button onclick="closeInstallModal()" class="px-5 py-2.5 glass text-slate-300 text-xs font-bold rounded-xl hover:bg-white/5">Got It</button>
       </div>
     </div>
   </div>
@@ -1135,25 +1079,25 @@
       <div>
         <h2 class="font-bold text-white mb-3">Explore</h2>
         <ul class="space-y-2 text-slate-400">
-          <li><a href="#mods" onclick="playAudio('click')" class="hover:text-white">Latest mods</a></li>
-          <li><a href="#packs" onclick="playAudio('click')" class="hover:text-white">Mod packs</a></li>
-          <li><a href="#spotlight" onclick="playAudio('click')" class="hover:text-white">Spotlight</a></li>
-          <li><a href="updates.html" onclick="playAudio('click')" class="hover:text-white">Website updates</a></li>
+          <li><a href="#mods" class="hover:text-white">Latest mods</a></li>
+          <li><a href="#packs" class="hover:text-white">Mod packs</a></li>
+          <li><a href="#spotlight" class="hover:text-white">Spotlight</a></li>
+          <li><a href="updates.html" class="hover:text-white">Website updates</a></li>
         </ul>
       </div>
       <div>
         <h2 class="font-bold text-white mb-3">Community</h2>
         <ul class="space-y-2 text-slate-400">
-          <li><a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" onclick="playAudio('click')" class="hover:text-white">Join Discord</a></li>
-          <li><button type="button" onclick="playAudio('click'); openAuthModal()" class="hover:text-white text-left">Account sign in</button></li>
-          <li><button type="button" onclick="playAudio('click'); openRequestModal('Mod Request')" class="hover:text-white text-left">Request a mod</button></li>
+          <li><a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="hover:text-white">Join Discord</a></li>
+          <li><button type="button" onclick="openAuthModal()" class="hover:text-white text-left">Account sign in</button></li>
+          <li><button type="button" onclick="openRequestModal('Mod Request')" class="hover:text-white text-left">Request a mod</button></li>
         </ul>
       </div>
       <div>
         <h2 class="font-bold text-white mb-3">Help</h2>
         <ul class="space-y-2 text-slate-400">
-          <li><button type="button" onclick="playAudio('click'); openInstallModal()" class="hover:text-white text-left">How to install</button></li>
-          <li><a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" onclick="playAudio('click')" class="hover:text-white">Contact</a></li>
+          <li><button type="button" onclick="openInstallModal()" class="hover:text-white text-left">How to install</button></li>
+          <li><a href="https://discord.gg/whUdZ2gTTe" target="_blank" rel="noopener" class="hover:text-white">Contact</a></li>
         </ul>
       </div>
     </div>
@@ -1550,7 +1494,8 @@
       const clamped = Math.max(700, Math.min(8500, rpm));
       const ratio = (clamped - 700) / (8500 - 700);
       const angle = -115 + ratio * 230;
-      const offset = 176 - ratio * 162;
+      const arcLength = 176;
+      const offset = arcLength * (1 - ratio);
 
       const needle = document.getElementById('tach-needle');
       const arc = document.getElementById('tach-arc');
@@ -1583,6 +1528,7 @@
       }
     }
 
+    // Subtle engine idle breathing loop when user isn't hovering a hero CTA
     setInterval(() => {
       if (tachMode !== 'idle') return;
       const idleFluctuation = 850 + Math.sin(Date.now() / 320) * 32 + (Math.random() * 28 - 14);
@@ -1699,11 +1645,11 @@
         const perf = getModPerfInfo(m);
         return `
           <div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-3">
-            <div class="min-w-0 cursor-pointer" onclick="playAudio('click'); closeSavedGarage(); openModById('${m.id}')">
+            <div class="min-w-0 cursor-pointer" onclick="closeSavedGarage(); openModById('${m.id}')">
               <div class="font-bold text-white text-sm truncate">${m.title}</div>
               <div class="text-[11px] text-slate-400 num-tabular">${m.version} · ${m.size} · <span class="${perf.level === 'light' ? 'text-emerald-300' : perf.level === 'heavy' ? 'text-rose-300' : 'text-amber-300'}">${perf.label}</span></div>
             </div>
-            <button type="button" onclick="playAudio('click'); toggleSavedGarage('${m.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-xs font-bold hover:bg-rose-500 hover:text-white">✕</button>
+            <button type="button" onclick="toggleSavedGarage('${m.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-xs font-bold hover:bg-rose-500 hover:text-white">✕</button>
           </div>
         `;
       }).join('');
@@ -1753,7 +1699,7 @@
                 ${packMods.map(m => `<div class="text-xs text-slate-300 truncate">• ${m.title} <span class="text-slate-500">(${m.size})</span></div>`).join('')}
               </div>
             </div>
-            <button type="button" onclick="playAudio('click'); loadModPackIntoGarage('${pack.id}')" class="mt-6 w-full py-3 btn-primary text-white text-xs font-extrabold uppercase tracking-wider rounded-xl">
+            <button type="button" onclick="loadModPackIntoGarage('${pack.id}')" class="mt-6 w-full py-3 btn-primary text-white text-xs font-extrabold uppercase tracking-wider rounded-xl">
               + Load Pack into Garage
             </button>
           </article>
@@ -1775,7 +1721,6 @@
     }
 
     function clearCompareList() {
-      playAudio('click');
       compareIds = [];
       renderCompareDrawer();
       renderCatalogue();
@@ -1824,7 +1769,6 @@
     }
 
     function closeCommandPalette() {
-      playAudio('click');
       document.getElementById('cmd-palette').classList.add('opacity-0', 'pointer-events-none');
     }
 
@@ -1832,7 +1776,7 @@
       const q = (document.getElementById('cmd-input')?.value || '').trim().toLowerCase();
       const data = getBeamModsData();
       const actions = [
-        { label: '⚡ Jump to Virtual Dyno & Gearing Lab', sub: 'Tune HP, BAR boost, AWD/RWD & gears', run: () => { playAudio('click'); closeCommandPalette(); document.getElementById('garage')?.scrollIntoView({ behavior: 'smooth' }); } },
+        { label: '⚡ Jump to Virtual Dyno & Gearing Lab', sub: 'Tune HP, BAR boost, AWD/RWD & gears', run: () => { closeCommandPalette(); document.getElementById('garage')?.scrollIntoView({ behavior: 'smooth' }); } },
         { label: '🏛️ Toggle Showroom Lighting Mode', sub: 'Dim grid for studio showcase', run: () => { closeCommandPalette(); toggleShowroomMode(); } },
         { label: '♥ Open Saved Garage & FPS Estimator', sub: 'Check total size & PC load', run: () => { closeCommandPalette(); openSavedGarage(); } },
         { label: '🐞 Report Bug / Broken Link', sub: 'Send directly to Staff Panel', run: () => { closeCommandPalette(); openRequestModal('Broken Link'); } },
@@ -1998,12 +1942,11 @@
     });
 
     let audioEnabled = true;
-    let activeClickSound = localStorage.getItem(SOUND_STYLE_KEY) || 'glass';
+    let activeClickSound = localStorage.getItem(SOUND_STYLE_KEY) || 'paddle';
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     let pitAmbientNodes = null;
 
     function togglePitLaneAmbient() {
-      playAudio('click');
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const stateEl = document.getElementById('pit-ambient-state');
       if (pitAmbientNodes) {
@@ -2040,20 +1983,6 @@
       });
       document.getElementById('sound-style-menu')?.classList.add('hidden');
       playAudio('click');
-    }
-
-    // Soft Glass Tap Click Sound
-    function playGlassTapClick() {
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(1280, now);
-      osc.frequency.exponentialRampToValueAtTime(420, now + 0.045);
-      gain.gain.setValueAtTime(0.035, now);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(now); osc.stop(now + 0.055);
     }
 
     function playPaddleShiftClick() {
@@ -2111,7 +2040,6 @@
         return;
       }
       if (type === 'click') {
-        if (activeClickSound === 'glass') { playGlassTapClick(); return; }
         if (activeClickSound === 'paddle') { playPaddleShiftClick(); return; }
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
@@ -2220,18 +2148,12 @@
       currentViewMode = mode;
       const gridBtn = document.getElementById('view-grid-btn');
       const listBtn = document.getElementById('view-list-btn');
-      const slider = document.getElementById('view-pill-slider');
-
-      if (slider) {
-        slider.style.transform = mode === 'list' ? 'translateX(68px)' : 'translateX(0px)';
-      }
-
       if (mode === 'list') {
-        listBtn.className = 'relative z-10 flex-1 py-1 rounded-lg text-xs font-bold text-white transition-colors text-center';
-        gridBtn.className = 'relative z-10 flex-1 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-colors text-center';
+        listBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold theme-pill-active transition-all duration-200';
+        gridBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all duration-200';
       } else {
-        gridBtn.className = 'relative z-10 flex-1 py-1 rounded-lg text-xs font-bold text-white transition-colors text-center';
-        listBtn.className = 'relative z-10 flex-1 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-colors text-center';
+        gridBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold theme-pill-active transition-all duration-200';
+        listBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all duration-200';
       }
       triggerShimmerRender();
     }
@@ -2279,8 +2201,8 @@
                 <p class="text-xs font-bold uppercase tracking-wider theme-accent-text">⭐ Featured Spotlight · ${meta.label} · ${verLabel}</p>
                 ${list.length > 1 ? `
                   <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="playAudio('click'); stepSpotlight(-1)" class="px-2.5 py-1 rounded-lg glass text-xs font-bold text-white hover:border-[var(--accent)]">‹</button>
-                    <button type="button" onclick="playAudio('click'); stepSpotlight(1)" class="px-2.5 py-1 rounded-lg glass text-xs font-bold text-white hover:border-[var(--accent)]">›</button>
+                    <button type="button" onclick="stepSpotlight(-1)" class="px-2.5 py-1 rounded-lg glass text-xs font-bold text-white hover:border-[var(--accent)]">‹</button>
+                    <button type="button" onclick="stepSpotlight(1)" class="px-2.5 py-1 rounded-lg glass text-xs font-bold text-white hover:border-[var(--accent)]">›</button>
                   </div>
                 ` : ''}
               </div>
@@ -2288,7 +2210,7 @@
               <p class="text-sm text-slate-400 mt-2 num-tabular">by <span class="text-white font-semibold">${spotlightMod.author}</span> · ${spotlightMod.version} · ${spotlightMod.size} · ${spotlightMod.downloads} downloads</p>
               <p class="text-slate-300 text-sm leading-relaxed mt-4">${spotlightMod.desc}</p>
               <div class="mt-6 flex flex-wrap gap-3">
-                <button onclick="playAudio('click'); openModById('${spotlightMod.id}')" class="px-6 py-3 btn-primary text-white font-bold rounded-xl text-xs uppercase tracking-wider">Inspect & Download</button>
+                <button onclick="openModById('${spotlightMod.id}')" class="px-6 py-3 btn-primary text-white font-bold rounded-xl text-xs uppercase tracking-wider">Inspect &amp; Download</button>
               </div>
             </div>
           </div>
@@ -2660,7 +2582,7 @@
         orbitBtn?.classList.remove('hidden');
         if (orbitBtn) orbitBtn.textContent = '🔄 Auto-Orbit';
         dotsEl.innerHTML = galleryList.map((url, idx) => `
-          <button type="button" onclick="playAudio('click'); selectGallerySlide(${idx})" class="w-2.5 h-2.5 rounded-full transition-all ${idx === 0 ? 'w-6 bg-[var(--accent)]' : 'bg-white/25 hover:bg-white/50'}" aria-label="Screenshot ${idx + 1}"></button>
+          <button type="button" onclick="selectGallerySlide(${idx})" class="w-2.5 h-2.5 rounded-full transition-all ${idx === 0 ? 'w-6 bg-[var(--accent)]' : 'bg-white/25 hover:bg-white/50'}" aria-label="Screenshot ${idx + 1}"></button>
         `).join('');
       } else {
         orbitBtn?.classList.add('hidden');
@@ -2682,24 +2604,6 @@
       });
     }
 
-    // Automatically formats semicolon lists into clean, readable bullet points
-    function formatModDescription(descText) {
-      if (!descText) return '';
-      
-      if (descText.includes(';')) {
-        const points = descText.split(';').map(p => p.trim()).filter(Boolean);
-        if (points.length > 1) {
-          return `
-            <ul class="space-y-1.5 my-3 text-slate-300 text-xs sm:text-sm">
-              ${points.map(pt => `<li class="flex items-start gap-2"><span class="text-[var(--accent)] font-bold mt-0.5">•</span> <span>${pt.endsWith('.') ? pt : pt + '.'}</span></li>`).join('')}
-            </ul>
-          `;
-        }
-      }
-      
-      return `<p class="text-slate-300 text-xs sm:text-sm leading-relaxed">${descText}</p>`;
-    }
-
     function openModById(id) {
       const data = getBeamModsData();
       const mod = data.mods.find(m => m.id === id);
@@ -2718,7 +2622,7 @@
       document.getElementById('modal-author').textContent = 'by ' + mod.author;
       document.getElementById('modal-size').textContent = mod.size;
       document.getElementById('modal-version').textContent = mod.version;
-      document.getElementById('modal-desc').innerHTML = formatModDescription(mod.desc);
+      document.getElementById('modal-desc').textContent = mod.desc;
       syncModalFavButton();
       updateModalRatingUI(mod);
       renderModalMedia(mod);
