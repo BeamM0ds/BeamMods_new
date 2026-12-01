@@ -328,6 +328,34 @@
       margin: 0 0 0.9rem;
     }
     .mod-description p:last-child { margin-bottom: 0; }
+    .mod-description h3 {
+      margin: 1.35rem 0 0.65rem;
+      color: #fb923c;
+      font-size: 0.78rem;
+      line-height: 1.35;
+      font-weight: 900;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+    .mod-description h3:first-child { margin-top: 0; }
+    .mod-description h4 {
+      margin: 1rem 0 0.45rem;
+      color: #f8fafc;
+      font-size: 0.98rem;
+      line-height: 1.4;
+      font-weight: 800;
+    }
+    .mod-description ul {
+      margin: 0.35rem 0 1rem;
+      padding-left: 1.35rem;
+      list-style: disc;
+    }
+    .mod-description li {
+      padding-left: 0.2rem;
+      margin: 0.38rem 0;
+      line-height: 1.75;
+    }
+    .mod-description li::marker { color: #fb923c; }
     @media (max-width: 640px) {
       #modal-box { max-width: 100%; border-radius: 1.35rem; }
       #modal-title { font-size: 1.45rem; line-height: 1.25; }
@@ -2683,7 +2711,16 @@
     function renderModDescription(value) {
       const container = document.getElementById('modal-desc');
       if (!container) return;
-      const raw = String(value || '').replace(/\r\n?/g, '\n').trim();
+
+      // Treat the admin textarea as plain text, while accepting common pasted entities.
+      const raw = String(value || '')
+        .replace(/\r\n?/g, '\n')
+        .replace(/&#x20;|&#32;|&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .trim();
+
       container.replaceChildren();
       if (!raw) {
         const p = document.createElement('p');
@@ -2692,19 +2729,92 @@
         return;
       }
 
-      // Respect authored paragraphs/line breaks. For legacy one-line descriptions,
-      // split at sentence boundaries and common feature headings without changing wording.
-      let blocks = raw.split(/\n\s*\n/).map(part => part.trim()).filter(Boolean);
-      if (blocks.length === 1) {
-        let text = blocks[0].replace(/\n/g, ' ');
-        text = text.replace(/\s+(?=(?:Models|Engines|Engine|Features|Screens|Working|Since|Long-term|Driver profiles|Navigation|Voice guidance|Pick a destination|Audio|Compatibility|Installation|Includes)\b)/g, '\n');
-        blocks = text.split(/\n+/).map(part => part.trim()).filter(Boolean);
-      }
-      blocks.forEach(block => {
+      const lines = raw.split('\n').map(line => line.trim());
+      let paragraphLines = [];
+      let currentList = null;
+
+      const flushParagraph = () => {
+        if (!paragraphLines.length) return;
         const p = document.createElement('p');
-        p.textContent = block;
+        p.textContent = paragraphLines.join(' ');
         container.appendChild(p);
+        paragraphLines = [];
+      };
+      const closeList = () => { currentList = null; };
+
+      const isBullet = line => /^(?:[-*•]|\d+[.)])\s+/.test(line);
+      const isHeading = line => {
+        if (!line || isBullet(line)) return false;
+        const clean = line.replace(/[:：]\s*$/, '').trim();
+        if (clean.length > 64) return false;
+        return /^[A-Z0-9][A-Z0-9 &/()'’+-]*$/.test(clean) ||
+          /^(Models|Screens|Engines|Features|Compatibility|Installation|Requirements|Controls|Included|Notes|Changelog|Performance)$/i.test(clean);
+      };
+
+      lines.forEach(line => {
+        if (!line) {
+          flushParagraph();
+          closeList();
+          return;
+        }
+
+        if (isBullet(line)) {
+          flushParagraph();
+          if (!currentList) {
+            currentList = document.createElement('ul');
+            container.appendChild(currentList);
+          }
+          const li = document.createElement('li');
+          li.textContent = line.replace(/^(?:[-*•]|\d+[.)])\s+/, '');
+          currentList.appendChild(li);
+          return;
+        }
+
+        if (/^(FEATURES|DETAILS|SPECIFICATIONS)\s{2,}(.+)$/i.test(line)) {
+          flushParagraph();
+          closeList();
+          const match = line.match(/^(FEATURES|DETAILS|SPECIFICATIONS)\s{2,}(.+)$/i);
+          const section = document.createElement('h3');
+          section.textContent = match[1];
+          container.appendChild(section);
+          const subheading = document.createElement('h4');
+          subheading.textContent = match[2].trim();
+          container.appendChild(subheading);
+          return;
+        }
+
+        if (isHeading(line)) {
+          flushParagraph();
+          closeList();
+          const cleanHeading = line.replace(/[:：]\s*$/, '');
+          const heading = document.createElement(/^(Models|Screens|Engines)$/i.test(cleanHeading) ? 'h4' : 'h3');
+          heading.textContent = cleanHeading;
+          container.appendChild(heading);
+          return;
+        }
+
+        closeList();
+        paragraphLines.push(line);
       });
+
+      flushParagraph();
+
+      // Legacy descriptions are often one long line. Split readable sentence
+      // groups at known section labels without changing their wording.
+      if (container.children.length === 1 &&
+          container.firstElementChild.tagName === 'P' &&
+          !raw.includes('\n')) {
+        const text = container.firstElementChild.textContent;
+        const parts = text.split(/\s+(?=(?:Models|Engines|Screens|Compatibility|Installation|Features)\b)/);
+        if (parts.length > 1) {
+          container.replaceChildren();
+          parts.forEach((part, index) => {
+            const p = document.createElement('p');
+            p.textContent = part.trim();
+            container.appendChild(p);
+          });
+        }
+      }
     }
 
     function openModById(id) {
