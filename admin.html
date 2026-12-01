@@ -358,13 +358,18 @@
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1">Downloads Count</label>
-                <input id="f-downloads" type="text" value="0" placeholder="e.g. 420 or 1.2k" class="input-field" />
+                <label class="block text-xs font-bold text-slate-300 mb-1">👁️ Views Count</label>
+                <input id="f-views" type="text" value="0" placeholder="e.g. 640 or 2.5k" class="input-field" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1">Download Link</label>
-                <input id="f-url" type="url" value="https://discord.gg/whUdZ2gTTe" placeholder="https://..." class="input-field" />
+                <label class="block text-xs font-bold text-slate-300 mb-1">⬇️ Downloads Count</label>
+                <input id="f-downloads" type="text" value="0" placeholder="e.g. 420 or 1.2k" class="input-field" />
               </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Download Link</label>
+              <input id="f-url" type="url" value="https://discord.gg/whUdZ2gTTe" placeholder="https://..." class="input-field" />
             </div>
 
             <div>
@@ -373,7 +378,6 @@
                 <input id="f-image" type="text" placeholder="e.g. images/car.webp or https://..." class="input-field" />
                 <img id="f-image-thumb" src="" alt="" class="hidden w-11 h-11 rounded-xl object-cover border border-white/15 shrink-0" />
               </div>
-              <!-- Direct Image Upload from PC Button -->
               <input id="f-image-file" type="file" accept="image/*" onchange="uploadImageToServer(this)" class="input-field text-xs file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[var(--accent)] file:text-white hover:file:brightness-110 cursor-pointer" />
             </div>
 
@@ -622,6 +626,7 @@ Upgraded checkboxes and theme selector." class="input-field"></textarea>
   <script>
     const PIN_HASH_STORAGE_KEY = 'beammods_pin_hash_v1';
     const THEME_STORAGE_KEY = 'beammods_active_theme_v1';
+    const STATS_STORAGE_KEY = 'beammods_mod_stats_v1';
     const DEFAULT_PIN_PLAIN = 'beam2026';
     let cachedDefaultHash = null;
     let adminQuickFilter = 'all';
@@ -806,7 +811,6 @@ Upgraded checkboxes and theme selector." class="input-field"></textarea>
       return t === 'broken link' || t.includes('bug');
     }
 
-    // Requested Mods & Bug Reports Queues
     function renderRequestsAndBugs() {
       const data = getBeamModsData();
       const allItems = Array.isArray(data.requests) ? data.requests : [];
@@ -1048,6 +1052,18 @@ Upgraded checkboxes and theme selector." class="input-field"></textarea>
       `;
     }
 
+    function uploadImageToServer(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        document.getElementById('f-image').value = ev.target.result;
+        updateLiveModPreview();
+        showToast('🖼️ Cover image attached!');
+      };
+      reader.readAsDataURL(file);
+    }
+
     function moveMod(id, direction) {
       const data = getBeamModsData();
       const idx = data.mods.findIndex(m => m.id === id);
@@ -1080,6 +1096,36 @@ Upgraded checkboxes and theme selector." class="input-field"></textarea>
       showToast("✨ Cleared all NEW badges.");
     }
 
+    function resetLiveStatDelta(modId) {
+      try {
+        const store = JSON.parse(localStorage.getItem(STATS_STORAGE_KEY) || '{}');
+        delete store[modId];
+        localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(store));
+      } catch (e) {}
+    }
+
+    function quickAdjustStats(id) {
+      const data = getBeamModsData();
+      const target = data.mods.find(m => m.id === id);
+      if (!target) return;
+
+      const currentViews = target.views ?? target.downloads ?? '0';
+      const currentDownloads = target.downloads ?? '0';
+
+      const newViews = prompt(`Adjust 👁️ VIEWS for "${target.title}":\n(Accepts exact numbers like 850 or shorthand like 3.4k)`, currentViews);
+      if (newViews === null) return;
+
+      const newDownloads = prompt(`Adjust ⬇️ DOWNLOADS for "${target.title}":\n(Accepts exact numbers like 420 or shorthand like 1.8k)`, currentDownloads);
+      if (newDownloads === null) return;
+
+      target.views = newViews.trim() || '0';
+      target.downloads = newDownloads.trim() || '0';
+      resetLiveStatDelta(id);
+      saveBeamModsData(data);
+      renderAdminLists();
+      showToast(`📊 Updated stats for "${target.title}" (${target.views} views · ${target.downloads} downloads)`);
+    }
+
     function saveModForm(e) {
       e.preventDefault();
       const data = getBeamModsData();
@@ -1087,6 +1133,9 @@ Upgraded checkboxes and theme selector." class="input-field"></textarea>
       const coverVal = document.getElementById('f-image').value.trim();
       const galleryRaw = document.getElementById('f-gallery').value.split(',').map(s => s.trim()).filter(Boolean);
       const galleryList = galleryRaw.length > 0 ? galleryRaw : (coverVal ? [coverVal] : []);
+
+      const viewsVal = document.getElementById('f-views').value.trim() || '0';
+      const downloadsVal = document.getElementById('f-downloads').value.trim() || '0';
 
       const modObj = {
         id: editId || ('mod-' + Date.now()),
@@ -1098,7 +1147,8 @@ Upgraded checkboxes and theme selector." class="input-field"></textarea>
         size: document.getElementById('f-size').value.trim() || '100 MB',
         version: document.getElementById('f-version').value.trim() || 'v1.0',
         rating: document.getElementById('f-rating').value.trim() || '5.0',
-        downloads: document.getElementById('f-downloads').value.trim() || '0',
+        views: viewsVal,
+        downloads: downloadsVal,
         downloadUrl: document.getElementById('f-url').value.trim() || 'https://discord.gg/whUdZ2gTTe',
         image: coverVal || galleryList[0] || '',
         gallery: galleryList,
@@ -1112,7 +1162,8 @@ Upgraded checkboxes and theme selector." class="input-field"></textarea>
       if (editId) {
         const idx = data.mods.findIndex(m => m.id === editId);
         if (idx !== -1) data.mods[idx] = modObj;
-        showToast("✅ Mod updated!");
+        resetLiveStatDelta(editId);
+        showToast("✅ Mod & stats updated!");
       } else {
         data.mods.unshift(modObj);
         showToast("🚀 New mod published!");
@@ -1136,7 +1187,8 @@ Upgraded checkboxes and theme selector." class="input-field"></textarea>
       document.getElementById('f-size').value = m.size;
       document.getElementById('f-version').value = m.version;
       document.getElementById('f-rating').value = m.rating;
-      document.getElementById('f-downloads').value = m.downloads;
+      document.getElementById('f-views').value = m.views ?? m.downloads ?? '0';
+      document.getElementById('f-downloads').value = m.downloads ?? '0';
       document.getElementById('f-url').value = m.downloadUrl || '';
       document.getElementById('f-image').value = m.image || '';
       document.getElementById('f-gallery').value = Array.isArray(m.gallery) ? m.gallery.join(', ') : '';
@@ -1192,6 +1244,8 @@ Upgraded checkboxes and theme selector." class="input-field"></textarea>
       document.getElementById('edit-mod-id').value = '';
       document.getElementById('f-gamever').value = '0.39';
       document.getElementById('f-perf').value = '';
+      document.getElementById('f-views').value = '0';
+      document.getElementById('f-downloads').value = '0';
       document.getElementById('f-url').value = 'https://discord.gg/whUdZ2gTTe';
       document.getElementById('f-new').checked = true;
       document.getElementById('mod-form-title').textContent = "➕ Post New Mod";
@@ -1200,26 +1254,34 @@ Upgraded checkboxes and theme selector." class="input-field"></textarea>
       updateLiveModPreview();
     }
 
+    // Website Updates CRUD
     function saveUpdateForm(e) {
       e.preventDefault();
       const data = getBeamModsData();
+      if (!Array.isArray(data.updates)) data.updates = [];
       const editId = document.getElementById('edit-upd-id').value;
-      const rawLines = document.getElementById('u-items').value.split('\n').map(line => line.trim()).filter(Boolean);
+      const items = document.getElementById('u-items').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean);
+
       const updObj = {
         id: editId || ('upd-' + Date.now()),
         title: document.getElementById('u-title').value.trim(),
         date: document.getElementById('u-date').value.trim(),
         tag: document.getElementById('u-tag').value,
-        items: rawLines
+        items
       };
+
       if (editId) {
         const idx = data.updates.findIndex(u => u.id === editId);
         if (idx !== -1) data.updates[idx] = updObj;
         showToast("✅ Changelog updated!");
       } else {
         data.updates.unshift(updObj);
-        showToast("📢 Website update posted!");
+        showToast("📝 Changelog published!");
       }
+
       saveBeamModsData(data);
       resetUpdateForm();
       renderAdminLists();
@@ -1227,42 +1289,173 @@ Upgraded checkboxes and theme selector." class="input-field"></textarea>
 
     function editUpdate(id) {
       const data = getBeamModsData();
-      const u = data.updates.find(item => item.id === id);
+      const u = (data.updates || []).find(item => item.id === id);
       if (!u) return;
       document.getElementById('edit-upd-id').value = u.id;
       document.getElementById('u-title').value = u.title;
       document.getElementById('u-date').value = u.date;
       document.getElementById('u-tag').value = u.tag || 'FEATURE';
-      document.getElementById('u-items').value = u.items.join('\n');
+      document.getElementById('u-items').value = Array.isArray(u.items) ? u.items.join('\n') : '';
       document.getElementById('upd-form-title').textContent = "✏️ Edit Changelog";
-      document.getElementById('upd-submit-btn').textContent = "Save Changelog Changes";
+      document.getElementById('upd-submit-btn').textContent = "Save Changelog";
       document.getElementById('cancel-upd-edit').classList.remove('hidden');
     }
 
     function deleteUpdate(id) {
-      if (!confirm("Delete this website update log?")) return;
+      if (!confirm("Delete this changelog entry?")) return;
       const data = getBeamModsData();
-      data.updates = data.updates.filter(u => u.id !== id);
+      data.updates = (data.updates || []).filter(u => u.id !== id);
       saveBeamModsData(data);
       renderAdminLists();
-      showToast("🗑️ Update log deleted.");
+      showToast("🗑️ Changelog deleted.");
     }
 
     function resetUpdateForm() {
       document.getElementById('edit-upd-id').value = '';
       document.getElementById('u-title').value = '';
+      document.getElementById('u-date').value = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      document.getElementById('u-tag').value = 'FEATURE';
       document.getElementById('u-items').value = '';
-      setTodayDate();
       document.getElementById('upd-form-title').textContent = "📝 Post Website Update";
       document.getElementById('upd-submit-btn').textContent = "Post Changelog Entry";
       document.getElementById('cancel-upd-edit').classList.add('hidden');
     }
 
-    function setTodayDate() {
-      const d = new Date();
-      document.getElementById('u-date').value = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    // Main Catalogue & Updates List Renderer
+    function renderAdminLists() {
+      const data = getBeamModsData();
+      const mods = Array.isArray(data.mods) ? data.mods : [];
+      const updates = Array.isArray(data.updates) ? data.updates : [];
+
+      document.getElementById('stat-total-mods').textContent = String(mods.length);
+      const spot = mods.find(m => m.isSpotlight);
+      document.getElementById('stat-spotlight').textContent = spot ? spot.title : 'None';
+      document.getElementById('stat-updates').textContent = String(updates.length);
+
+      // Category breakdown
+      const counts = { cars: 0, trucks: 0, maps: 0, other: 0 };
+      mods.forEach(m => { counts[m.category] = (counts[m.category] || 0) + 1; });
+      const stripEl = document.getElementById('category-breakdown-strip');
+      if (stripEl) {
+        stripEl.innerHTML = `
+          <span class="font-bold text-slate-400 uppercase tracking-wider">Breakdown:</span>
+          <span class="text-slate-200">🚗 Cars: <strong class="text-white">${counts.cars}</strong></span>
+          <span class="text-slate-200">🛻 Trucks: <strong class="text-white">${counts.trucks}</strong></span>
+          <span class="text-slate-200">🗺️ Maps: <strong class="text-white">${counts.maps}</strong></span>
+          <span class="text-slate-200">⚙️ Parts / FX: <strong class="text-white">${counts.other}</strong></span>
+        `;
+      }
+
+      const filterText = (document.getElementById('admin-mod-filter')?.value || '').trim().toLowerCase();
+      const filteredMods = mods.filter(m => {
+        if (adminQuickFilter === 'spotlight' && !m.isSpotlight) return false;
+        if (adminQuickFilter === 'trending' && !m.isTrending) return false;
+        if (adminQuickFilter === 'nocover' && (m.image || '').trim()) return false;
+        if (adminQuickFilter === '0.40' && (m.gameVersion || '').trim() !== '0.40') return false;
+        if (!filterText) return true;
+        return `${m.title} ${m.author} ${m.category} ${m.gameVersion || ''}`.toLowerCase().includes(filterText);
+      });
+
+      document.getElementById('bulk-selected-count').textContent = String(selectedBulkIds.size);
+
+      const listEl = document.getElementById('admin-mods-list');
+      if (filteredMods.length === 0) {
+        listEl.innerHTML = `<div class="glass rounded-2xl p-6 text-center text-xs text-slate-400">No mods match the current filter.</div>`;
+      } else {
+        listEl.innerHTML = filteredMods.map(m => {
+          const isChecked = selectedBulkIds.has(m.id);
+          const viewsDisplay = m.views ?? m.downloads ?? '0';
+          const downloadsDisplay = m.downloads ?? '0';
+          return `
+            <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 num-tabular">
+              <div class="flex items-start gap-3 min-w-0">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleBulkItem('${m.id}', this.checked)" class="bm-checkbox mt-1" />
+                <div class="w-14 h-11 rounded-xl bg-dark-950 bg-cover bg-center border border-white/10 shrink-0" style="background-image: url('${(m.image || '').replace(/'/g, "\\'")}');"></div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-extrabold text-white text-sm truncate">${m.title}</span>
+                    ${m.isNew ? '<span class="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-emerald-500/20 text-emerald-300">NEW</span>' : ''}
+                    ${m.isTrending ? '<span class="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-amber-500/20 text-amber-300">TRENDING</span>' : ''}
+                    ${m.isSpotlight ? '<span class="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-purple-500/20 text-purple-300">SPOTLIGHT</span>' : ''}
+                  </div>
+                  <p class="text-xs text-slate-400 mt-0.5 truncate">
+                    by <span class="text-slate-300 font-semibold">${m.author}</span> · ${m.category.toUpperCase()} · Build ${m.gameVersion || '0.39'} · ${m.version || 'v1.0'} · ${m.size || '—'}
+                  </p>
+                  <div class="flex items-center gap-2 mt-1.5 text-[11px] font-bold">
+                    <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/25">👁️ ${viewsDisplay} views</span>
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">⬇️ ${downloadsDisplay} downloads</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                <button type="button" onclick="quickAdjustStats('${m.id}')" title="Adjust Views & Downloads" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500 text-sky-300 hover:text-white text-xs font-bold transition-colors">📊 Stats</button>
+                <button type="button" onclick="editMod('${m.id}')" class="px-2.5 py-1.5 rounded-lg glass hover:border-[var(--accent)] text-white text-xs font-bold">Edit</button>
+                <button type="button" onclick="bumpModVersion('${m.id}')" title="Bump Version" class="px-2 py-1.5 rounded-lg glass text-emerald-300 hover:text-white text-xs font-bold">⬆️</button>
+                <button type="button" onclick="cloneMod('${m.id}')" title="Duplicate Mod" class="px-2 py-1.5 rounded-lg glass text-slate-300 hover:text-white text-xs font-bold">📄</button>
+                <button type="button" onclick="moveMod('${m.id}', -1)" title="Move Up" class="px-2 py-1.5 rounded-lg glass text-slate-300 hover:text-white text-xs font-bold">↑</button>
+                <button type="button" onclick="moveMod('${m.id}', 1)" title="Move Down" class="px-2 py-1.5 rounded-lg glass text-slate-300 hover:text-white text-xs font-bold">↓</button>
+                <button type="button" onclick="deleteMod('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Updates List
+      const updListEl = document.getElementById('admin-updates-list');
+      if (updListEl) {
+        updListEl.innerHTML = updates.length === 0
+          ? `<div class="glass rounded-2xl p-6 text-xs text-slate-400">No changelog entries published yet.</div>`
+          : updates.map(u => `
+            <div class="glass rounded-2xl p-4 flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-extrabold text-white text-sm">${u.title}</span>
+                  <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-white/10 theme-accent-text">${u.tag || 'FEATURE'}</span>
+                  <span class="text-[11px] text-slate-400">${u.date}</span>
+                </div>
+                <ul class="mt-2 space-y-1 text-xs text-slate-300 list-disc pl-4">
+                  ${(u.items || []).map(item => `<li>${item}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="editUpdate('${u.id}')" class="px-2.5 py-1.5 rounded-lg glass text-xs font-bold text-white">Edit</button>
+                <button type="button" onclick="deleteUpdate('${u.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold">Delete</button>
+              </div>
+            </div>
+          `).join('');
+      }
+
+      renderRequestsAndBugs();
     }
 
+    // Export beammods-data.js
+    function exportDataFile() {
+      const data = getBeamModsData();
+      const fileContent = `// ============================================================================\n// BEAMMODS SHARED DATA STORE\n// Generated and updated for beammods.org\n// ============================================================================\n\nconst DEFAULT_BEAMMODS_DATA = ${JSON.stringify(data, null, 2)};\n\nfunction getBeamModsData() {\n  try {\n    const saved = localStorage.getItem("beammods_store_v1");\n    if (saved) {\n      return JSON.parse(saved);\n    }\n  } catch (e) {\n    console.warn("Storage fallback active:", e);\n  }\n  return JSON.parse(JSON.stringify(DEFAULT_BEAMMODS_DATA));\n}\n\nfunction saveBeamModsData(data) {\n  localStorage.setItem("beammods_store_v1", JSON.stringify(data));\n}\n`;
+
+      const blob = new Blob([fileContent], { type: 'application/javascript;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'beammods-data.js';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('⬇️ Exported beammods-data.js!');
+    }
+
+    function resetToDefaults() {
+      if (!confirm('Reset local storage cache back to the default beammods-data.js file?')) return;
+      localStorage.removeItem('beammods_store_v1');
+      localStorage.removeItem(STATS_STORAGE_KEY);
+      renderAdminLists();
+      showToast('🔄 Reset to default beammods-data.js');
+    }
+
+    // JSON Backup & Restore
     function loadJsonIntoBox() {
       document.getElementById('json-backup-box').value = JSON.stringify(getBeamModsData(), null, 2);
     }
@@ -1270,245 +1463,31 @@ Upgraded checkboxes and theme selector." class="input-field"></textarea>
     function copyJsonBox() {
       const box = document.getElementById('json-backup-box');
       if (!box.value.trim()) loadJsonIntoBox();
-      navigator.clipboard?.writeText(box.value).then(() => showToast("📋 JSON copied to clipboard!"));
+      navigator.clipboard?.writeText(box.value).then(() => showToast('📋 JSON copied to clipboard!'));
     }
 
     function restoreJsonFromBox() {
-      const raw = document.getElementById('json-backup-box').value.trim();
-      if (!raw) return;
       try {
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.mods) || !Array.isArray(parsed.updates)) {
-          alert("JSON must include both 'mods' and 'updates' arrays.");
+        const parsed = JSON.parse(document.getElementById('json-backup-box').value);
+        if (!parsed || !Array.isArray(parsed.mods)) {
+          alert('Invalid JSON format: missing "mods" array.');
           return;
         }
         saveBeamModsData(parsed);
         renderAdminLists();
-        renderRequestsAndBugs();
-        showToast("✅ JSON backup restored!");
+        showToast('✅ Restored from JSON!');
       } catch (err) {
-        alert("Invalid JSON: " + err.message);
+        alert('Invalid JSON syntax: ' + err.message);
       }
     }
 
-    function renderAdminLists() {
-      const data = getBeamModsData();
-      const filterQ = (document.getElementById('admin-mod-filter')?.value || '').toLowerCase();
-
-      document.getElementById('stat-total-mods').textContent = data.mods.length;
-      const spotCount = data.mods.filter(m => m.isSpotlight).length;
-      const firstSpot = data.mods.find(m => m.isSpotlight);
-      document.getElementById('stat-spotlight').textContent = firstSpot ? `${firstSpot.title}${spotCount > 1 ? ` (+${spotCount - 1})` : ''}` : 'None selected';
-      document.getElementById('stat-updates').textContent = data.updates.length;
-      document.getElementById('bulk-selected-count').textContent = selectedBulkIds.size;
-
-      renderRequestsAndBugs();
-
-      const counts = { cars: 0, trucks: 0, maps: 0, other: 0 };
-      data.mods.forEach(m => { counts[m.category] = (counts[m.category] || 0) + 1; });
-      document.getElementById('category-breakdown-strip').innerHTML = `
-        <span class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Breakdown</span>
-        <div class="flex items-center gap-4 flex-wrap text-slate-300 font-semibold">
-          <span>🚗 Cars: <strong class="text-white">${counts.cars}</strong></span>
-          <span>🛻 Trucks: <strong class="text-white">${counts.trucks}</strong></span>
-          <span>🗺️ Maps: <strong class="text-white">${counts.maps}</strong></span>
-          <span>⚙️ Parts/FX: <strong class="text-white">${counts.other}</strong></span>
-        </div>
-      `;
-
-      const modsContainer = document.getElementById('admin-mods-list');
-      const visibleMods = data.mods.filter(m => {
-        const matchesSearch = `${m.title} ${m.author} ${m.category} ${m.gameVersion || ''}`.toLowerCase().includes(filterQ);
-        if (!matchesSearch) return false;
-        if (adminQuickFilter === 'spotlight') return !!m.isSpotlight;
-        if (adminQuickFilter === 'trending') return !!m.isTrending;
-        if (adminQuickFilter === 'nocover') return !m.image || !m.image.trim();
-        if (adminQuickFilter === '0.40') return (m.gameVersion || '').trim() === '0.40';
-        return true;
-      });
-
-      modsContainer.innerHTML = visibleMods.map((m, idx) => `
-        <div class="glass rounded-2xl p-4 flex flex-col gap-3 num-tabular">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <input type="checkbox" ${selectedBulkIds.has(m.id) ? 'checked' : ''} onchange="toggleBulkItem('${m.id}', this.checked)" class="bm-checkbox" />
-              ${m.image
-                ? `<img src="${m.image}" alt="" onerror="this.style.display='none'" class="w-12 h-12 rounded-xl object-cover border border-white/10 shrink-0" />`
-                : `<div class="w-12 h-12 rounded-xl bg-white/5 border border-dashed border-white/15 flex items-center justify-center text-[10px] font-bold text-slate-500 shrink-0">No Img</div>`
-              }
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-extrabold text-white text-base truncate">${m.title}</span>
-                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-white/10 text-slate-300">${m.category}</span>
-                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">${m.gameVersion || '0.39'}</span>
-                </div>
-                <p class="text-xs text-slate-400 mt-1">by ${m.author} · ${m.version} · ${m.size} · ★ ${m.rating}</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-              <button onclick="moveMod('${m.id}', -1)" ${idx === 0 ? 'disabled' : ''} title="Move Up" class="px-2 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 disabled:opacity-30 text-slate-200 text-xs font-bold">↑</button>
-              <button onclick="moveMod('${m.id}', 1)" ${idx === visibleMods.length - 1 ? 'disabled' : ''} title="Move Down" class="px-2 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 disabled:opacity-30 text-slate-200 text-xs font-bold">↓</button>
-              <button onclick="bumpModVersion('${m.id}')" title="Increment version & mark NEW" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-white text-xs font-bold transition-colors">+Ver</button>
-              <button onclick="cloneMod('${m.id}')" title="Duplicate mod" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-sky-500 text-white text-xs font-bold transition-colors">Clone</button>
-              <button onclick="editMod('${m.id}')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-orange-500 text-white text-xs font-bold transition-colors">Edit</button>
-              <button onclick="deleteMod('${m.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold transition-colors">Delete</button>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2 flex-wrap pt-2 border-t border-white/5 text-[11px] font-bold">
-            <span class="text-slate-500 uppercase tracking-wider mr-1">Quick Toggles:</span>
-            <button type="button" onclick="quickToggleFlag('${m.id}', 'isNew')" class="px-2.5 py-1 rounded-lg border transition-colors ${m.isNew ? 'bg-emerald-500/25 text-emerald-300 border-emerald-500/40' : 'bg-white/5 text-slate-400 border-white/10 hover:text-white'}">
-              ${m.isNew ? '✓ NEW' : '+ NEW'}
-            </button>
-            <button type="button" onclick="quickToggleFlag('${m.id}', 'isTrending')" class="px-2.5 py-1 rounded-lg border transition-colors ${m.isTrending ? 'bg-sky-500/25 text-sky-300 border-sky-500/40' : 'bg-white/5 text-slate-400 border-white/10 hover:text-white'}">
-              ${m.isTrending ? '✓ Trending 🔥' : '+ Trending'}
-            </button>
-            <button type="button" onclick="quickToggleFlag('${m.id}', 'isSpotlight')" class="px-2.5 py-1 rounded-lg border transition-colors ${m.isSpotlight ? 'bg-orange-500 text-white border-orange-400' : 'bg-white/5 text-slate-400 border-white/10 hover:text-white'}">
-              ${m.isSpotlight ? '★ In Spotlight' : '☆ Add Spotlight'}
-            </button>
-          </div>
-        </div>
-      `).join('');
-
-      const updContainer = document.getElementById('admin-updates-list');
-      updContainer.innerHTML = data.updates.map(u => `
-        <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 num-tabular">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-extrabold text-white text-base">${u.title}</span>
-              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-orange-500/20 text-orange-300">${u.tag || 'UPDATE'}</span>
-            </div>
-            <p class="text-xs text-slate-400 mt-1">${u.date} · ${u.items.length} bullet points</p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button onclick="editUpdate('${u.id}')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-orange-500 text-white text-xs font-bold transition-colors">Edit</button>
-            <button onclick="deleteUpdate('${u.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold transition-colors">Delete</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function exportDataFile() {
-      const currentData = getBeamModsData();
-      const fileContent = `// ============================================================================
-// BEAMMODS SHARED DATA STORE (Generated via Admin Dashboard)
-// Upload this file alongside index.html, updates.html, and admin.html on GitHub
-// ============================================================================
-
-const DEFAULT_BEAMMODS_DATA = ${JSON.stringify(currentData, null, 2)};
-
-function getBeamModsData() {
-  try {
-    const saved = localStorage.getItem("beammods_store_v1");
-    if (saved) {
-      return JSON.parse(saved);
-    }
-  } catch (e) {
-    console.warn("Storage fallback active:", e);
-  }
-  return JSON.parse(JSON.stringify(DEFAULT_BEAMMODS_DATA));
-}
-
-function saveBeamModsData(data) {
-  localStorage.setItem("beammods_store_v1", JSON.stringify(data));
-}
-`;
-      const blob = new Blob([fileContent], { type: "application/javascript" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "beammods-data.js";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast("⬇️ Exported beammods-data.js! Upload it to GitHub.");
-    }
-
-    function resetToDefaults() {
-      if (!confirm("Reset your browser's local edits back to the saved beammods-data.js file?")) return;
-      localStorage.removeItem("beammods_store_v1");
-      renderAdminLists();
-      showToast("🔄 Synced with beammods-data.js!");
-    }
-
-    applyAdminTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'orange');
+    // Boot
     checkAuth();
-    setTodayDate();
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'orange';
+    applyAdminTheme(savedTheme);
+    resetUpdateForm();
     updateLiveModPreview();
     renderAdminLists();
-    refreshSecurityPanel();
-
-    async function uploadImageToServer(inputElement) {
-      const file = inputElement.files && inputElement.files[0];
-      if (!file) return;
-
-      // Apply a permanent, centered 30%-opacity BeamMods watermark before upload.
-      // Animated GIFs are sent unchanged so their animation is not flattened.
-      let uploadFile = file;
-      if (!/image\/gif/i.test(file.type)) {
-        try {
-          const objectUrl = URL.createObjectURL(file);
-          const image = new Image();
-          image.src = objectUrl;
-          await image.decode();
-          const canvas = document.createElement('canvas');
-          canvas.width = image.naturalWidth;
-          canvas.height = image.naturalHeight;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(image, 0, 0);
-
-          const minSide = Math.min(canvas.width, canvas.height);
-          const fontSize = Math.max(22, Math.round(minSide * 0.055));
-          ctx.save();
-          ctx.globalAlpha = 0.30;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.font = `900 ${fontSize}px Arial, sans-serif`;
-          ctx.lineWidth = Math.max(2, fontSize * 0.055);
-          ctx.strokeStyle = 'rgba(0,0,0,0.55)';
-          ctx.fillStyle = '#ffffff';
-          ctx.shadowColor = 'rgba(0,0,0,0.45)';
-          ctx.shadowBlur = Math.max(2, fontSize * 0.12);
-          ctx.strokeText('BEAMMODS.ORG', canvas.width / 2, canvas.height / 2);
-          ctx.fillText('BEAMMODS.ORG', canvas.width / 2, canvas.height / 2);
-          ctx.restore();
-
-          const outputType = /image\/(png|webp|jpeg)/i.test(file.type) ? file.type : 'image/png';
-          const blob = await new Promise(resolve => canvas.toBlob(resolve, outputType, 0.94));
-          if (blob) {
-            const extension = outputType === 'image/jpeg' ? '.jpg' : outputType === 'image/webp' ? '.webp' : '.png';
-            uploadFile = new File([blob], file.name.replace(/\.[^.]+$/, '') + '-beammods' + extension, { type: outputType });
-          }
-          URL.revokeObjectURL(objectUrl);
-        } catch (watermarkError) {
-          console.warn('Watermark could not be applied; uploading original image.', watermarkError);
-          uploadFile = file;
-        }
-      }
-
-      const formData = new FormData();
-      formData.append('modImage', uploadFile);
-
-      try {
-        showToast('Uploading image with BeamMods watermark...');
-        const response = await fetch('upload.php', {
-          method: 'POST',
-          body: formData
-        });
-        const result = await response.json();
-
-        if (result.success) {
-          document.getElementById('f-image').value = result.filePath;
-          updateLiveModPreview();
-          showToast('✅ Watermarked image uploaded successfully!');
-        } else {
-          alert('Upload failed: ' + (result.error || 'Unknown error'));
-        }
-      } catch (err) {
-        alert('Upload error: ' + err.message);
-      }
-    }
   </script>
 </body>
 </html>
